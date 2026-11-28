@@ -82,6 +82,18 @@ class Argon2S2K implements S2KInterface
                 );
             }
         }
+        // RFC 9580, section 3.7.1.4.
+        if ($iteration < 1 || $parallelism < 1) {
+            throw new \InvalidArgumentException(
+                "Argon2 passes and parallelism must be non-zero.",
+            );
+        }
+        $minExponent = 3 + (int) ceil(log($parallelism, 2));
+        if ($memoryExponent < $minExponent || $memoryExponent > 31) {
+            throw new \InvalidArgumentException(
+                "Argon2 memory exponent must be between {$minExponent} and 31.",
+            );
+        }
         if (strlen($salt) !== self::SALT_LENGTH) {
             throw new \InvalidArgumentException(
                 "Salt size must be " . self::SALT_LENGTH . " bytes.",
@@ -109,6 +121,13 @@ class Argon2S2K implements S2KInterface
      */
     public function produceKey(string $passphrase, int $length): string
     {
+        if ($this->memoryExponent > Config::getMaxArgon2MemoryExponent()) {
+            throw new \RuntimeException(
+                "Argon2 memory exponent {$this->memoryExponent} exceeds the limit of " .
+                    Config::getMaxArgon2MemoryExponent() .
+                    ".",
+            );
+        }
         if (empty($this->argon2Path)) {
             return sodium_crypto_pwhash(
                 $length,
