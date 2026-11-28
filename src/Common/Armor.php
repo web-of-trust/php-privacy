@@ -132,6 +132,13 @@ final class Armor
         $dataLines = [];
 
         $lines = explode(Helper::EOL, $armoredText);
+        // Text before the armor header line is not part of the armor.
+        foreach ($lines as $index => $line) {
+            if (preg_match(ArmorType::BEGIN_PATTERN, rtrim($line, Helper::SPACES))) {
+                $lines = array_slice($lines, $index);
+                break;
+            }
+        }
         if (!empty($lines)) {
             foreach ($lines as $line) {
                 /// Remove trailing spaces
