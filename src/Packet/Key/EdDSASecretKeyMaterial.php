@@ -31,9 +31,9 @@ class EdDSASecretKeyMaterial implements
     SecretKeyMaterialInterface
 {
     /**
-     * phpseclib3 EC private key
+     * phpseclib3 EC private key, loaded on first use
      */
-    private readonly ECPrivateKey $privateKey;
+    private ?ECPrivateKey $privateKey = null;
 
     /**
      * Constructor
@@ -46,18 +46,6 @@ class EdDSASecretKeyMaterial implements
         private readonly string $secret,
         private readonly KeyMaterialInterface $publicMaterial,
     ) {
-        $params = $publicMaterial->getParameters();
-        $curve = $params["curve"];
-        $arr = $curve->extractSecret($secret);
-        $this->privateKey = EC::loadPrivateKeyFormat(
-            "PKCS8",
-            PKCS8::savePrivateKey(
-                $arr["dA"],
-                $curve,
-                $params["QA"],
-                $arr["secret"],
-            ),
-        );
     }
 
     /**
@@ -108,7 +96,7 @@ class EdDSASecretKeyMaterial implements
      */
     public function getECKey(): EC
     {
-        return $this->privateKey;
+        return $this->privateKey();
     }
 
     /**
@@ -116,7 +104,7 @@ class EdDSASecretKeyMaterial implements
      */
     public function getPrivateKey(): PrivateKey
     {
-        return $this->privateKey;
+        return $this->privateKey();
     }
 
     /**
@@ -124,7 +112,7 @@ class EdDSASecretKeyMaterial implements
      */
     public function getPublicKey(): PublicKey
     {
-        return $this->privateKey->getPublicKey();
+        return $this->privateKey()->getPublicKey();
     }
 
     /**
@@ -140,7 +128,7 @@ class EdDSASecretKeyMaterial implements
      */
     public function getAsymmetricKey(): AsymmetricKey
     {
-        return $this->privateKey;
+        return $this->privateKey();
     }
 
     /**
@@ -156,7 +144,7 @@ class EdDSASecretKeyMaterial implements
      */
     public function getParameters(): array
     {
-        return PKCS8::load($this->privateKey->toString("PKCS8"));
+        return PKCS8::load($this->privateKey()->toString("PKCS8"));
     }
 
     /**
@@ -165,10 +153,19 @@ class EdDSASecretKeyMaterial implements
     public function isValid(): bool
     {
         if ($this->publicMaterial instanceof EdDSAPublicKeyMaterial) {
-            return hash_equals(
-                $this->privateKey->getEncodedCoordinates(),
-                $this->publicMaterial->toBytes(),
-            );
+            if (
+                extension_loaded("sodium") &&
+                $this->publicMaterial->getECKey()->getCurve() === "Ed25519" &&
+                strlen($this->secret) === SODIUM_CRYPTO_SIGN_SEEDBYTES
+            ) {
+                // Derive the public key without loading the key into phpseclib.
+                $publicKey = sodium_crypto_sign_publickey(
+                    sodium_crypto_sign_seed_keypair($this->secret),
+                );
+            } else {
+                $publicKey = $this->privateKey()->getEncodedCoordinates();
+            }
+            return hash_equals($publicKey, $this->publicMaterial->toBytes());
         }
         return false;
     }
@@ -186,6 +183,31 @@ class EdDSASecretKeyMaterial implements
      */
     public function sign(HashAlgorithm $hash, string $message): string
     {
-        return $this->privateKey->sign($hash->hash($message));
+        return $this->privateKey()->sign($hash->hash($message));
+    }
+
+    /**
+     * Load the private key into phpseclib on first use. This multiplies
+     * the base point, so it is kept out of the constructor.
+     *
+     * @return ECPrivateKey
+     */
+    private function privateKey(): ECPrivateKey
+    {
+        if ($this->privateKey === null) {
+            $params = $this->publicMaterial->getParameters();
+            $curve = $params["curve"];
+            $arr = $curve->extractSecret($this->secret);
+            $this->privateKey = EC::loadPrivateKeyFormat(
+                "PKCS8",
+                PKCS8::savePrivateKey(
+                    $arr["dA"],
+                    $curve,
+                    $params["QA"],
+                    $arr["secret"],
+                ),
+            );
+        }
+        return $this->privateKey;
     }
 }

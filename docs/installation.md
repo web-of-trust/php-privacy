@@ -7,6 +7,7 @@ PHP Privacy installation
 * [Argon2](https://github.com/P-H-C/phc-winner-argon2) for Argon2 string-to-key
 * (optional) the `gmp` extension: it makes reading keys on Curve25519 (Ed25519, X25519) much faster, for example about 1.5 ms instead of 41 ms for an Ed25519 public key,
 * (optional) the `openssl` extension: with an OpenSSL that offers AES-OCB (tested with 1.1.1 and 3.x), OCB runs in OpenSSL, for example about 1.5 ms instead of about 400 ms to encrypt or decrypt 1 MiB with AES-256,
+* (optional) the `sodium` extension: X25519 key agreement and the consistency check of an Ed25519 secret key run in libsodium. Without it, unlocking a version 6 Ed25519 key loads it into phpseclib, which costs about 20 ms more with `gmp` and about 150 ms more without `gmp`,
 * (optional) PHPUnit to run tests,
 
 ## Installation
