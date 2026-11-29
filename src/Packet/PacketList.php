@@ -175,7 +175,7 @@ class PacketList implements PacketListInterface
         // One-octet version, four-octet creation time, one-octet algorithm.
         return strlen($data) > 5 &&
             KeyVersion::tryFrom(ord($data[0])) !== null &&
-            KeyAlgorithm::tryFrom(ord($data[5])) === null;
+            KeyAlgorithm::tryFrom($data[5]) === null;
     }
 
     /**
