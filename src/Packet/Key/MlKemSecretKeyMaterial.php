@@ -15,7 +15,7 @@ use ParagonIE\PQCrypto\DecapsKeyInterface;
 use ParagonIE\PQCrypto\MLKem768\DecapsulationKey as MLKem768DecapKey;
 use ParagonIE\PQCrypto\MLKem1024\DecapsulationKey as MLKem1024DecapKey;
 use phpseclib4\Crypt\EC;
-use phpseclib4\Crypt\EC\PrivateKey
+use phpseclib4\Crypt\EC\PrivateKey;
 
 /**
  * Post-quantum ML-KEM secret key material class
@@ -138,7 +138,7 @@ class MlKemSecretKeyMaterial extends MontgomerySecretKeyMaterial
 
             $isValid = hash_equals(
                 $encapsKey->bytes(),
-                $publicMaterial->getEncapsulationKey(),
+                $publicMaterial->getEncapsulationKey()->bytes(),
             );
 
             return $isValid && parent::isValid();

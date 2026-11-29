@@ -162,7 +162,7 @@ class EdDSASecretKeyMaterial implements
         if ($this->publicMaterial instanceof EdDSAPublicKeyMaterial) {
             return hash_equals(
                 $this->privateKey->getEncodedCoordinates(),
-                $this->publicMaterial->toBytes(),
+                $this->publicMaterial->getPublicKey()->getEncodedCoordinates(),
             );
         }
         return false;
