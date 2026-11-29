@@ -8,7 +8,7 @@ if (extension_loaded('pqcrypto')) {
     /**
      * Testcase class for SlhDSA public key packet.
      */
-    class SlhDSAPublicKeyTest extends OpenPGPTestCase
+    class SlhDSAKeyTest extends OpenPGPTestCase
     {
         public function testSlhDsaShake128sPublicKey()
         {
