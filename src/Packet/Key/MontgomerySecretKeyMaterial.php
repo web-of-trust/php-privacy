@@ -80,7 +80,7 @@ class MontgomerySecretKeyMaterial implements
         return new self(
             $secret,
             new MontgomeryPublicKeyMaterial(
-                $privateKey->getEncodedCoordinates(),
+                self::encodedPublicKey($privateKey, strlen($secret)),
             ),
         );
     }
@@ -150,7 +150,7 @@ class MontgomerySecretKeyMaterial implements
     {
         if ($this->publicMaterial instanceof MontgomeryPublicKeyMaterial) {
             return hash_equals(
-                $this->privateKey->getEncodedCoordinates(),
+                self::encodedPublicKey($this->privateKey, strlen($this->secret)),
                 $this->publicMaterial->toBytes(),
             );
         }
@@ -163,5 +163,26 @@ class MontgomerySecretKeyMaterial implements
     public function toBytes(): string
     {
         return $this->secret;
+    }
+
+    /**
+     * Return the encoded public key of a Montgomery private key with its
+     * full length. The u-coordinate is little-endian, so a value with a
+     * zero most significant octet is padded with "\0" on the right.
+     *
+     * @param EC $privateKey
+     * @param int $size 32 for X25519, 56 for X448
+     * @return string
+     */
+    public static function encodedPublicKey(
+        EC $privateKey,
+        int $size,
+    ): string {
+        return str_pad(
+            $privateKey->getEncodedCoordinates(),
+            $size,
+            "\0",
+            STR_PAD_RIGHT,
+        );
     }
 }
