@@ -149,7 +149,7 @@ class MontgomerySecretKeyMaterial implements
         if ($this->publicMaterial instanceof MontgomeryPublicKeyMaterial) {
             return hash_equals(
                 $this->privateKey->getEncodedCoordinates(),
-                $this->publicMaterial->toBytes(),
+                $this->publicMaterial->getPublicKey()->getEncodedCoordinates(),
             );
         }
         return false;
