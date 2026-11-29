@@ -54,7 +54,7 @@ class ECDHSecretKeyMaterial extends ECSecretKeyMaterial
                     $secret,
                 );
                 $q = Helper::bin2BigInt(
-                    "\x40" . $privateKey->getEncodedCoordinates(),
+                    "\x40" . self::encodedPublicKey($privateKey, 32),
                 );
             } else {
                 $privateKey = EC::createKey($curve->name);
