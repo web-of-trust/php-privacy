@@ -12,7 +12,7 @@ use DateTimeInterface;
 use OpenPGP\Common\{Config, Helper};
 use OpenPGP\Enum\{
     Ecc,
-    EdDSACurve,
+    EdDsaCurve,
     HashAlgorithm,
     KeyAlgorithm,
     KeyVersion,
@@ -247,9 +247,9 @@ class PublicKey extends AbstractPacket implements PublicKeyPacketInterface
             $this->keyMaterial instanceof Key\ECPublicKeyMaterial
                 => $this->keyMaterial->getEcc()->hashAlgorithm(),
             $this->keyAlgorithm === KeyAlgorithm::Ed25519
-                => EdDSACurve::Ed25519->hashAlgorithm(),
+                => EdDsaCurve::Ed25519->hashAlgorithm(),
             $this->keyAlgorithm === KeyAlgorithm::Ed448
-                => EdDSACurve::Ed448->hashAlgorithm(),
+                => EdDsaCurve::Ed448->hashAlgorithm(),
             default => $preferredHash ?? Config::getPreferredHash(),
         };
     }
@@ -336,10 +336,10 @@ class PublicKey extends AbstractPacket implements PublicKeyPacketInterface
                 $bytes,
             ),
             KeyAlgorithm::MlDsa65Ed25519 => Key\MlDSAPublicKeyMaterial::fromBytes(
-                $bytes, EdDSACurve::Ed25519
+                $bytes, EdDsaCurve::Ed25519
             ),
             KeyAlgorithm::MlDsa87Ed448 => Key\MlDSAPublicKeyMaterial::fromBytes(
-                $bytes, EdDSACurve::Ed448
+                $bytes, EdDsaCurve::Ed448
             ),
             KeyAlgorithm::SlhDsaShake128s => Key\SlhDSAPublicKeyMaterial::fromBytes(
                 $bytes, SlhDsaAlgorithm::SlhDsaShake128s

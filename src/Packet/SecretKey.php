@@ -13,7 +13,7 @@ use OpenPGP\Common\{Argon2S2K, Config, GenericS2K, Helper};
 use OpenPGP\Enum\{
     AeadAlgorithm,
     Ecc,
-    EdDSACurve,
+    EdDsaCurve,
     HashAlgorithm,
     KeyAlgorithm,
     KeyVersion,
@@ -552,10 +552,10 @@ class SecretKey extends AbstractPacket implements SecretKeyPacketInterface
             KeyAlgorithm::Ed25519 => Key\EdDSASecretKeyMaterial::generateEd25519(),
             KeyAlgorithm::Ed448 => Key\EdDSASecretKeyMaterial::generateEd448(),
             KeyAlgorithm::MlDsa65Ed25519 => Key\MlDSASecretKeyMaterial::generate(
-                EdDSACurve::Ed25519
+                EdDsaCurve::Ed25519
             ),
             KeyAlgorithm::MlDsa87Ed448 => Key\MlDSASecretKeyMaterial::generate(
-                EdDSACurve::Ed448
+                EdDsaCurve::Ed448
             ),
             KeyAlgorithm::SlhDsaShake128s => Key\SlhDSASecretKeyMaterial::generate(
                 SlhDsaAlgorithm::SlhDsaShake128s
@@ -766,12 +766,12 @@ class SecretKey extends AbstractPacket implements SecretKeyPacketInterface
             KeyAlgorithm::Ed25519 => Key\EdDSASecretKeyMaterial::fromBytes(
                 $bytes,
                 $publicKey->getKeyMaterial(),
-                EdDSACurve::Ed25519,
+                EdDsaCurve::Ed25519,
             ),
             KeyAlgorithm::Ed448 => Key\EdDSASecretKeyMaterial::fromBytes(
                 $bytes,
                 $publicKey->getKeyMaterial(),
-                EdDSACurve::Ed448,
+                EdDsaCurve::Ed448,
             ),
             KeyAlgorithm::MlDsa65Ed25519 => Key\MlDSASecretKeyMaterial::fromBytes(
                 $bytes,

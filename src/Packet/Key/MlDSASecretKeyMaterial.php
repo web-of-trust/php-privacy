@@ -8,7 +8,7 @@
 
 namespace OpenPGP\Packet\Key;
 
-use OpenPGP\Enum\{EdDSACurve, HashAlgorithm};
+use OpenPGP\Enum\{EdDsaCurve, HashAlgorithm};
 use OpenPGP\Type\{KeyMaterialInterface, MlDSASecretKeyMaterialInterface};
 use ParagonIE\PQCrypto\Compat;
 use ParagonIE\PQCrypto\{SigningKeyInterface, VerificationKeyInterface};
@@ -68,10 +68,10 @@ class MlDSASecretKeyMaterial extends EdDSASecretKeyMaterial
             ),
         );
         $signingKey = match ($curve::SIZE) {
-            EdDSACurve::Ed25519->payloadSize() => MLDSA65SigningKey::fromBytes(
+            EdDsaCurve::Ed25519->payloadSize() => MLDSA65SigningKey::fromBytes(
                 substr($bytes, $curve::SIZE, Compat::MLDSA65_SIGNINGKEY_BYTES)
             ),
-            EdDSACurve::Ed448->payloadSize() => MLDSA87SigningKey::fromBytes(
+            EdDsaCurve::Ed448->payloadSize() => MLDSA87SigningKey::fromBytes(
                 substr($bytes, $curve::SIZE, Compat::MLDSA87_SIGNINGKEY_BYTES)
             ),
         };
@@ -83,11 +83,11 @@ class MlDSASecretKeyMaterial extends EdDSASecretKeyMaterial
     /**
      * Generate key material by using EC create key
      *
-     * @param EdDSACurve $curve
+     * @param EdDsaCurve $curve
      * @return self
      */
     public static function generate(
-        EdDSACurve $curve = EdDSACurve::Ed25519
+        EdDsaCurve $curve = EdDsaCurve::Ed25519
     ): self {
         $size = $curve->payloadSize();
         do {
@@ -96,7 +96,7 @@ class MlDSASecretKeyMaterial extends EdDSASecretKeyMaterial
             $secret = $params["secret"];
         } while (strlen($secret) !== $size);
 
-        if ($curve === EdDSACurve::Ed25519) {
+        if ($curve === EdDsaCurve::Ed25519) {
             ['signingKey' => $sk, 'verificationKey' => $vk] = Compat::mldsa65_keygen();
         }
         else {
@@ -174,12 +174,12 @@ class MlDSASecretKeyMaterial extends EdDSASecretKeyMaterial
             );
         }
         $curveName = $this->getPrivateKey()->getCurve();
-        $curve = constant(EdDSACurve::class . "::" . $curveName);
+        $curve = constant(EdDsaCurve::class . "::" . $curveName);
         $mldsaSignature = match ($curve) {
-            EdDSACurve::Ed25519 => Compat::mldsa65_sign(
+            EdDsaCurve::Ed25519 => Compat::mldsa65_sign(
                 $this->signingKey, $hash->hash($message)
             ),
-            EdDSACurve::Ed448 => Compat::mldsa87_sign(
+            EdDsaCurve::Ed448 => Compat::mldsa87_sign(
                 $this->signingKey, $hash->hash($message)
             ),
         };

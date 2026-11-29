@@ -18,7 +18,7 @@ use phpseclib4\Crypt\EC\Curves\{Ed25519, Ed448};
  * @category Enum
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
-enum EdDSACurve
+enum EdDsaCurve
 {
     case Ed25519;
 

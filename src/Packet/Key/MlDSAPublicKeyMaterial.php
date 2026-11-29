@@ -8,7 +8,7 @@
 
 namespace OpenPGP\Packet\Key;
 
-use OpenPGP\Enum\{EdDSACurve, HashAlgorithm};
+use OpenPGP\Enum\{EdDsaCurve, HashAlgorithm};
 use OpenPGP\Type\MlDSAPublicKeyMaterialInterface;
 use ParagonIE\PQCrypto\Compat;
 use ParagonIE\PQCrypto\VerificationKeyInterface;
@@ -46,12 +46,12 @@ class MlDSAPublicKeyMaterial extends EdDSAPublicKeyMaterial
      * Read key material from bytes
      *
      * @param string $bytes
-     * @param EdDSACurve $curve
+     * @param EdDsaCurve $curve
      * @return self
      */
     public static function fromBytes(
         string $bytes,
-        EdDSACurve $curve = EdDSACurve::Ed25519,
+        EdDsaCurve $curve = EdDsaCurve::Ed25519,
     ): self {
         $edCurve = $curve->getCurve();
         $publicKey = EC::loadPublicKeyFormat(
@@ -64,10 +64,10 @@ class MlDSAPublicKeyMaterial extends EdDSAPublicKeyMaterial
             ),
         );
         $verificationKey = match ($curve) {
-            EdDSACurve::Ed25519 => MLDSA65VerificationKey::fromBytes(
+            EdDsaCurve::Ed25519 => MLDSA65VerificationKey::fromBytes(
                 substr($bytes, $curve->payloadSize(), Compat::MLDSA65_VERIFYINGKEY_BYTES)
             ),
-            EdDSACurve::Ed448 => MLDSA87VerificationKey::fromBytes(
+            EdDsaCurve::Ed448 => MLDSA87VerificationKey::fromBytes(
                 substr($bytes, $curve->payloadSize(), Compat::MLDSA87_VERIFYINGKEY_BYTES)
             ),
         };
@@ -129,21 +129,21 @@ class MlDSAPublicKeyMaterial extends EdDSAPublicKeyMaterial
         }
 
         $curveName = $this->getPublicKey()->getCurve();
-        $curve = constant(EdDSACurve::class . "::" . $curveName);
+        $curve = constant(EdDsaCurve::class . "::" . $curveName);
         $eccSignatureSize = $curve->signatureSize();
         $mldsaSignature = match ($curve) {
-            EdDSACurve::Ed25519 => substr(
+            EdDsaCurve::Ed25519 => substr(
                 $signature, $eccSignatureSize, Compat::MLDSA65_SIGNATURE_BYTES
             ),
-            EdDSACurve::Ed448 => substr(
+            EdDsaCurve::Ed448 => substr(
                 $signature, $eccSignatureSize, Compat::MLDSA87_SIGNATURE_BYTES
             ),
         };
         $isValid = match ($curve) {
-            EdDSACurve::Ed25519 => Compat::mldsa65_verify(
+            EdDsaCurve::Ed25519 => Compat::mldsa65_verify(
                 $this->verificationKey, $mldsaSignature, $hash->hash($message)
             ),
-            EdDSACurve::Ed448 => Compat::mldsa87_verify(
+            EdDsaCurve::Ed448 => Compat::mldsa87_verify(
                 $this->verificationKey, $mldsaSignature, $hash->hash($message)
             ),
         };

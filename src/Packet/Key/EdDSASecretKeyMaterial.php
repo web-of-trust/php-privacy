@@ -8,7 +8,7 @@
 
 namespace OpenPGP\Packet\Key;
 
-use OpenPGP\Enum\{EdDSACurve, HashAlgorithm};
+use OpenPGP\Enum\{EdDsaCurve, HashAlgorithm};
 use OpenPGP\Type\{
     ECKeyMaterialInterface,
     KeyMaterialInterface,
@@ -77,7 +77,7 @@ class EdDSASecretKeyMaterial implements
      */
     public static function generateEd25519(): self
     {
-        return self::generateEdDSA(EdDSACurve::Ed25519);
+        return self::generateEdDSA(EdDsaCurve::Ed25519);
     }
 
     /**
@@ -87,10 +87,10 @@ class EdDSASecretKeyMaterial implements
      */
     public static function generateEd448(): self
     {
-        return self::generateEdDSA(EdDSACurve::Ed448);
+        return self::generateEdDSA(EdDsaCurve::Ed448);
     }
 
-    private static function generateEdDSA(EdDSACurve $curve): self
+    private static function generateEdDSA(EdDsaCurve $curve): self
     {
         $size = $curve->payloadSize();
         do {

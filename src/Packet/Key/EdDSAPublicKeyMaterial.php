@@ -8,7 +8,7 @@
 
 namespace OpenPGP\Packet\Key;
 
-use OpenPGP\Enum\{EdDSACurve, HashAlgorithm};
+use OpenPGP\Enum\{EdDsaCurve, HashAlgorithm};
 use OpenPGP\Type\{
     ECKeyMaterialInterface,
     KeyMaterialInterface,
@@ -51,7 +51,7 @@ class EdDSAPublicKeyMaterial implements
     public static function fromEd25519Bytes(
         string $bytes,
     ): self {
-        return self::fromEdDSABytes($bytes, EdDSACurve::Ed25519);
+        return self::fromEdDSABytes($bytes, EdDsaCurve::Ed25519);
     }
 
     /**
@@ -63,12 +63,12 @@ class EdDSAPublicKeyMaterial implements
     public static function fromEd448Bytes(
         string $bytes,
     ): self {
-        return self::fromEdDSABytes($bytes, EdDSACurve::Ed448);
+        return self::fromEdDSABytes($bytes, EdDsaCurve::Ed448);
     }
 
     private static function fromEdDSABytes(
         string $bytes,
-        EdDSACurve $curve,
+        EdDsaCurve $curve,
     ): self {
         $ed = $curve->getCurve();
         return new self(EC::loadPublicKeyFormat(
