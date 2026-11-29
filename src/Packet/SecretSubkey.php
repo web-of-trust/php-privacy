@@ -13,7 +13,7 @@ use OpenPGP\Enum\{
     AeadAlgorithm,
     Ecc,
     KeyAlgorithm,
-    RSAKeySize,
+    RsaKeySize,
     S2kUsage,
     SymmetricAlgorithm,
 };
@@ -96,14 +96,14 @@ class SecretSubkey extends SecretKey implements SubkeyPacketInterface
      * Generate secret subkey packet
      *
      * @param KeyAlgorithm $keyAlgorithm
-     * @param RSAKeySize $rsaKeySize
+     * @param RsaKeySize $rsaKeySize
      * @param Ecc $curve
      * @param DateTimeInterface $time
      * @return self
      */
     public static function generate(
         KeyAlgorithm $keyAlgorithm = KeyAlgorithm::RsaEncryptSign,
-        RSAKeySize $rsaKeySize = RSAKeySize::Normal,
+        RsaKeySize $rsaKeySize = RsaKeySize::Normal,
         Ecc $curve = Ecc::Secp521r1,
         ?DateTimeInterface $time = null,
     ): self {

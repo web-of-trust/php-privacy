@@ -13,7 +13,7 @@ use OpenPGP\Enum\{
     Ecc,
     KeyAlgorithm,
     RevocationReasonTag,
-    RSAKeySize,
+    RsaKeySize,
     SymmetricAlgorithm,
 };
 
@@ -106,7 +106,7 @@ interface PrivateKeyInterface extends KeyInterface
      *
      * @param string $passphrase
      * @param KeyAlgorithm $keyAlgorithm
-     * @param RSAKeySize $rsaKeySize
+     * @param RsaKeySize $rsaKeySize
      * @param Ecc $curve
      * @param int $keyExpiry
      * @param bool $forSigning
@@ -116,7 +116,7 @@ interface PrivateKeyInterface extends KeyInterface
     function addSubkey(
         string $passphrase,
         KeyAlgorithm $keyAlgorithm = KeyAlgorithm::RsaEncryptSign,
-        RSAKeySize $rsaKeySize = RSAKeySize::Normal,
+        RsaKeySize $rsaKeySize = RsaKeySize::Normal,
         Ecc $curve = Ecc::Secp521r1,
         int $keyExpiry = 0,
         bool $forSigning = false,

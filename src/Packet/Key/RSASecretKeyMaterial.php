@@ -9,7 +9,7 @@
 namespace OpenPGP\Packet\Key;
 
 use OpenPGP\Common\Helper;
-use OpenPGP\Enum\{HashAlgorithm, RSAKeySize};
+use OpenPGP\Enum\{HashAlgorithm, RsaKeySize};
 use OpenPGP\Type\{KeyMaterialInterface, SecretKeyMaterialInterface};
 use phpseclib4\Crypt\Common\{PrivateKey, PublicKey};
 use phpseclib4\Crypt\RSA;
@@ -77,11 +77,11 @@ class RSASecretKeyMaterial implements SecretKeyMaterialInterface
     /**
      * Generate key material by using RSA create key
      *
-     * @param RSAKeySize $keySize
+     * @param RsaKeySize $keySize
      * @return self
      */
     public static function generate(
-        RSAKeySize $keySize = RSAKeySize::Normal,
+        RsaKeySize $keySize = RsaKeySize::Normal,
     ): self {
         $privateKey = RSA::createKey($keySize->value);
         return new self(

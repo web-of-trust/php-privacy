@@ -27,7 +27,7 @@ final class OpenPGP
      * @param array $userIDs
      * @param string $passphrase
      * @param Enum\KeyType $type
-     * @param Enum\RSAKeySize $rsaKeySize
+     * @param Enum\RsaKeySize $rsaKeySize
      * @param Enum\Ecc $curve
      * @param int $keyExpiry
      * @param bool $signOnly
@@ -38,7 +38,7 @@ final class OpenPGP
         array $userIDs,
         string $passphrase,
         Enum\KeyType $type = Enum\KeyType::Rsa,
-        Enum\RSAKeySize $rsaKeySize = Enum\RSAKeySize::Normal,
+        Enum\RsaKeySize $rsaKeySize = Enum\RsaKeySize::Normal,
         Enum\Ecc $curve = Enum\Ecc::Secp521r1,
         int $keyExpiry = 0,
         bool $signOnly = false,

@@ -17,7 +17,7 @@ use OpenPGP\Enum\{
     KeyAlgorithm,
     KeyType,
     RevocationReasonTag,
-    RSAKeySize,
+    RsaKeySize,
     SymmetricAlgorithm,
 };
 use OpenPGP\Packet\{PacketList, SecretKey, SecretSubkey, Signature, UserID};
@@ -94,7 +94,7 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
      * @param array<string> $userIDs
      * @param string $passphrase
      * @param KeyType $type
-     * @param RSAKeySize $rsaKeySize
+     * @param RsaKeySize $rsaKeySize
      * @param Ecc $curve
      * @param int $keyExpiry
      * @param bool $signOnly
@@ -105,7 +105,7 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
         array $userIDs,
         string $passphrase,
         KeyType $type = KeyType::Rsa,
-        RSAKeySize $rsaKeySize = RSAKeySize::Normal,
+        RsaKeySize $rsaKeySize = RsaKeySize::Normal,
         Ecc $curve = Ecc::Secp521r1,
         int $keyExpiry = 0,
         bool $signOnly = false,
@@ -415,7 +415,7 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
     public function addSubkey(
         string $passphrase,
         KeyAlgorithm $keyAlgorithm = KeyAlgorithm::RsaEncryptSign,
-        RSAKeySize $rsaKeySize = RSAKeySize::Normal,
+        RsaKeySize $rsaKeySize = RsaKeySize::Normal,
         Ecc $curve = Ecc::Secp521r1,
         int $keyExpiry = 0,
         bool $forSigning = false,

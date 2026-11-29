@@ -19,7 +19,7 @@ use OpenPGP\Enum\{
     KeyVersion,
     MontgomeryCurve,
     PacketTag,
-    RSAKeySize,
+    RsaKeySize,
     S2kType,
     S2kUsage,
     SlhDsaAlgorithm,
@@ -117,14 +117,14 @@ class SecretKey extends AbstractPacket implements SecretKeyPacketInterface
      * Generate secret key packet
      *
      * @param KeyAlgorithm $keyAlgorithm
-     * @param RSAKeySize $rsaKeySize
+     * @param RsaKeySize $rsaKeySize
      * @param Ecc $curve
      * @param DateTimeInterface $time
      * @return self
      */
     public static function generate(
         KeyAlgorithm $keyAlgorithm = KeyAlgorithm::RsaEncryptSign,
-        RSAKeySize $rsaKeySize = RSAKeySize::Normal,
+        RsaKeySize $rsaKeySize = RsaKeySize::Normal,
         Ecc $curve = Ecc::Secp521r1,
         ?DateTimeInterface $time = null,
     ): self {
@@ -529,13 +529,13 @@ class SecretKey extends AbstractPacket implements SecretKeyPacketInterface
      * Generate secret key material
      *
      * @param KeyAlgorithm $keyAlgorithm
-     * @param RSAKeySize $rsaKeySize
+     * @param RsaKeySize $rsaKeySize
      * @param Ecc $curve
      * @return KeyMaterialInterface
      */
     protected static function generateKeyMaterial(
         KeyAlgorithm $keyAlgorithm = KeyAlgorithm::RsaEncryptSign,
-        RSAKeySize $rsaKeySize = RSAKeySize::Normal,
+        RsaKeySize $rsaKeySize = RsaKeySize::Normal,
         Ecc $curve = Ecc::Secp521r1,
     ): KeyMaterialInterface {
         return match ($keyAlgorithm) {
