@@ -125,8 +125,8 @@ Settings marked **new** were added in the version named.
 |---|---|
 | Methods | `checksumRequired()`, `setChecksumRequired(bool)` |
 | Default | `false` |
-| What it does | Writes the CRC-24 checksum line into armored output, and requires it when armored data is read. A checksum that is present is always checked. |
-| When to change | Turn it on for readers that still expect the checksum line of RFC 4880. Some GnuPG versions, for example 2.4.4, decrypt armored messages without the line but exit with status 2 when the encoded data ends without padding (GnuPG issue T7071). Turning it on also rejects armored input without the line. |
+| What it does | Writes the CRC-24 checksum line into armored output. It is never written for version 6 keys, public or secret, for signatures that are all version 6, or for an encrypted message that ends with a v2 SEIPD packet (RFC 9580, section 6.1). The setting only controls writing: armored data is read whether the line is present, missing, malformed or wrong. Up to 2.2.19 it also made reading stricter. The name is kept for compatibility; a future major version may rename or split this setting. |
+| When to change | Turn it on for readers that still expect the checksum line of RFC 4880. Some GnuPG versions, for example 2.4.4, decrypt armored messages without the line but exit with status 2 when the encoded data ends without padding (GnuPG issue T7071). |
 
 ### Reading messages
 
