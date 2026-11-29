@@ -63,10 +63,10 @@ class MlKemSecretKeyMaterial extends MontgomerySecretKeyMaterial
         );
         $decapsulationKey = match ($curve) {
             MontgomeryCurve::Curve25519 => new MLKem768DecapKey(
-                substr($bytes, $curve->payloadSize(), Compat::MLKEM768_DECAPSKEY_BYTES)
+                substr($bytes, $curve->payloadSize(), MlKemAlgorithm::MlKem768->decapsulationSize())
             ),
             MontgomeryCurve::Curve448 => new MLKem1024DecapKey(
-                substr($bytes, $curve->payloadSize(), Compat::MLKEM1024_DECAPSKEY_BYTES)
+                substr($bytes, $curve->payloadSize(), MlKemAlgorithm::MlKem1024->decapsulationSize())
             ),
         };
         return new self(
