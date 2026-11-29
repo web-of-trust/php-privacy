@@ -27,6 +27,8 @@ use phpseclib4\Crypt\EC\PublicKey;
 class MlKemPublicKeyMaterial extends MontgomeryPublicKeyMaterial
     implements MlKemPublicKeyMaterialInterface
 {
+    public const MLKEM1024_ENCAPSKEY_BYTES = 1568;
+
     /**
      * Constructor
      *
@@ -58,10 +60,10 @@ class MlKemPublicKeyMaterial extends MontgomeryPublicKeyMaterial
         );
         $encapsulationKey = match ($curve) {
             MontgomeryCurve::Curve25519 => new MLKem768EncapsKey(
-                substr($bytes, $curve->payloadSize(), Compat::MLKEM768_ENCAPSKEY_BYTES)
+                substr($bytes, $curve->payloadSize(), MlKemAlgorithm::MlKem768->encapsulationSize())
             ),
             MontgomeryCurve::Curve448 => new MLKem1024EncapsKey(
-                substr($bytes, $curve->payloadSize(), Compat::MLKEM1024_ENCAPSKEY_BYTES)
+                substr($bytes, $curve->payloadSize(), MlKemAlgorithm::MlKem1024->encapsulationSize())
             ),
         };
         return new self($publicKey, $encapsulationKey);
