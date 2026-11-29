@@ -23,13 +23,13 @@ class PacketReader
     /**
      * Constructor
      *
-     * @param PacketTag $tag
+     * @param PacketTag|null $tag null for an unknown non-critical packet type
      * @param string $data
      * @param int $length
      * @return self
      */
     public function __construct(
-        private readonly PacketTag $tag,
+        private readonly ?PacketTag $tag,
         private readonly string $data = "",
         private readonly int $length = 0,
     ) {}
@@ -37,9 +37,9 @@ class PacketReader
     /**
      * Get packet tag
      *
-     * @return PacketTag
+     * @return PacketTag|null null for an unknown non-critical packet type
      */
-    public function getTag(): PacketTag
+    public function getTag(): ?PacketTag
     {
         return $this->tag;
     }
@@ -85,8 +85,14 @@ class PacketReader
 
         $header = ord($bytes[$offset++]);
         $isOld = ($header & 0x40) != 0 ? false : true;
-        $tagByte = $isOld ? ($header & 0x3F) >> 2 : $header & 0x3F;
-        $tag = PacketTag::from(chr($tagByte));
+        $tagValue = $isOld ? ($header & 0x3f) >> 2 : $header & 0x3f;
+        $tag = PacketTag::tryFrom(chr($tagValue));
+        if ($tag === null && $tagValue < 40) {
+            // RFC 9580, section 4.3: an unknown critical packet rejects the sequence.
+            throw new \RuntimeException(
+                "Unknown critical packet type {$tagValue}.",
+            );
+        }
 
         $data = "";
         if ($isOld) {
