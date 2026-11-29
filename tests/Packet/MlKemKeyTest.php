@@ -5,9 +5,9 @@ use OpenPGP\Packet\PublicSubkey;
 use OpenPGP\Tests\OpenPGPTestCase;
 
 /**
- * Testcase class for MlKem public key packet.
+ * Testcase class for MlKem key packet.
  */
-class MlKemPublicKeyTest extends OpenPGPTestCase
+class MlKemKeyTest extends OpenPGPTestCase
 {
     public function testV6MlKem768PublicKey()
     {
