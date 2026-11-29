@@ -10,7 +10,6 @@ namespace OpenPGP\Packet\Key;
 
 use OpenPGP\Enum\{HashAlgorithm, SlhDsaAlgorithm};
 use OpenPGP\Type\{KeyMaterialInterface, SlhDSAPublicKeyMaterialInterface};
-use PQCrypto\SLHDSA;
 use PQCrypto\SLHDSA\VerifyingKey;
 
 /**
@@ -42,11 +41,7 @@ class SlhDSAPublicKeyMaterial implements SlhDSAPublicKeyMaterialInterface
      */
     public static function fromBytes(string $bytes, SlhDsaAlgorithm $algo): self
     {
-        $slh =  match ($algo) {
-            SlhDsaAlgorithm::SlhDsaShake128s => new SLHDSA('shake128', 'small'),
-            SlhDsaAlgorithm::SlhDsaShake128f => new SLHDSA('shake128', 'fast'),
-            SlhDsaAlgorithm::SlhDsaShake256s => new SLHDSA('shake256', 'small'),
-        };
+        $slh = $algo->SLHDSA();
         return new self(
             $slh->importVerifyingKey(substr($bytes, 0, $algo->publicSize()))
         );

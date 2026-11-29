@@ -13,7 +13,6 @@ use OpenPGP\Type\{
     KeyMaterialInterface,
     SlhDSASecretKeyMaterialInterface,
 };
-use PQCrypto\SLHDSA;
 use PQCrypto\SLHDSA\{SigningKey, VerifyingKey};
 
 /**
@@ -52,11 +51,7 @@ class SlhDSASecretKeyMaterial implements SlhDSASecretKeyMaterialInterface
         SlhDsaAlgorithm $algo,
         KeyMaterialInterface $publicMaterial,
     ): self {
-        $slh =  match ($algo) {
-            SlhDsaAlgorithm::SlhDsaShake128s => new SLHDSA('shake128', 'small'),
-            SlhDsaAlgorithm::SlhDsaShake128f => new SLHDSA('shake128', 'fast'),
-            SlhDsaAlgorithm::SlhDsaShake256s => new SLHDSA('shake256', 'small'),
-        };
+        $slh = $algo->SLHDSA();
         return new self(
             $slh->importSigningKey(substr($bytes, 0, $algo->secretSize())),
             $publicMaterial,
@@ -72,11 +67,7 @@ class SlhDSASecretKeyMaterial implements SlhDSASecretKeyMaterialInterface
     public static function generate(
         SlhDsaAlgorithm $algo = SlhDsaAlgorithm::SlhDsaShake128s,
     ): self {
-        $slh =  match ($algo) {
-            SlhDsaAlgorithm::SlhDsaShake128s => new SLHDSA('shake128', 'small'),
-            SlhDsaAlgorithm::SlhDsaShake128f => new SLHDSA('shake128', 'fast'),
-            SlhDsaAlgorithm::SlhDsaShake256s => new SLHDSA('shake256', 'small'),
-        };
+        $slh = $algo->SLHDSA();
         [$signingKey, $verifyingKey] = $slh->generateKeypair();
 
         return new self(
