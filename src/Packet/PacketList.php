@@ -8,7 +8,7 @@
 
 namespace OpenPGP\Packet;
 
-use OpenPGP\Enum\PacketTag;
+use OpenPGP\Enum\{KeyAlgorithm, KeyVersion, PacketTag};
 use OpenPGP\Type\{PacketInterface, PacketListInterface};
 
 /**
@@ -82,9 +82,23 @@ class PacketList implements PacketListInterface
         $packets = [];
         $offset = 0;
         $length = strlen($bytes);
+        $skipSignatures = false;
         while ($offset < $length) {
             $reader = PacketReader::read($bytes, $offset);
             $offset += $reader->getLength();
+            if ($reader->getTag() === null) {
+                // RFC 9580, section 4.3: an unknown non-critical packet is ignored.
+                continue;
+            }
+            if ($skipSignatures && $reader->getTag() === PacketTag::Signature) {
+                // Binding and revocation signatures of an ignored subkey.
+                continue;
+            }
+            $skipSignatures = false;
+            if (self::isSubkeyOfUnknownAlgorithm($reader)) {
+                $skipSignatures = true;
+                continue;
+            }
             $packets[] = match ($reader->getTag()) {
                 PacketTag::PublicKeyEncryptedSessionKey
                     => PublicKeyEncryptedSessionKey::fromBytes(
@@ -139,6 +153,29 @@ class PacketList implements PacketListInterface
             };
         }
         return new PacketList($packets);
+    }
+
+    /**
+     * A subkey whose public-key algorithm is unknown cannot be used,
+     * but it does not make the rest of the key unusable.
+     *
+     * @param PacketReader $reader
+     * @return bool
+     */
+    private static function isSubkeyOfUnknownAlgorithm(
+        PacketReader $reader,
+    ): bool {
+        if (
+            $reader->getTag() !== PacketTag::PublicSubkey &&
+            $reader->getTag() !== PacketTag::SecretSubkey
+        ) {
+            return false;
+        }
+        $data = $reader->getData();
+        // One-octet version, four-octet creation time, one-octet algorithm.
+        return strlen($data) > 5 &&
+            KeyVersion::tryFrom(ord($data[0])) !== null &&
+            KeyAlgorithm::tryFrom(ord($data[5])) === null;
     }
 
     /**
