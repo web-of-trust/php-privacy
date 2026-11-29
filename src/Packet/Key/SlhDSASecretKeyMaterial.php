@@ -58,7 +58,7 @@ class SlhDSASecretKeyMaterial implements SlhDSASecretKeyMaterialInterface
             SlhDsaAlgorithm::SlhDsaShake256s => new SLHDSA('shake256', 'small'),
         };
         return new self(
-            $slh->importSigningKey($bytes),
+            $slh->importSigningKey(substr($bytes, 0, $algo->secretSize())),
             $publicMaterial,
         );
     }

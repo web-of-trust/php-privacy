@@ -47,7 +47,9 @@ class SlhDSAPublicKeyMaterial implements SlhDSAPublicKeyMaterialInterface
             SlhDsaAlgorithm::SlhDsaShake128f => new SLHDSA('shake128', 'fast'),
             SlhDsaAlgorithm::SlhDsaShake256s => new SLHDSA('shake256', 'small'),
         };
-        return new self($slh->importVerifyingKey($bytes));
+        return new self(
+            $slh->importVerifyingKey(substr($bytes, 0, $algo->publicSize()))
+        );
     }
 
     /**
