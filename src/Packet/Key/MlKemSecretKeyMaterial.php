@@ -63,10 +63,10 @@ class MlKemSecretKeyMaterial extends MontgomerySecretKeyMaterial
         );
         $decapsulationKey = match ($curve) {
             MontgomeryCurve::Curve25519 => new MLKem768DecapKey(
-                substr($bytes, $curve->payloadSize())
+                substr($bytes, $curve->payloadSize(), Compat::MLKEM768_DECAPSKEY_BYTES)
             ),
             MontgomeryCurve::Curve448 => new MLKem1024DecapKey(
-                substr($bytes, $curve->payloadSize())
+                substr($bytes, $curve->payloadSize(), Compat::MLKEM1024_DECAPSKEY_BYTES)
             ),
         };
         return new self(
@@ -125,21 +125,21 @@ class MlKemSecretKeyMaterial extends MontgomerySecretKeyMaterial
      */
     public function isValid(): bool
     {
-        if ($this->publicMaterial instanceof MlKemPublicKeyMaterial) {
-            $curveName = $this->publicMaterial->getPublicKey()->getCurve();
+        $publicMaterial = $this->getPublicMaterial();
+        if ($publicMaterial instanceof MlKemPublicKeyMaterial) {
+            $curveName = $publicMaterial->getPublicKey()->getCurve();
             $curve = constant(MontgomeryCurve::class . "::" . $curveName);
-            $encapsKey = $this->publicMaterial->getEncapsulationKey();
+            $seed = $this->decapsulationKey->bytes();
 
-            if ($curve === MontgomeryCurve::Curve25519) {
-                ['sharedKey' => $ss, 'ciphertext' => $ct] = Compat::mlkem768_encaps($encapsKey);
-                $sharedKey = Compat::mlkem768_decaps($this->decapsulationKey, $ct);
-            }
-            else {
-                ['sharedKey' => $ss, 'ciphertext' => $ct] = Compat::mlkem1024_encaps($encapsKey);
-                $sharedKey = Compat::mlkem768_decaps($this->decapsulationKey, $ct);
-            }
+            [$decapsKey, $encapsKey] = match ($curve) {
+                MontgomeryCurve::Curve25519 => Compat::mlkem768_seed_keypair($seed),
+                MontgomeryCurve::Curve448 => Compat::mlkem1024_seed_keypair($seed),
+            };
 
-            $isValid = hash_equals($ss, $sharedKey);
+            $isValid = hash_equals(
+                $encapsKey->bytes(),
+                $publicMaterial->getEncapsulationKey(),
+            );
 
             return $isValid && parent::isValid();
         }

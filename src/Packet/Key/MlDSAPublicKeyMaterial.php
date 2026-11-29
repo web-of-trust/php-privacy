@@ -65,10 +65,10 @@ class MlDSAPublicKeyMaterial extends EdDSAPublicKeyMaterial
         );
         $verificationKey = match ($curve) {
             EdDSACurve::Ed25519 => MLDSA65VerificationKey::fromBytes(
-                substr($bytes, $curve->payloadSize())
+                substr($bytes, $curve->payloadSize(), Compat::MLDSA65_VERIFYINGKEY_BYTES)
             ),
             EdDSACurve::Ed448 => MLDSA87VerificationKey::fromBytes(
-                substr($bytes, $curve->payloadSize())
+                substr($bytes, $curve->payloadSize(), Compat::MLDSA87_VERIFYINGKEY_BYTES)
             ),
         };
         return new self($publicKey, $verificationKey);

@@ -10,6 +10,7 @@ namespace OpenPGP\Packet\Key;
 
 use OpenPGP\Enum\{MlKemAlgorithm, MontgomeryCurve};
 use OpenPGP\Type\MlKemPublicKeyMaterialInterface;
+use ParagonIE\PQCrypto\Compat;
 use ParagonIE\PQCrypto\EncapsKeyInterface;
 use ParagonIE\PQCrypto\MLKem768\EncapsulationKey as MLKem768EncapsKey;
 use ParagonIE\PQCrypto\MLKem1024\EncapsulationKey as MLKem1024EncapsKey;
@@ -57,10 +58,10 @@ class MlKemPublicKeyMaterial extends MontgomeryPublicKeyMaterial
         );
         $encapsulationKey = match ($curve) {
             MontgomeryCurve::Curve25519 => new MLKem768EncapsKey(
-                substr($bytes, $curve->payloadSize())
+                substr($bytes, $curve->payloadSize(), Compat::MLKEM768_ENCAPSKEY_BYTES)
             ),
             MontgomeryCurve::Curve448 => new MLKem1024EncapsKey(
-                substr($bytes, $curve->payloadSize())
+                substr($bytes, $curve->payloadSize(), Compat::MLKEM1024_ENCAPSKEY_BYTES)
             ),
         };
         return new self($publicKey, $encapsulationKey);

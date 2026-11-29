@@ -69,10 +69,10 @@ class MlDSASecretKeyMaterial extends EdDSASecretKeyMaterial
         );
         $signingKey = match ($curve::SIZE) {
             EdDSACurve::Ed25519->payloadSize() => MLDSA65SigningKey::fromBytes(
-                substr($bytes, $curve::SIZE)
+                substr($bytes, $curve::SIZE, Compat::MLDSA65_SIGNINGKEY_BYTES)
             ),
             EdDSACurve::Ed448->payloadSize() => MLDSA87SigningKey::fromBytes(
-                substr($bytes, $curve::SIZE)
+                substr($bytes, $curve::SIZE, Compat::MLDSA87_SIGNINGKEY_BYTES)
             ),
         };
         return new self(
@@ -137,28 +137,13 @@ class MlDSASecretKeyMaterial extends EdDSASecretKeyMaterial
      */
     public function isValid(): bool
     {
-        if ($this->publicMaterial instanceof MlDSAPublicKeyMaterial) {
-            $curveName = $this->getPrivateKey()->getCurve();
-            $curve = constant(EdDSACurve::class . "::" . $curveName);
-            $verificationKey = $this->publicMaterial->getVerificationKey();
-
-            $message = random_bytes(1024);
-            $signature = match ($curve) {
-                EdDSACurve::Ed25519 => Compat::mldsa65_sign(
-                    $this->signingKey, $message
-                ),
-                EdDSACurve::Ed448 => Compat::mldsa87_sign(
-                    $this->signingKey, $message
-                ),
-            };
-            $isValid = match ($curve) {
-                EdDSACurve::Ed25519 => Compat::mldsa65_verify(
-                    $verificationKey, $signature, $message
-                ),
-                EdDSACurve::Ed448 => Compat::mldsa87_verify(
-                    $verificationKey, $signature, $message
-                ),
-            };
+        $publicMaterial = $this->getPublicMaterial();
+        if ($publicMaterial instanceof MlDSAPublicKeyMaterial) {
+            $verificationKey = $publicMaterial->getVerificationKey();
+            $isValid = hash_equals(
+                $verificationKey->bytes(),
+                $this->signingKey->getVerificationKey()->bytes(),
+            );
 
             return $isValid && parent::isValid();
         }
