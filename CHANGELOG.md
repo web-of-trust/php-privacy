@@ -317,3 +317,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - Add a setting to reject compression algorithms when reading
 - Document configuration and reading messages from others
 - Use SEIPD version 1 when no AEAD algorithm is chosen
+
+## 2.2.19 - released 2026-11-29
+[Full Changelog](https://github.com/web-of-trust/php-privacy/compare/2.2.18...2.2.19)
+- Use OpenSSL for OCB when it offers the cipher
+- Ignore unknown non-critical elements when parsing
