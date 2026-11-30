@@ -99,6 +99,16 @@ Settings marked **new** were added in the version named.
 | Exception | Without the `argon2` program in the `PATH`, the string-to-key runs in PHP (libsodium), which supports only a parallelism of 1. With the default of 4, encrypting with a password then throws an `InvalidArgumentException`: "PHP Argon2 only support 1 parallelism." Reading a message whose Argon2 parallelism is above 1 throws the same. To encrypt, call `setArgon2Parallelism(1)`. To read such messages, the `argon2` program is needed. |
 | When to change | To match the memory and time a server can spend on each password. |
 
+#### maxArgon2MemoryExponent
+
+| | |
+|---|---|
+| Methods | `getMaxArgon2MemoryExponent()`, `setMaxArgon2MemoryExponent(int)` |
+| Default | `21` (2 GiB of memory) |
+| What it does | Largest Argon2 memory exponent that is used to derive a key, for messages and keys from others as for your own. The exponent comes from the string-to-key of the message or key, so without a limit a short message decides how much memory the reader allocates. |
+| Exception | `RuntimeException`: "Argon2 memory exponent … exceeds the limit of …." A value outside 3 to 31 gives an `InvalidArgumentException`. |
+| When to change | Lower it on a server that reads messages from others, for example to `16` (64 MiB); raise it if you set `argon2MemoryExponent` above 21. |
+
 ### Armor
 
 #### showVersion

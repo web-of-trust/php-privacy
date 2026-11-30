@@ -322,3 +322,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 [Full Changelog](https://github.com/web-of-trust/php-privacy/compare/2.2.18...2.2.19)
 - Use OpenSSL for OCB when it offers the cipher
 - Ignore unknown non-critical elements when parsing
+
+## 2.2.20 - released 2026-12-01
+[Full Changelog](https://github.com/web-of-trust/php-privacy/compare/2.2.19...2.2.20)
+- Load the Ed25519/Ed448 secret key into phpseclib only when it is used
+- Check the KDF parameters of an ECDH key before use
+- Validate Argon2 parameters and limit their memory
+- Pad the X25519/X448 public key derived from a secret key to full length
+- Pad the Curve25519 ECDH public key derived from a secret key to full length
+- Use only self-signatures that verify

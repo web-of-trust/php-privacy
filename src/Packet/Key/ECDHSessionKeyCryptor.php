@@ -14,6 +14,7 @@ use OpenPGP\Enum\{
     HashAlgorithm,
     KeyAlgorithm,
     KekSize,
+    KeyVersion,
     SymmetricAlgorithm,
 };
 use OpenPGP\Type\{
@@ -77,6 +78,7 @@ class ECDHSessionKeyCryptor implements SessionKeyCryptorInterface
     ): self {
         $keyMaterial = $keyPacket->getKeyMaterial();
         if ($keyMaterial instanceof ECDHPublicKeyMaterial) {
+            self::assertKdfParameters($keyMaterial, $keyPacket->getVersion(), true);
             $privateKey = EC::createKey($keyMaterial->getECKey()->getCurve());
 
             $kek = self::ecdhKdf(
@@ -164,6 +166,11 @@ class ECDHSessionKeyCryptor implements SessionKeyCryptorInterface
             $keyMaterial instanceof ECDHSecretKeyMaterial &&
             $publicMaterial instanceof ECDHPublicKeyMaterial
         ) {
+            self::assertKdfParameters(
+                $publicMaterial,
+                $secretKey->getVersion(),
+                false,
+            );
             if ($publicMaterial->getEcc() === Ecc::Curve25519) {
                 $format = "MontgomeryPublic";
                 $key = substr($this->ephemeralKey->toBytes(), 1);
@@ -312,6 +319,69 @@ class ECDHSessionKeyCryptor implements SessionKeyCryptorInterface
             throw new \RuntimeException("Invalid padding string.");
         }
         return substr($message, 0, -$n);
+    }
+
+    /**
+     * Assert the KDF and KEK parameters of an ECDH key before it is used.
+     * RFC 9580, sections 9.5, 11.4 and 11.5.1.
+     *
+     * @param ECDHPublicKeyMaterial $keyMaterial
+     * @param int $keyVersion
+     * @param bool $encrypting
+     * @return void
+     */
+    private static function assertKdfParameters(
+        ECDHPublicKeyMaterial $keyMaterial,
+        int $keyVersion,
+        bool $encrypting,
+    ): void {
+        $hash = $keyMaterial->getKdfHash();
+        $kek = $keyMaterial->getKdfSymmetric();
+        if (
+            !in_array(
+                $hash,
+                [
+                    HashAlgorithm::Sha256,
+                    HashAlgorithm::Sha384,
+                    HashAlgorithm::Sha512,
+                    HashAlgorithm::Sha3_256,
+                    HashAlgorithm::Sha3_512,
+                ],
+                true,
+            )
+        ) {
+            throw new \RuntimeException(
+                "ECDH KDF hash {$hash->name} is not allowed.",
+            );
+        }
+        if (
+            !in_array(
+                $kek,
+                [
+                    SymmetricAlgorithm::Aes128,
+                    SymmetricAlgorithm::Aes192,
+                    SymmetricAlgorithm::Aes256,
+                    SymmetricAlgorithm::Camellia128,
+                    SymmetricAlgorithm::Camellia192,
+                    SymmetricAlgorithm::Camellia256,
+                ],
+                true,
+            )
+        ) {
+            throw new \RuntimeException(
+                "ECDH key wrap algorithm {$kek->name} is not supported.",
+            );
+        }
+        if (
+            $encrypting &&
+            $keyVersion === KeyVersion::V6->value &&
+            ($hash !== $keyMaterial->getEcc()->hashAlgorithm() ||
+                $kek !== $keyMaterial->getEcc()->symmetricAlgorithm())
+        ) {
+            throw new \RuntimeException(
+                "ECDH parameters of a version 6 key must match its curve.",
+            );
+        }
     }
 
     private static function selectKeyWrapper(

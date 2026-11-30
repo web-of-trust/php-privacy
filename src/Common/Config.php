@@ -53,6 +53,8 @@ final class Config
 
     private static int $argon2MemoryExponent = 16;
 
+    private static int $maxArgon2MemoryExponent = 21;
+
     private static int $aeadChunkSize = 12;
 
     private static bool $aeadProtect = false;
@@ -262,6 +264,33 @@ final class Config
         int $argon2MemoryExponent,
     ): void {
         self::$argon2MemoryExponent = $argon2MemoryExponent;
+    }
+
+    /**
+     * Get the largest Argon2 memory exponent that is used to derive a key.
+     *
+     * @return int
+     */
+    public static function getMaxArgon2MemoryExponent(): int
+    {
+        return self::$maxArgon2MemoryExponent;
+    }
+
+    /**
+     * Set the largest Argon2 memory exponent that is used to derive a key.
+     * A string-to-key that asks for more memory is refused.
+     *
+     * @param int $maxArgon2MemoryExponent
+     */
+    public static function setMaxArgon2MemoryExponent(
+        int $maxArgon2MemoryExponent,
+    ): void {
+        if ($maxArgon2MemoryExponent < 3 || $maxArgon2MemoryExponent > 31) {
+            throw new \InvalidArgumentException(
+                "Max Argon2 memory exponent must be between 3 and 31.",
+            );
+        }
+        self::$maxArgon2MemoryExponent = $maxArgon2MemoryExponent;
     }
 
     /**
