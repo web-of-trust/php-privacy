@@ -152,7 +152,7 @@ class MontgomerySecretKeyMaterial implements
             $curve = constant(MontgomeryCurve::class . "::" . $curveName);
             return hash_equals(
                 self::encodedPublicKey($this->privateKey, $curve->payloadSize()),
-                $this->publicMaterial->toBytes(),
+                $this->publicMaterial->getPublicKey()->getEncodedCoordinates(),
             );
         }
         return false;

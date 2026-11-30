@@ -17,6 +17,7 @@ use OpenPGP\Packet\{
     SecretSubkey,
 };
 use OpenPGP\Tests\OpenPGPTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Testcase class for the KDF and KEK parameters of ECDH keys.
@@ -47,8 +48,8 @@ class EcdhKdfParametersTest extends OpenPGPTestCase
             KeyAlgorithm::Ecdh,
             ECDHPublicKeyMaterial::fromBytes(
                 substr($material->toBytes(), 0, -2) .
-                    chr($hash->value) .
-                    chr($kek->value),
+                    $hash->value .
+                    $kek->value,
             ),
         );
     }
@@ -64,7 +65,7 @@ class EcdhKdfParametersTest extends OpenPGPTestCase
         $public = $subkey->getPublicKey()->toBytes();
         $bytes = $subkey->toBytes();
         $this->assertTrue(str_starts_with($bytes, $public));
-        $changed = substr($public, 0, -2) . chr($hash->value) . chr($kek->value);
+        $changed = substr($public, 0, -2) . $hash->value . $kek->value;
         return SecretSubkey::fromBytes($changed . substr($bytes, strlen($public)));
     }
 
@@ -83,6 +84,7 @@ class EcdhKdfParametersTest extends OpenPGPTestCase
     /**
      * @dataProvider weakParameters
      */
+    #[DataProvider('weakParameters')]
     public function testEncryptionToWeakParametersIsRefused(
         HashAlgorithm $hash,
         SymmetricAlgorithm $kek,
@@ -99,6 +101,7 @@ class EcdhKdfParametersTest extends OpenPGPTestCase
     /**
      * @dataProvider weakParameters
      */
+    #[DataProvider('weakParameters')]
     public function testDecryptionWithWeakParametersIsRefused(
         HashAlgorithm $hash,
         SymmetricAlgorithm $kek,

@@ -77,7 +77,7 @@ class EdDSASecretKeyMaterial implements
      */
     public static function generateEd25519(): self
     {
-        return self::generateEdDSA(EdDsaCurve::Ed25519);
+        return self::generate(EdDsaCurve::Ed25519);
     }
 
     /**
@@ -87,10 +87,15 @@ class EdDSASecretKeyMaterial implements
      */
     public static function generateEd448(): self
     {
-        return self::generateEdDSA(EdDsaCurve::Ed448);
+        return self::generate(EdDsaCurve::Ed448);
     }
 
-    private static function generateEdDSA(EdDsaCurve $curve): self
+    /**
+     * Generate key material by using EC create key
+     *
+     * @return self
+     */
+    public static function generate(EdDsaCurve $curve): self
     {
         $size = $curve->payloadSize();
         do {
