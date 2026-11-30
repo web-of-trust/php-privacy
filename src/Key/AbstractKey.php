@@ -879,40 +879,57 @@ abstract class AbstractKey implements KeyInterface
                 ? $keyPacket->getPublicKey()
                 : $keyPacket;
 
+        // Only self-signatures that verify under the primary key define
+        // preferences, flags and expiration (RFC 9580, section 5.2.3.10).
+        // A signature that does not verify is dropped on its own; it does
+        // not reject the certificate.
+        $verified = static function (array $signatures, string $data) use (
+            $verifyKey,
+        ): array {
+            return array_values(
+                array_filter($signatures, static function ($signature) use (
+                    $verifyKey,
+                    $data,
+                ) {
+                    try {
+                        return $signature->verify($verifyKey, $data);
+                    } catch (\Throwable) {
+                        return false;
+                    }
+                }),
+            );
+        };
+        foreach ($users as $i => $user) {
+            $users[$i]["selfCertifications"] = $verified(
+                $user["selfCertifications"],
+                implode([
+                    $verifyKey->getSignBytes(),
+                    $user["userIDPacket"]->getSignBytes(),
+                ]),
+            );
+        }
+        foreach ($subkeys as $i => $subkey) {
+            $subkeys[$i]["bindingSignatures"] = $verified(
+                $subkey["bindingSignatures"],
+                implode([
+                    $verifyKey->getSignBytes(),
+                    $subkey["keyPacket"]->getSignBytes(),
+                ]),
+            );
+        }
+
         return [
             $keyPacket,
             $revocationSignatures,
+            $verified($directSignatures, $verifyKey->getSignBytes()),
             array_filter(
-                $directSignatures,
-                static fn($signature) => $signature->verify(
-                    $verifyKey,
-                    $verifyKey->getSignBytes(),
-                ),
+                $users,
+                static fn($user) => !empty($user["selfCertifications"]),
             ),
-            array_filter($users, static function ($user) use ($verifyKey) {
-                foreach ($user["selfCertifications"] as $signature) {
-                    $dataToVerify = implode([
-                        $verifyKey->getSignBytes(),
-                        $user["userIDPacket"]->getSignBytes(),
-                    ]);
-                    if ($signature->verify($verifyKey, $dataToVerify)) {
-                        return true;
-                    }
-                }
-                return false;
-            }),
-            array_filter($subkeys, static function ($subkey) use ($verifyKey) {
-                foreach ($subkey["bindingSignatures"] as $signature) {
-                    $dataToVerify = implode([
-                        $verifyKey->getSignBytes(),
-                        $subkey["keyPacket"]->getSignBytes(),
-                    ]);
-                    if ($signature->verify($verifyKey, $dataToVerify)) {
-                        return true;
-                    }
-                }
-                return false;
-            }),
+            array_filter(
+                $subkeys,
+                static fn($subkey) => !empty($subkey["bindingSignatures"]),
+            ),
         ];
     }
 }
