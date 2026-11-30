@@ -331,3 +331,4 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - Pad the X25519/X448 public key derived from a secret key to full length
 - Pad the Curve25519 ECDH public key derived from a secret key to full length
 - Use only self-signatures that verify
+- Never reject armor because of the checksum line
