@@ -7,9 +7,9 @@ use OpenPGP\Tests\OpenPGPTestCase;
 
 if (extension_loaded('pqcrypto')) {
     /**
-     * Testcase class for SlhDSA public key packet.
+     * Testcase class for SLH-DSA public key packet.
      */
-    class SlhDSAKeyTest extends OpenPGPTestCase
+    class SlhDsaKeyTest extends OpenPGPTestCase
     {
         public function testSlhDsaShake128sPublicKey()
         {

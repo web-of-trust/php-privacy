@@ -6,9 +6,9 @@ use OpenPGP\Packet\SecretKey;
 use OpenPGP\Tests\OpenPGPTestCase;
 
 /**
- * Testcase class for MlDSA key packet.
+ * Testcase class for ML-DSA key packet.
  */
-class MlDSAKeyTest extends OpenPGPTestCase
+class MlDsaKeyTest extends OpenPGPTestCase
 {
     public function testMlDSA65PublicKey()
     {
