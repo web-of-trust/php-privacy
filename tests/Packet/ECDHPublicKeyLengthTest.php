@@ -9,7 +9,7 @@ use OpenPGP\Packet\Key\{
     ECDHSecretKeyMaterial,
 };
 use OpenPGP\Tests\OpenPGPTestCase;
-use phpseclib3\Crypt\EC;
+use phpseclib4\Crypt\EC;
 
 /**
  * Testcase class for v4 ECDH Curve25519 keys whose public key ends with a
@@ -48,7 +48,7 @@ class ECDHPublicKeyLengthTest extends OpenPGPTestCase
         $material = new ECDHSecretKeyMaterial(
             Helper::bin2BigInt(strrev(hex2bin(self::SECRET))),
             new ECDHPublicKeyMaterial(
-                $curve->encodeOid(),
+                $curve->value,
                 Helper::bin2BigInt("\x40" . hex2bin(self::PUBLIC)),
                 $curve->hashAlgorithm(),
                 $curve->symmetricAlgorithm(),

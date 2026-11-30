@@ -85,9 +85,10 @@ class MontgomerySecretKeyMaterial implements
         );
         return new self(
             $privateKey,
-            new MontgomeryPublicKeyMaterial(
-                self::encodedPublicKey($privateKey, strlen($secret)),
-            ),
+            new MontgomeryPublicKeyMaterial(EC::loadPublicKeyFormat(
+                "MontgomeryPublic",
+                self::encodedPublicKey($privateKey, $curve->payloadSize()),
+            )),
         );
     }
 
@@ -147,8 +148,10 @@ class MontgomerySecretKeyMaterial implements
     public function isValid(): bool
     {
         if ($this->publicMaterial instanceof MontgomeryPublicKeyMaterial) {
+            $curveName = $this->publicMaterial->getPublicKey()->getCurve();
+            $curve = constant(MontgomeryCurve::class . "::" . $curveName);
             return hash_equals(
-                self::encodedPublicKey($this->privateKey, strlen($this->secret)),
+                self::encodedPublicKey($this->privateKey, $curve->payloadSize()),
                 $this->publicMaterial->toBytes(),
             );
         }

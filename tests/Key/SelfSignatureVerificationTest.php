@@ -115,7 +115,7 @@ class SelfSignatureVerificationTest extends OpenPGPTestCase
             $primary->getSignBytes() . $userID->getSignBytes(),
             [
                 new PreferredSymmetricAlgorithms(
-                    chr(SymmetricAlgorithm::Blowfish->value),
+                    SymmetricAlgorithm::Blowfish->value,
                 ),
                 Features::fromFeatures(0),
                 KeyFlags::fromFlags(0x0c),
