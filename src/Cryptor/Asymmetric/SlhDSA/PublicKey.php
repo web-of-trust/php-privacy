@@ -28,17 +28,17 @@ class PublicKey extends SlhDSA implements PublicKeyInterface
      * Constructor
      *
      * @param SlhDsaAlgorithm $algorithm
-     * @param string $publicBytes
+     * @param string $bytes
      * @return self
      */
     public function __construct(
         SlhDsaAlgorithm $algorithm,
-        string $publicBytes,
+        string $bytes,
     ) {
         parent::__construct($algorithm);
         $slh = $algorithm->SLHDSA();
         $this->verifyingKey = $slh->importVerifyingKey(
-            substr($publicBytes, 0, $algorithm->publicSize())
+            substr($bytes, 0, $algorithm->publicSize())
         );
     }
 

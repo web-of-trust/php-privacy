@@ -37,16 +37,16 @@ class PrivateKey extends SlhDSA implements PrivateKeyInterface
      */
     public function __construct(
         SlhDsaAlgorithm $algorithm,
-        string $secretBytes,
+        string $bytes,
     ) {
         parent::__construct($algorithm);
         $slh = $algorithm->SLHDSA();
         $this->signingKey = $slh->importSigningKey(
-            substr($secretBytes, 0, $algorithm->secretSize())
+            substr($bytes, 0, $algorithm->secretSize())
         );
         $publicSize = $algorithm->publicSize();
         $this->publicKey = new PublicKey(
-            $algorithm, substr($secretBytes, $publicSize, $publicSize)
+            $algorithm, substr($bytes, $publicSize, $publicSize)
         );
     }
 
