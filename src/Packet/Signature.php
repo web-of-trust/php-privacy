@@ -34,6 +34,7 @@ use OpenPGP\Type\{
     SecretKeyMaterialInterface,
     SecretKeyPacketInterface,
     SlhDSAPublicKeyMaterialInterface,
+    SlhDSASecretKeyMaterialInterface,
     SubkeyPacketInterface,
     SubpacketInterface,
     UserIDPacketInterface,
@@ -1199,9 +1200,10 @@ class Signature extends AbstractPacket implements SignaturePacketInterface
         HashAlgorithm $hash,
         string $message,
     ): string {
+        $keyMaterial = $signKey->getKeyMaterial();
         if (
-            $signKey->getSecretKeyMaterial() instanceof
-            SecretKeyMaterialInterface
+            $keyMaterial instanceof SecretKeyMaterialInterface ||
+            $keyMaterial instanceof SlhDSASecretKeyMaterialInterface
         ) {
             return match ($signKey->getKeyAlgorithm()) {
                 KeyAlgorithm::RsaEncryptSign,
@@ -1212,10 +1214,11 @@ class Signature extends AbstractPacket implements SignaturePacketInterface
                 KeyAlgorithm::Ed448,
                 KeyAlgorithm::MlDsa65Ed25519,
                 KeyAlgorithm::MlDsa87Ed448,
+                    => $signKey->getSecretKeyMaterial()->sign($hash, $message),
                 KeyAlgorithm::SlhDsaShake128s,
                 KeyAlgorithm::SlhDsaShake128f,
                 KeyAlgorithm::SlhDsaShake256s
-                    => $signKey->getSecretKeyMaterial()->sign($hash, $message),
+                    => $signKey->getKeyMaterial()->sign($hash, $message),
                 default => throw new \RuntimeException(
                     "Key algorithm {$signKey->getKeyAlgorithm()->name} is unsupported for signing.",
                 ),
