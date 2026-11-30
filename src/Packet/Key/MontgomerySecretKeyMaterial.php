@@ -57,27 +57,7 @@ class MontgomerySecretKeyMaterial implements
         return new self($privateKey, $publicMaterial);
     }
 
-    /**
-     * Generate Curve25519 key material
-     *
-     * @return self
-     */
-    public static function generateCurve25519(): self
-    {
-        return self::generateMontgomery(MontgomeryCurve::Curve25519);
-    }
-
-    /**
-     * Generate Curve448 key material
-     *
-     * @return self
-     */
-    public static function generateCurve448(): self
-    {
-        return self::generateMontgomery(MontgomeryCurve::Curve448);
-    }
-
-    private static function generateMontgomery(
+    public static function generate(
         MontgomeryCurve $curve = MontgomeryCurve::Curve25519,
     ): self {
         $privateKey = EC::loadPrivateKeyFormat(

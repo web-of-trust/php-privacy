@@ -9,8 +9,7 @@ use OpenPGP\Packet\Key\{
     MontgomerySessionKeyCryptor,
 };
 use OpenPGP\Tests\OpenPGPTestCase;
-use phpseclib3\Crypt\EC;
-use phpseclib3\Crypt\Random;
+use phpseclib4\Crypt\EC;
 
 /**
  * Testcase class for X25519 and X448 keys whose public key ends with a
@@ -54,8 +53,14 @@ class MontgomeryPublicKeyLengthTest extends OpenPGPTestCase
         // which loads the private key here.
         EC::forceEngine("OpenSSL");
         $material = new MontgomerySecretKeyMaterial(
-            hex2bin($secret),
-            new MontgomeryPublicKeyMaterial(hex2bin($public)),
+            EC::loadPrivateKeyFormat(
+                "MontgomeryPrivate",
+                hex2bin($secret),
+            ),
+            new MontgomeryPublicKeyMaterial(EC::loadPublicKeyFormat(
+                "MontgomeryPublic",
+                hex2bin($public),
+            )),
         );
         EC::forceEngine();
         return $material;
@@ -90,7 +95,7 @@ class MontgomeryPublicKeyLengthTest extends OpenPGPTestCase
         $decrypt = new \ReflectionMethod(MontgomerySessionKeyCryptor::class, "decrypt");
         foreach (array_keys(self::KEYS) as $name) {
             $material = self::material($name);
-            $sessionKey = Random::string(32);
+            $sessionKey = random_bytes(32);
             $cryptor = MontgomerySessionKeyCryptor::encryptSessionKey(
                 $sessionKey,
                 $material->getPublicMaterial()->getECKey(),

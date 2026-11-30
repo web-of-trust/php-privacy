@@ -105,6 +105,6 @@ class MontgomeryPublicKeyMaterial implements
      */
     public function toBytes(): string
     {
-        return $this->publicKey->toString("MontgomeryPublic");
+        return $this->publicKey->getEncodedCoordinates();
     }
 }

@@ -71,26 +71,6 @@ class EdDSASecretKeyMaterial implements
     }
 
     /**
-     * Generate Ed25519 key material by using EC create key
-     *
-     * @return self
-     */
-    public static function generateEd25519(): self
-    {
-        return self::generate(EdDsaCurve::Ed25519);
-    }
-
-    /**
-     * Generate Ed448 key material by using EC create key
-     *
-     * @return self
-     */
-    public static function generateEd448(): self
-    {
-        return self::generate(EdDsaCurve::Ed448);
-    }
-
-    /**
      * Generate key material by using EC create key
      *
      * @return self
