@@ -149,6 +149,6 @@ class MlDSAPublicKeyMaterial extends EdDSAPublicKeyMaterial
         };
         $eccSignature = substr($signature, 0, $eccSignatureSize);
 
-        return $isValid && parent::verify($hash, $hash->hash($message), $eccSignature);
+        return $isValid && parent::verify($hash, $message, $eccSignature);
     }
 }
