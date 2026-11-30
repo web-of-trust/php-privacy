@@ -152,13 +152,24 @@ abstract class ECSecretKeyMaterial implements
             $curve = $this->publicMaterial->getEcc();
             switch ($curve) {
                 case Ecc::Ed25519:
-                case Ecc::Curve25519:
                     return $this->publicMaterial
                         ->getQ()
                         ->equals(
                             Helper::bin2BigInt(
                                 "\x40" .
                                     $this->privateKey->getEncodedCoordinates(),
+                            ),
+                        );
+                case Ecc::Curve25519:
+                    return $this->publicMaterial
+                        ->getQ()
+                        ->equals(
+                            Helper::bin2BigInt(
+                                "\x40" .
+                                    self::encodedPublicKey(
+                                        $this->privateKey,
+                                        32,
+                                    ),
                             ),
                         );
                 default:
@@ -181,5 +192,26 @@ abstract class ECSecretKeyMaterial implements
     public function toBytes(): string
     {
         return implode([pack("n", $this->d->getLength()), $this->d->toBytes()]);
+    }
+
+    /**
+     * Return the encoded public key of a Montgomery private key with its
+     * full length. The u-coordinate is little-endian, so a value with a
+     * zero most significant octet is padded with "\0" on the right.
+     *
+     * @param EC $privateKey
+     * @param int $size 32 for Curve25519
+     * @return string
+     */
+    public static function encodedPublicKey(
+        EC $privateKey,
+        int $size,
+    ): string {
+        return str_pad(
+            $privateKey->getEncodedCoordinates(),
+            $size,
+            "\0",
+            STR_PAD_RIGHT,
+        );
     }
 }
