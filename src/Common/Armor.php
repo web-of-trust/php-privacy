@@ -9,6 +9,8 @@
 namespace OpenPGP\Common;
 
 use OpenPGP\Enum\ArmorType;
+use OpenPGP\Enum\PacketTag;
+use OpenPGP\Packet\PacketReader;
 use phpseclib3\Common\Functions\Strings;
 
 /**
@@ -116,7 +118,7 @@ final class Armor
 
     /**
      * Dearmor an OpenPGP armored message.
-     * Verify the checksum and return the encoded bytes
+     * Return the encoded bytes; the checksum line is not checked
      *
      * @param string $armoredText
      * @return self
@@ -124,7 +126,6 @@ final class Armor
     public static function decode(string $armoredText): self
     {
         $textDone = false;
-        $checksum = "";
         $type = null;
 
         $headers = [];
@@ -165,9 +166,8 @@ final class Armor
                         if (preg_match(self::EMPTY_PATTERN, $line)) {
                             continue;
                         }
-                        if (strpos($line, "=") === 0) {
-                            $checksum = substr($line, 1);
-                        } else {
+                        // The checksum line is skipped.
+                        if (strpos($line, "=") !== 0) {
                             $dataLines[] = $line;
                         }
                     }
@@ -175,13 +175,9 @@ final class Armor
             }
         }
 
+        // RFC 9580, section 6.1: a reader must not reject armored data
+        // because the checksum line is present, missing, malformed or wrong.
         $data = Strings::base64_decode(implode($dataLines));
-        if (
-            !hash_equals($checksum, self::crc24Checksum($data)) &&
-            (!empty($checksum) || Config::checksumRequired())
-        ) {
-            throw new \RuntimeException("Ascii armor integrity check failed!");
-        }
 
         return new self(
             $type ?? ArmorType::Message,
@@ -212,6 +208,9 @@ final class Armor
         array $hashAlgos = [],
         string $customComment = "",
     ): string {
+        $checksum = self::writeChecksum($type, $data)
+            ? "=" . self::crc24Checksum($data) . Helper::EOL
+            : "";
         $result = match ($type) {
             ArmorType::SignedMessage => [
                 self::SIGNED_MESSAGE_BEGIN,
@@ -234,9 +233,7 @@ final class Armor
                     self::CHUNK_SIZE,
                     Helper::EOL,
                 ),
-                Config::checksumRequired()
-                    ? "=" . self::crc24Checksum($data) . Helper::EOL
-                    : "",
+                $checksum,
                 self::SIGNATURE_END,
             ],
             ArmorType::Message => [
@@ -247,9 +244,7 @@ final class Armor
                     self::CHUNK_SIZE,
                     Helper::EOL,
                 ),
-                Config::checksumRequired()
-                    ? "=" . self::crc24Checksum($data) . Helper::EOL
-                    : "",
+                $checksum,
                 self::MESSAGE_END,
             ],
             ArmorType::PublicKey => [
@@ -260,9 +255,7 @@ final class Armor
                     self::CHUNK_SIZE,
                     Helper::EOL,
                 ),
-                Config::checksumRequired()
-                    ? "=" . self::crc24Checksum($data) . Helper::EOL
-                    : "",
+                $checksum,
                 self::PUBLIC_KEY_BLOCK_END,
             ],
             ArmorType::PrivateKey => [
@@ -273,9 +266,7 @@ final class Armor
                     self::CHUNK_SIZE,
                     Helper::EOL,
                 ),
-                Config::checksumRequired()
-                    ? "=" . self::crc24Checksum($data) . Helper::EOL
-                    : "",
+                $checksum,
                 self::PRIVATE_KEY_BLOCK_END,
             ],
             ArmorType::Signature => [
@@ -286,13 +277,76 @@ final class Armor
                     self::CHUNK_SIZE,
                     Helper::EOL,
                 ),
-                Config::checksumRequired()
-                    ? "=" . self::crc24Checksum($data) . Helper::EOL
-                    : "",
+                $checksum,
                 self::SIGNATURE_END,
             ],
         };
         return implode($result);
+    }
+
+    /**
+     * Whether the checksum line is written.
+     * It is never written for version 6 keys (RFC 9580, section 6.1,
+     * names transferable public keys and keyrings of version 6 keys;
+     * secret keys are treated alike), for signatures that are all
+     * version 6, or for an encrypted message that ends with a v2 SEIPD
+     * packet.
+     *
+     * @param ArmorType $type
+     * @param string $data
+     * @return bool
+     */
+    private static function writeChecksum(ArmorType $type, string $data): bool
+    {
+        if (!Config::checksumRequired()) {
+            return false;
+        }
+        try {
+            $packets = [];
+            $offset = 0;
+            $length = strlen($data);
+            while ($offset < $length) {
+                $reader = PacketReader::read($data, $offset);
+                $packets[] = [
+                    $reader->getTag(),
+                    ord($reader->getData()[0] ?? "\0"),
+                ];
+                $offset += $reader->getLength();
+            }
+        } catch (\Throwable) {
+            return true;
+        }
+        if (empty($packets)) {
+            return true;
+        }
+        $onlyV6 = static function (array $tags) use ($packets): bool {
+            $versions = array_column(
+                array_filter(
+                    $packets,
+                    static fn($packet) => in_array($packet[0], $tags, true),
+                ),
+                1,
+            );
+            return !empty($versions) &&
+                count(array_filter($versions, static fn($v) => $v !== 6)) === 0;
+        };
+        return match ($type) {
+            ArmorType::PublicKey, ArmorType::PrivateKey => !$onlyV6([
+                PacketTag::PublicKey,
+                PacketTag::SecretKey,
+            ]),
+            ArmorType::Signature, ArmorType::SignedMessage => !(
+                $onlyV6([PacketTag::Signature]) &&
+                count(array_filter(
+                    $packets,
+                    static fn($packet) => $packet[0] !== PacketTag::Signature,
+                )) === 0
+            ),
+            ArmorType::Message => !(
+                end($packets)[0] === PacketTag::SymEncryptedIntegrityProtectedData &&
+                end($packets)[1] === 2
+            ),
+        };
     }
 
     /**
