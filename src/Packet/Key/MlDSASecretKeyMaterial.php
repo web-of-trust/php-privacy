@@ -175,7 +175,7 @@ class MlDSASecretKeyMaterial extends EdDSASecretKeyMaterial
         }
         $curveName = $this->getPrivateKey()->getCurve();
         $curve = constant(EdDsaCurve::class . "::" . $curveName);
-        $mldsaSignature = match ($curve) {
+        $signature = match ($curve) {
             EdDsaCurve::Ed25519 => Compat::mldsa65_sign(
                 $this->signingKey, $hash->hash($message)
             ),
@@ -183,6 +183,6 @@ class MlDSASecretKeyMaterial extends EdDSASecretKeyMaterial
                 $this->signingKey, $hash->hash($message)
             ),
         };
-        return parent::sign($hash, $message) . $mldsaSignature->bytes();
+        return parent::sign($hash, $message) . $signature->bytes();
     }
 }
