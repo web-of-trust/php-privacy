@@ -54,7 +54,7 @@ class MontgomerySecretKeyMaterial implements
             "MontgomeryPrivate",
             $bytes,
         );
-        return new self($privateKey,$publicMaterial);
+        return new self($privateKey, $publicMaterial);
     }
 
     /**
