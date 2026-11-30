@@ -403,7 +403,14 @@ final class Config
     }
 
     /**
-     * Whether checksum required in armored messages.
+     * Whether the CRC-24 checksum line is written into armored output.
+     * This setting only controls writing; up to 2.2.19 it also made reading
+     * stricter. Armored input is never rejected because of the checksum line
+     * (RFC 9580, section 6.1), and the line is never written for version 6
+     * keys, for signatures that are all version 6, or for an encrypted
+     * message that ends with a v2 SEIPD packet.
+     * The name is kept for compatibility; a future major version may rename
+     * or split this setting.
      *
      * @return bool
      */
@@ -413,7 +420,11 @@ final class Config
     }
 
     /**
-     * Set checksum required.
+     * Set whether the CRC-24 checksum line is written into armored output.
+     * This setting only controls writing; armored input is never rejected
+     * because of the checksum line (RFC 9580, section 6.1). The name is kept
+     * for compatibility; a future major version may rename or split this
+     * setting.
      *
      * @param bool $checksumRequired
      */
