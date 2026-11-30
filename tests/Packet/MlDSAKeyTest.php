@@ -118,7 +118,7 @@ EOT;
         $this->assertSame(6, $publicKey->getVersion());
     }
 
-    public function testV6MlDSA65SecretKey()
+    public function testMlDSA65SecretKey()
     {
         $data = <<<EOT
 Bmd0hYAeAAAHwIgoGEBiAbt7rv8r/76EjORZbGScxv3ZXOBMKhZTrhqxuLcIG/61UbWg/25J/AGi
@@ -168,7 +168,7 @@ EOT;
         $this->assertSame(6, $secretKey->getVersion());
     }
 
-    public function testV6MlDSA87SecretKey()
+    public function testMlDSA87SecretKey()
     {
         $data = <<<EOT
 Bmd0hYAfAAAKWWpo8Cf22TCokS8czVy5ks51QTmpeHf6T/HHDrJHaD83v3y0UzGLCL39W7LcHzN7
