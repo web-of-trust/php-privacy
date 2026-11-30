@@ -26,7 +26,7 @@ use OpenPGP\Enum\{
     SymmetricAlgorithm,
 };
 use OpenPGP\Type\{
-    ECKeyMaterialInterface,
+    ECPrivateKeyMaterialInterface,
     KeyMaterialInterface,
     PublicKeyPacketInterface,
     S2KInterface,
@@ -235,9 +235,9 @@ class SecretKey extends AbstractPacket implements SecretKeyPacketInterface
     /**
      * {@inheritdoc}
      */
-    public function getECKeyMaterial(): ?ECKeyMaterialInterface
+    public function getECPrivateKeyMaterial(): ?ECPrivateKeyMaterialInterface
     {
-        return $this->keyMaterial instanceof ECKeyMaterialInterface
+        return $this->keyMaterial instanceof ECPrivateKeyMaterialInterface
             ? $this->keyMaterial
             : null;
     }

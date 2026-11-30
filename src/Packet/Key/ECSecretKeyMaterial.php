@@ -10,7 +10,7 @@ namespace OpenPGP\Packet\Key;
 
 use OpenPGP\Common\Helper;
 use OpenPGP\Enum\Ecc;
-use OpenPGP\Type\{ECKeyMaterialInterface, KeyMaterialInterface};
+use OpenPGP\Type\{ECPrivateKeyMaterialInterface, KeyMaterialInterface};
 use phpseclib4\Crypt\Common\{AsymmetricKey, PrivateKey, PublicKey};
 use phpseclib4\Crypt\EC;
 use phpseclib4\Crypt\EC\Curves\{Curve25519, Ed25519};
@@ -26,7 +26,7 @@ use phpseclib4\Math\BigInteger;
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
 abstract class ECSecretKeyMaterial implements
-    ECKeyMaterialInterface,
+    ECPrivateKeyMaterialInterface,
     KeyMaterialInterface
 {
     /**
@@ -82,7 +82,7 @@ abstract class ECSecretKeyMaterial implements
     /**
      * {@inheritdoc}
      */
-    public function getECKey(): EC
+    public function getECPrivateKey(): ECPrivateKey
     {
         return $this->privateKey;
     }

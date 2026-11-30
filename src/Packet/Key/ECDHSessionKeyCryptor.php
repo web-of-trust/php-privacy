@@ -79,11 +79,11 @@ class ECDHSessionKeyCryptor implements SessionKeyCryptorInterface
         $keyMaterial = $keyPacket->getKeyMaterial();
         if ($keyMaterial instanceof ECDHPublicKeyMaterial) {
             self::assertKdfParameters($keyMaterial, $keyPacket->getVersion(), true);
-            $privateKey = EC::createKey($keyMaterial->getECKey()->getCurve());
+            $privateKey = EC::createKey($keyMaterial->getECPublicKey()->getCurve());
 
             $kek = self::ecdhKdf(
                 $keyMaterial->getKdfHash(),
-                self::computeSecret($privateKey, $keyMaterial->getECKey()),
+                self::computeSecret($privateKey, $keyMaterial->getECPublicKey()),
                 self::kdfParameter($keyMaterial, $keyPacket->getFingerprint()),
                 $keyMaterial->getKdfSymmetric()->keySizeInByte(),
             );
@@ -189,7 +189,7 @@ class ECDHSessionKeyCryptor implements SessionKeyCryptorInterface
             $kek = self::ecdhKdf(
                 $publicMaterial->getKdfHash(),
                 self::computeSecret(
-                    $keyMaterial->getECKey(),
+                    $keyMaterial->getECPrivateKey(),
                     EC::loadFormat($format, $key),
                 ),
                 self::kdfParameter(

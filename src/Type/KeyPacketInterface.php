@@ -86,18 +86,18 @@ interface KeyPacketInterface extends ForSigningInterface, PacketInterface
     function isEncryptionKey(): bool;
 
     /**
+     * Get public key packet
+     *
+     * @return PublicKeyPacketInterface
+     */
+    function getPublicKey(): PublicKeyPacketInterface;
+
+    /**
      * Get key material
      *
      * @return KeyMaterialInterface
      */
     function getKeyMaterial(): ?KeyMaterialInterface;
-
-    /**
-     * Get EC key material
-     *
-     * @return ECKeyMaterialInterface
-     */
-    function getECKeyMaterial(): ?ECKeyMaterialInterface;
 
     /**
      * Get preferred hash algorithm

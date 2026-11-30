@@ -9,7 +9,7 @@
 namespace OpenPGP\Packet\Key;
 
 use OpenPGP\Enum\Ecc;
-use OpenPGP\Type\{ECKeyMaterialInterface, KeyMaterialInterface};
+use OpenPGP\Type\{ECPublicKeyMaterialInterface, KeyMaterialInterface};
 use phpseclib4\Crypt\Common\{AsymmetricKey, PublicKey};
 use phpseclib4\Crypt\EC;
 use phpseclib4\Crypt\EC\PublicKey as ECPublicKey;
@@ -25,7 +25,7 @@ use phpseclib4\Math\BigInteger;
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
 abstract class ECPublicKeyMaterial implements
-    ECKeyMaterialInterface,
+    ECPublicKeyMaterialInterface,
     KeyMaterialInterface
 {
     private readonly Ecc $ecc;
@@ -91,7 +91,7 @@ abstract class ECPublicKeyMaterial implements
     /**
      * {@inheritdoc}
      */
-    public function getECKey(): EC
+    public function getECPublicKey(): ECPublicKey
     {
         return $this->publicKey;
     }

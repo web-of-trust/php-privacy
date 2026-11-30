@@ -10,7 +10,7 @@ namespace OpenPGP\Packet\Key;
 
 use OpenPGP\Enum\{EdDsaCurve, HashAlgorithm};
 use OpenPGP\Type\{
-    ECKeyMaterialInterface,
+    ECPublicKeyMaterialInterface,
     KeyMaterialInterface,
     PublicKeyMaterialInterface,
 };
@@ -28,7 +28,7 @@ use phpseclib4\Crypt\EC\Formats\Keys\PKCS8;
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
 class EdDSAPublicKeyMaterial implements
-    ECKeyMaterialInterface,
+    ECPublicKeyMaterialInterface,
     PublicKeyMaterialInterface
 {
     /**
@@ -86,7 +86,7 @@ class EdDSAPublicKeyMaterial implements
     /**
      * {@inheritdoc}
      */
-    public function getECKey(): EC
+    public function getECPublicKey(): ECPublicKey
     {
         return $this->publicKey;
     }

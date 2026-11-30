@@ -9,7 +9,7 @@
 namespace OpenPGP\Packet\Key;
 
 use OpenPGP\Enum\MontgomeryCurve;
-use OpenPGP\Type\{ECKeyMaterialInterface, KeyMaterialInterface};
+use OpenPGP\Type\{ECPrivateKeyMaterialInterface, KeyMaterialInterface};
 use phpseclib4\Crypt\Common\{PrivateKey, PublicKey};
 use phpseclib4\Crypt\EC;
 use phpseclib4\Crypt\EC\PrivateKey as ECPrivateKey;
@@ -23,7 +23,7 @@ use phpseclib4\Crypt\EC\Formats\Keys\MontgomeryPrivate;
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
 class MontgomerySecretKeyMaterial implements
-    ECKeyMaterialInterface,
+    ECPrivateKeyMaterialInterface,
     KeyMaterialInterface
 {
     /**
@@ -75,7 +75,7 @@ class MontgomerySecretKeyMaterial implements
     /**
      * {@inheritdoc}
      */
-    public function getECKey(): EC
+    public function getECPrivateKey(): ECPrivateKey
     {
         return $this->privateKey;
     }

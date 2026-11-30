@@ -8,21 +8,21 @@
 
 namespace OpenPGP\Type;
 
-use phpseclib4\Crypt\EC;
+use phpseclib4\Crypt\EC\PublicKey;
 
 /**
- * EC key material interface
+ * EC public key material interface
  *
  * @package  OpenPGP
  * @category Type
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
-interface ECKeyMaterialInterface
+interface ECPublicKeyMaterialInterface
 {
     /**
-     * Get EC key
+     * Get EC public key
      *
-     * @return EC
+     * @return PublicKey
      */
-    function getECKey(): EC;
+    function getECPublicKey(): PublicKey;
 }

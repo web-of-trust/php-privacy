@@ -98,11 +98,11 @@ class MontgomeryPublicKeyLengthTest extends OpenPGPTestCase
             $sessionKey = random_bytes(32);
             $cryptor = MontgomerySessionKeyCryptor::encryptSessionKey(
                 $sessionKey,
-                $material->getPublicMaterial()->getECKey(),
+                $material->getPublicMaterial()->getECPublicKey(),
             );
             $this->assertSame(
                 $sessionKey,
-                $decrypt->invoke($cryptor, $material->getECKey()),
+                $decrypt->invoke($cryptor, $material->getECPrivateKey()),
                 $name,
             );
         }

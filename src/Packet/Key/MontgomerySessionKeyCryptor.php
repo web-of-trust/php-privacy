@@ -11,6 +11,7 @@ namespace OpenPGP\Packet\Key;
 use OpenPGP\Enum\{MontgomeryCurve, SymmetricAlgorithm};
 use OpenPGP\Type\{SecretKeyPacketInterface, SessionKeyCryptorInterface};
 use phpseclib4\Crypt\{DH, EC};
+use phpseclib4\Crypt\EC\{PrivateKey, PublicKey};
 
 /**
  * Montgomery session key cryptor class.
@@ -92,13 +93,13 @@ class MontgomerySessionKeyCryptor implements SessionKeyCryptorInterface
      * Produce cryptor by encrypting session key
      *
      * @param string $sessionKey
-     * @param EC $publicKey
+     * @param PublicKey $publicKey
      * @param SymmetricAlgorithm $symmetric - only for a v3 PKESK packet
      * @return self
      */
     public static function encryptSessionKey(
         string $sessionKey,
-        EC $publicKey,
+        PublicKey $publicKey,
         ?SymmetricAlgorithm $symmetric = null,
     ): self {
         $publicCurve = $publicKey->getCurve();
@@ -207,16 +208,16 @@ class MontgomerySessionKeyCryptor implements SessionKeyCryptorInterface
                     "packet is not AES-128, AES-192 or AES-256.",
             );
         }
-        return $this->decrypt($secretKey->getECKeyMaterial()->getECKey());
+        return $this->decrypt($secretKey->getECPrivateKeyMaterial()?->getECPrivateKey());
     }
 
     /**
      * Decrypt session key by using private key
      *
-     * @param EC $privateKey
+     * @param PrivateKey $privateKey
      * @return string
      */
-    private function decrypt(EC $privateKey): string
+    private function decrypt(PrivateKey $privateKey): string
     {
         $curve = $privateKey->getCurve();
         switch ($curve) {
@@ -258,11 +259,13 @@ class MontgomerySessionKeyCryptor implements SessionKeyCryptorInterface
     /**
      * Compute shared secret
      *
+     * @param PrivateKey $privateKey
+     * @param PublicKey $publicKey
      * @return string
      */
-    private static function computeSecret(
-        EC $privateKey,
-        EC $publicKey,
+    protected static function computeSecret(
+        PrivateKey $privateKey,
+        PublicKey $publicKey,
     ): string {
         return DH::computeSecret(
             $privateKey,
