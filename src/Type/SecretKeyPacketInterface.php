@@ -27,11 +27,11 @@ interface SecretKeyPacketInterface extends KeyPacketInterface
     function getSecretKeyMaterial(): ?SecretKeyMaterialInterface;
 
     /**
-     * Get EC Private key material
+     * Get EC private key material
      *
-     * @return ECPrivateKeyMaterialInterface
+     * @return HasECPrivateKey
      */
-    function getECPrivateKeyMaterial(): ?ECPrivateKeyMaterialInterface;
+    function getECPrivateKeyMaterial(): ?HasECPrivateKey;
 
     /**
      * Get AEAD algorithm

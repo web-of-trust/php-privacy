@@ -21,7 +21,7 @@ use OpenPGP\Enum\{
     SlhDsaAlgorithm,
 };
 use OpenPGP\Type\{
-    ECPublicKeyMaterialInterface,
+    HasECPublicKey,
     PublicKeyPacketInterface,
     KeyMaterialInterface,
     SubkeyPacketInterface,
@@ -188,9 +188,9 @@ class PublicKey extends AbstractPacket implements PublicKeyPacketInterface
     /**
      * {@inheritdoc}
      */
-    public function getECPublicKeyMaterial(): ?ECPublicKeyMaterialInterface
+    public function getECPublicKeyMaterial(): ?HasECPublicKey
     {
-        return $this->keyMaterial instanceof ECPublicKeyMaterialInterface
+        return $this->keyMaterial instanceof HasECPublicKey
             ? $this->keyMaterial
             : null;
     }

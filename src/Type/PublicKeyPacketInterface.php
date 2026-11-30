@@ -19,7 +19,7 @@ interface PublicKeyPacketInterface extends KeyPacketInterface {
     /**
      * Get EC public key material
      *
-     * @return ECPublicKeyMaterialInterface
+     * @return HasECPublicKey
      */
-    function getECPublicKeyMaterial(): ?ECPublicKeyMaterialInterface;
+    function getECPublicKeyMaterial(): ?HasECPublicKey;
 }
