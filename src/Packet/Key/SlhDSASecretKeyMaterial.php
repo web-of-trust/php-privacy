@@ -8,12 +8,14 @@
 
 namespace OpenPGP\Packet\Key;
 
+use OpenPGP\Cryptor\Asymmetric\SlhDSA;
+use OpenPGP\Cryptor\Asymmetric\SlhDSA\PrivateKey as SlhDSAPrivateKey;
 use OpenPGP\Enum\{HashAlgorithm, SlhDsaAlgorithm};
 use OpenPGP\Type\{
     KeyMaterialInterface,
-    SlhDSASecretKeyMaterialInterface,
+    SecretKeyMaterialInterface,
 };
-use PQCrypto\SLHDSA\{SigningKey, VerifyingKey};
+use phpseclib4\Crypt\Common\{PrivateKey, PublicKey};
 
 /**
  * Post-quantum SLH-DSA secret key material class
@@ -22,18 +24,17 @@ use PQCrypto\SLHDSA\{SigningKey, VerifyingKey};
  * @category Packet
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
-class SlhDSASecretKeyMaterial implements SlhDSASecretKeyMaterialInterface
+class SlhDSASecretKeyMaterial implements SecretKeyMaterialInterface
 {
     /**
      * Constructor
      *
-     * @param string $secret
-     * @param SlhDSA $slhDSA
+     * @param SlhDSAPrivateKey $privateKey
      * @param KeyMaterialInterface $publicMaterial
      * @return self
      */
     public function __construct(
-        private readonly SigningKey $signingKey,
+        private readonly SlhDSAPrivateKey $privateKey,
         private readonly KeyMaterialInterface $publicMaterial,
     ) {
     }
@@ -51,9 +52,8 @@ class SlhDSASecretKeyMaterial implements SlhDSASecretKeyMaterialInterface
         SlhDsaAlgorithm $algo,
         KeyMaterialInterface $publicMaterial,
     ): self {
-        $slh = $algo->SLHDSA();
         return new self(
-            $slh->importSigningKey(substr($bytes, 0, $algo->secretSize())),
+            new SlhDSAPrivateKey($algo, substr($bytes, 0, $algo->secretSize())),
             $publicMaterial,
         );
     }
@@ -61,19 +61,18 @@ class SlhDSASecretKeyMaterial implements SlhDSASecretKeyMaterialInterface
     /**
      * Generate key material by using SLHDSA generate key pair
      *
-     * @param SlhDsaAlgorithm $slhDSA
+     * @param SlhDsaAlgorithm $algo
      * @return self
      */
     public static function generate(
         SlhDsaAlgorithm $algo = SlhDsaAlgorithm::SlhDsaShake128s,
     ): self {
-        $slh = $algo->SLHDSA();
-        [$signingKey, $verifyingKey] = $slh->generateKeypair();
+        $privateKey = SlhDSA::createKey($algo);
 
         return new self(
-            $signingKey,
-            new EdDSAPublicKeyMaterial(
-                $verifyingKey,
+            $privateKey,
+            new SlhDSAPublicKeyMaterial(
+                $privateKey->getPublicKey(),
             ),
         );
     }
@@ -81,17 +80,17 @@ class SlhDSASecretKeyMaterial implements SlhDSASecretKeyMaterialInterface
     /**
      * {@inheritdoc}
      */
-    public function getSigningKey(): SigningKey
+    public function getPrivateKey(): PrivateKey
     {
-        return $this->signingKey;
+        return $this->privateKey;
     }
 
     /**
      * {@inheritdoc}
      */
-    public function getVerifyingKey(): VerifyingKey
+    public function getPublicKey(): PublicKey
     {
-        return $this->publicMaterial->getVerifyingKey();
+        return $this->privateKey->getPublicKey();
     }
 
     /**
@@ -124,9 +123,10 @@ class SlhDSASecretKeyMaterial implements SlhDSASecretKeyMaterialInterface
     public function isValid(): bool
     {
         if ($this->publicMaterial instanceof SlhDSAPublicKeyMaterial) {
-            $message = random_bytes(1024);
-            $signature = $this->signingKey->sign($message);
-            return $this->getVerifyingKey()->verify($signature, $message);
+            return hash_equals(
+                $this->privateKey->getPublicKey()->toString(),
+                $this->publicMaterial->getPublicKey()->toString(),
+            );
         }
         return false;
     }
@@ -136,7 +136,7 @@ class SlhDSASecretKeyMaterial implements SlhDSASecretKeyMaterialInterface
      */
     public function toBytes(): string
     {
-        return $this->signingKey->bytes();
+        return $this->privateKey->toString();
     }
 
     /**
@@ -151,6 +151,6 @@ class SlhDSASecretKeyMaterial implements SlhDSASecretKeyMaterialInterface
                 "SLH-DSA does not support {$hash->name} hash algorithm.",
             );
         }
-        return $this->signingKey->sign($hash->hash($message));
+        return $this->privateKey->sign($hash->hash($message));
     }
 }

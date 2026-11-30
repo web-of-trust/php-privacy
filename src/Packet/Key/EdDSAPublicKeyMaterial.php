@@ -14,7 +14,7 @@ use OpenPGP\Type\{
     KeyMaterialInterface,
     PublicKeyMaterialInterface,
 };
-use phpseclib4\Crypt\Common\{AsymmetricKey, PublicKey};
+use phpseclib4\Crypt\Common\PublicKey;
 use phpseclib4\Crypt\EC;
 use phpseclib4\Crypt\EC\PublicKey as ECPublicKey;
 use phpseclib4\Crypt\EC\BaseCurves\TwistedEdwards;

@@ -8,7 +8,6 @@
 
 namespace OpenPGP\Cryptor\Asymmetric;
 
-use phpseclib4\Crypt\Common\AsymmetricKey;
 use phpseclib4\Math\BigInteger;
 
 /**
@@ -18,7 +17,7 @@ use phpseclib4\Math\BigInteger;
  * @category Cryptor
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
-abstract class ElGamal extends AsymmetricKey
+abstract class ElGamal
 {
     /**
      * Algorithm Name

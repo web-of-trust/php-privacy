@@ -9,7 +9,6 @@
 namespace OpenPGP\Cryptor\Asymmetric;
 
 use OpenPGP\Enum\SlhDsaAlgorithm;
-use phpseclib4\Crypt\Common\AsymmetricKey;
 
 /**
  * SLH-DSA abstract class
@@ -18,7 +17,7 @@ use phpseclib4\Crypt\Common\AsymmetricKey;
  * @category Cryptor
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
-abstract class SlhDSA extends AsymmetricKey
+abstract class SlhDSA
 {
     /**
      * Algorithm Name
