@@ -1206,7 +1206,12 @@ class Signature extends AbstractPacket implements SignaturePacketInterface
                 KeyAlgorithm::EcDsa,
                 KeyAlgorithm::EdDsaLegacy,
                 KeyAlgorithm::Ed25519,
-                KeyAlgorithm::Ed448
+                KeyAlgorithm::Ed448,
+                KeyAlgorithm::MlDsa65Ed25519,
+                KeyAlgorithm::MlDsa87Ed448,
+                KeyAlgorithm::SlhDsaShake128s,
+                KeyAlgorithm::SlhDsaShake128f,
+                KeyAlgorithm::SlhDsaShake256s
                     => $signKey->getSecretKeyMaterial()->sign($hash, $message),
                 default => throw new \RuntimeException(
                     "Key algorithm {$signKey->getKeyAlgorithm()->name} is unsupported for signing.",

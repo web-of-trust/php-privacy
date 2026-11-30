@@ -183,6 +183,6 @@ class MlDSASecretKeyMaterial extends EdDSASecretKeyMaterial
                 $this->signingKey, $hash->hash($message)
             ),
         };
-        return parent::sign($hash, $message) . $mldsaSignature;
+        return parent::sign($hash, $message) . $mldsaSignature->bytes();
     }
 }
