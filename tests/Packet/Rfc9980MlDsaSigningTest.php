@@ -10,7 +10,7 @@ use OpenPGP\Packet\Signature;
 use OpenPGP\Tests\OpenPGPTestCase;
 
 /**
- * Testcase class for Rfc9980 ML-DSA signature packets.
+ * Testcase class for Rfc-9980 ML-DSA signature packets.
  */
 class Rfc9980MlDsaSigningTest extends OpenPGPTestCase
 {

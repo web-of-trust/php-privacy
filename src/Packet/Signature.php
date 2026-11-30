@@ -33,6 +33,7 @@ use OpenPGP\Type\{
     SignaturePacketInterface,
     SecretKeyMaterialInterface,
     SecretKeyPacketInterface,
+    SlhDSAPublicKeyMaterialInterface,
     SubkeyPacketInterface,
     SubpacketInterface,
     UserIDPacketInterface,
@@ -634,7 +635,9 @@ class Signature extends AbstractPacket implements SignaturePacketInterface
         }
 
         $keyMaterial = $verifyKey->getKeyMaterial();
-        if ($keyMaterial instanceof PublicKeyMaterialInterface) {
+        if ($keyMaterial instanceof PublicKeyMaterialInterface ||
+            $keyMaterial instanceof SlhDSAPublicKeyMaterialInterface
+        ) {
             return $keyMaterial->verify(
                 $this->hashAlgorithm,
                 $message,
