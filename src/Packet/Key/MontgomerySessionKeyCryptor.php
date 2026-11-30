@@ -231,7 +231,10 @@ class MontgomerySessionKeyCryptor implements SessionKeyCryptorInterface
                     $this->curve->hkdfHash(),
                     implode([
                         $this->ephemeralKey,
-                        $privateKey->getEncodedCoordinates(),
+                        MontgomerySecretKeyMaterial::encodedPublicKey(
+                            $privateKey,
+                            $this->curve->payloadSize(),
+                        ),
                         self::computeSecret(
                             $privateKey,
                             EC::loadFormat(
