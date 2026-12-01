@@ -27,8 +27,6 @@ use phpseclib4\Crypt\EC\PublicKey;
 class MlKemPublicKeyMaterial extends MontgomeryPublicKeyMaterial
     implements HasEncapsulationKey
 {
-    public const MLKEM1024_ENCAPSKEY_BYTES = 1568;
-
     /**
      * Constructor
      *
