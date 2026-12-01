@@ -8,22 +8,21 @@
 
 namespace OpenPGP\Type;
 
-use OpenPGP\Enum\HashAlgorithm;
-use ParagonIE\PQCrypto\EncapsKeyInterface;
+use ParagonIE\PQCrypto\DecapsKeyInterface;
 
 /**
- * ML-KEM public key material interface
+ * Has PQ decapsulation key interface
  *
  * @package  OpenPGP
  * @category Type
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
-interface MlKemPublicKeyMaterialInterface extends KeyMaterialInterface
+interface HasDecapsulationKey
 {
     /**
-     * Get ML-KEM encapsulation key
+     * Get PQ decapsulation key
      *
-     * @return EncapsKeyInterface
+     * @return DecapsKeyInterface
      */
-    function getEncapsulationKey(): EncapsKeyInterface;
+    function getDecapsulationKey(): DecapsKeyInterface;
 }

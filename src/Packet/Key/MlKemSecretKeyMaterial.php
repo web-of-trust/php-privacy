@@ -9,7 +9,7 @@
 namespace OpenPGP\Packet\Key;
 
 use OpenPGP\Enum\{MlKemAlgorithm, MontgomeryCurve};
-use OpenPGP\Type\{KeyMaterialInterface, MlKemSecretKeyMaterialInterface};
+use OpenPGP\Type\{KeyMaterialInterface, HasDecapsulationKey};
 use ParagonIE\PQCrypto\Compat;
 use ParagonIE\PQCrypto\DecapsKeyInterface;
 use ParagonIE\PQCrypto\MLKem768\DecapsulationKey as MLKem768DecapKey;
@@ -25,7 +25,7 @@ use phpseclib4\Crypt\EC\PrivateKey;
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
 class MlKemSecretKeyMaterial extends MontgomerySecretKeyMaterial
-    implements MlKemSecretKeyMaterialInterface
+    implements HasDecapsulationKey
 {
     /**
      * Constructor
