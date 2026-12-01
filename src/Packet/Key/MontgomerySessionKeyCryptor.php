@@ -107,8 +107,7 @@ class MontgomerySessionKeyCryptor implements SessionKeyCryptorInterface
             case MontgomeryCurve::Curve25519->name:
             case MontgomeryCurve::Curve448->name:
                 $curve = constant(MontgomeryCurve::class . "::" . $publicCurve);
-                $privateKey = EC::createKey($publicCurve);
-                $ephemeralKey = $privateKey->getPublicKey()->getEncodedCoordinates();
+                [$privateKey, $ephemeralKey] = self::generateEphemeral($curve);
 
                 $kek = hash_hkdf(
                     $curve->hkdfHash(),
@@ -254,6 +253,28 @@ class MontgomerySessionKeyCryptor implements SessionKeyCryptorInterface
                     "{$curve} is not Montgomery Curve.",
                 );
         }
+    }
+
+    /**
+     * Generate shared secret and ephemeral public key for encryption
+     *
+     * @param MontgomeryCurve $curve
+     * @return array
+     */
+    protected static function generateEphemeral(
+        MontgomeryCurve $curve = MontgomeryCurve::Curve25519
+    ): array
+    {
+        $privateKey = EC::loadPrivateKeyFormat(
+            "MontgomeryPrivate", $curve->generateSecretKey()
+        );
+        return [
+            $privateKey,
+            MontgomerySecretKeyMaterial::encodedPublicKey(
+                $privateKey,
+                $this->curve->payloadSize(),
+            ),
+        ];
     }
 
     /**
