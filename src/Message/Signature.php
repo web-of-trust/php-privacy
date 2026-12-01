@@ -11,7 +11,7 @@ namespace OpenPGP\Message;
 use DateTimeInterface;
 use OpenPGP\Common\Armor;
 use OpenPGP\Key\AbstractKey;
-use OpenPGP\Enum\ArmorType;
+use OpenPGP\Enum\{ArmorType, SignatureType};
 use OpenPGP\Packet\{LiteralData, PacketList};
 use OpenPGP\Type\{
     CleartextMessageInterface,
@@ -150,9 +150,19 @@ class Signature implements SignatureInterface
                                 "Verification key is expired.",
                             );
                         }
+                        // Only a binary or a text signature is made over
+                        // data, and each covers its own form of the data
+                        // (RFC 9580, section 5.2.1).
+                        $dataToVerify = match ($packet->getSignatureType()) {
+                            SignatureType::Binary => $literalData->getData(),
+                            SignatureType::Text => $literalData->getSignBytes(),
+                            default => throw new \RuntimeException(
+                                "Signature of type {$packet->getSignatureType()->name} is not a signature over data.",
+                            ),
+                        };
                         $isVerified = $packet->verify(
                             $keyPacket,
-                            $literalData->getSignBytes(),
+                            $dataToVerify,
                             $time,
                         );
                     } catch (\Throwable $e) {
