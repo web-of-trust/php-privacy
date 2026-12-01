@@ -10,7 +10,13 @@ namespace OpenPGP\Packet\Key;
 
 use OpenPGP\Common\Helper;
 use OpenPGP\Enum\{MontgomeryCurve, SymmetricAlgorithm};
-use OpenPGP\Type\{SecretKeyPacketInterface, SessionKeyCryptorInterface};
+use OpenPGP\Type\{
+    HasECPrivateKey,
+    HasECPublicKey,
+    KeyMaterialInterface,
+    SecretKeyPacketInterface,
+    SessionKeyCryptorInterface,
+};
 use phpseclib4\Crypt\{DH, EC};
 use phpseclib4\Crypt\EC\{PrivateKey, PublicKey};
 
@@ -94,45 +100,51 @@ class MontgomerySessionKeyCryptor implements SessionKeyCryptorInterface
      * Produce cryptor by encrypting session key
      *
      * @param string $sessionKey
-     * @param PublicKey $publicKey
+     * @param KeyMaterialInterface $keyMaterial
      * @param SymmetricAlgorithm $symmetric - only for a v3 PKESK packet
      * @return self
      */
     public static function encryptSessionKey(
         string $sessionKey,
-        PublicKey $publicKey,
+        KeyMaterialInterface $keyMaterial,
         ?SymmetricAlgorithm $symmetric = null,
     ): self {
-        $publicCurve = $publicKey->getCurve();
-        switch ($publicCurve) {
-            case MontgomeryCurve::Curve25519->name:
-            case MontgomeryCurve::Curve448->name:
-                $curve = constant(MontgomeryCurve::class . "::" . $publicCurve);
-                [$ephemeralKey, $sharedSecret] = self::generateEphemeral($publicKey);
+        if ($keyMaterial instanceof HasECPublicKey) {
+            $ecPublicKey = $keyMaterial->getECPublicKey(); 
+            $publicCurve = $ecPublicKey->getCurve();
+            switch ($publicCurve) {
+                case MontgomeryCurve::Curve25519->name:
+                case MontgomeryCurve::Curve448->name:
+                    $curve = constant(MontgomeryCurve::class . "::" . $publicCurve);
+                    [$ephemeralKey, $sharedSecret] = self::generateEphemeral($ecPublicKey);
 
-                $kek = hash_hkdf(
-                    $curve->hkdfHash(),
-                    implode([
+                    $kek = hash_hkdf(
+                        $curve->hkdfHash(),
+                        implode([
+                            $ephemeralKey,
+                            $ecPublicKey->getEncodedCoordinates(),
+                            $sharedSecret,
+                        ]),
+                        $curve->kekSize()->value,
+                        $curve->hkdfInfo(),
+                    );
+                    $keyWrapper = new AesKeyWrapper($curve->kekSize());
+
+                    return new self(
                         $ephemeralKey,
-                        $publicKey->getEncodedCoordinates(),
-                        $sharedSecret,
-                    ]),
-                    $curve->kekSize()->value,
-                    $curve->hkdfInfo(),
-                );
-                $keyWrapper = new AesKeyWrapper($curve->kekSize());
-
-                return new self(
-                    $ephemeralKey,
-                    $keyWrapper->wrap($kek, $sessionKey),
-                    $curve,
-                    $symmetric,
-                );
-            default:
-                throw new \InvalidArgumentException(
-                    "{$publicCurve} is not Montgomery Curve.",
-                );
+                        $keyWrapper->wrap($kek, $sessionKey),
+                        $curve,
+                        $symmetric,
+                    );
+                default:
+                    throw new \InvalidArgumentException(
+                        "{$publicCurve} is not Montgomery Curve.",
+                    );
+            }
         }
+        throw new \InvalidArgumentException(
+            "key material is not EC public key.",
+        );
     }
 
     /**
@@ -205,7 +217,13 @@ class MontgomerySessionKeyCryptor implements SessionKeyCryptorInterface
                     "packet is not AES-128, AES-192 or AES-256.",
             );
         }
-        return $this->decrypt($secretKey->getECPrivateKeyMaterial()?->getECPrivateKey());
+        $keyMaterial = $secretKey->getKeyMaterial();
+        if ($keyMaterial instanceof HasECPrivateKey) {
+            return $this->decrypt($keyMaterial->getECPrivateKey());
+        }
+        throw new \InvalidArgumentException(
+            "{$secretKey->getKeyAlgorithm()->name} is not EC secret key.",
+        );
     }
 
     /**

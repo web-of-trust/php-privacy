@@ -26,8 +26,8 @@ use OpenPGP\Enum\{
     SymmetricAlgorithm,
 };
 use OpenPGP\Type\{
-    HasECPrivateKey,
     KeyMaterialInterface,
+    KeyPacketInterface,
     PublicKeyPacketInterface,
     S2KInterface,
     SecretKeyMaterialInterface,
@@ -235,16 +235,6 @@ class SecretKey extends AbstractPacket implements SecretKeyPacketInterface
     /**
      * {@inheritdoc}
      */
-    public function getECPrivateKeyMaterial(): ?HasECPrivateKey
-    {
-        return $this->keyMaterial instanceof HasECPrivateKey
-            ? $this->keyMaterial
-            : null;
-    }
-
-    /**
-     * {@inheritdoc}
-     */
     public function getFingerprint(bool $toHex = false): string
     {
         return $this->publicKey->getFingerprint($toHex);
@@ -304,7 +294,7 @@ class SecretKey extends AbstractPacket implements SecretKeyPacketInterface
     /**
      * {@inheritdoc}
      */
-    public function getPublicKey(): PublicKeyPacketInterface
+    public function getPublicKey(): KeyPacketInterface
     {
         return $this->publicKey;
     }

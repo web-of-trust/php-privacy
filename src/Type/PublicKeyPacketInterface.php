@@ -16,10 +16,4 @@ namespace OpenPGP\Type;
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
 interface PublicKeyPacketInterface extends KeyPacketInterface {
-    /**
-     * Get EC public key material
-     *
-     * @return HasECPublicKey
-     */
-    function getECPublicKeyMaterial(): ?HasECPublicKey;
 }

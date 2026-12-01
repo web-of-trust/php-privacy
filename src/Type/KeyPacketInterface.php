@@ -88,9 +88,9 @@ interface KeyPacketInterface extends ForSigningInterface, PacketInterface
     /**
      * Get public key packet
      *
-     * @return PublicKeyPacketInterface
+     * @return KeyPacketInterface
      */
-    function getPublicKey(): PublicKeyPacketInterface;
+    function getPublicKey(): KeyPacketInterface;
 
     /**
      * Get key material

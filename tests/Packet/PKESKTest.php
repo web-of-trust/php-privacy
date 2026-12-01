@@ -348,7 +348,7 @@ EOT;
             $sessionKey = SessionKey::produceKey(SymmetricAlgorithm::Aes128);
             $cryptor = MontgomerySessionKeyCryptor::encryptSessionKey(
                 $sessionKey->getEncryptionKey(),
-                $secretSubkey->getPublicKey()->getECPublicKeyMaterial()->getECPublicKey()
+                $secretSubkey->getPublicKey()->getKeyMaterial()
             );
             $wrappedKey = $cryptor->getWrappedKey();
             $prefix = implode([
@@ -384,7 +384,7 @@ EOT;
                     $keyAlgorithm,
                     MontgomerySessionKeyCryptor::encryptSessionKey(
                         $sessionKey->getEncryptionKey(),
-                        $secretSubkey->getPublicKey()->getECPublicKeyMaterial()->getECPublicKey(),
+                        $secretSubkey->getPublicKey()->getKeyMaterial(),
                         SymmetricAlgorithm::Aes128
                     ),
                     $sessionKey

@@ -10,8 +10,10 @@ namespace OpenPGP\Packet\Key;
 
 use OpenPGP\Enum\{MlKemAlgorithm, MontgomeryCurve, SymmetricAlgorithm};
 use OpenPGP\Type\{
-    KeyMaterialInterface,
-    MlKemSecretKeyMaterialInterface,
+    HasDecapsulationKey,
+    HasEncapsulationKey,
+    HasECPublicKey,
+    PublicKeyPacketInterface,
 	SecretKeyPacketInterface,
     SessionKeyCryptorInterface,
 };
@@ -111,15 +113,25 @@ class MlKemSessionKeyCryptor implements SessionKeyCryptorInterface
      * Produce cryptor by encrypting session key
      *
      * @param string $sessionKey
-     * @param KeyMaterialInterface $keyMaterial
+     * @param PublicKeyPacketInterface $publicKey
      * @param SymmetricAlgorithm $symmetric - only for a v3 PKESK packet
      * @return self
      */
     public static function encryptSessionKey(
         string $sessionKey,
-        KeyMaterialInterface $keyMaterial,
+        PublicKeyPacketInterface $publicKey,
         ?SymmetricAlgorithm $symmetric = null,
     ): self {
+        $keyMaterial = $publicKey->getKeyMaterial();
+        if (
+            $keyMaterial instanceof HasEncapsulationKey &&
+            $keyMaterial instanceof HasECPublicKey
+        ) {
+            // code...
+        }
+        throw new \InvalidArgumentException(
+            "Key algorithm {$publicKey->getKeyAlgorithm()->name} is not post-quantum ML-KEM",
+        );
     }
 
     /**
@@ -217,11 +229,11 @@ class MlKemSessionKeyCryptor implements SessionKeyCryptorInterface
     private function decrypt(SecretKeyPacketInterface $secretKey): string
     {
     	$keyMaterial = $secretKey->getSecretKeyMaterial();
-    	if ($keyMaterial instanceof MlKemSecretKeyMaterialInterface) {
+    	if ($keyMaterial instanceof HasDecapsulationKey) {
     		// code...
     	}
         throw new \InvalidArgumentException(
-            "Key algorithm is not post-quantum ML-KEM",
+            "Key algorithm {$secretKey->getKeyAlgorithm()->name} is not post-quantum ML-KEM",
         );
     }
 

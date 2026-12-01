@@ -336,7 +336,7 @@ class PublicKeyEncryptedSessionKey extends AbstractPacket implements
             KeyAlgorithm::X448
                 => Key\MontgomerySessionKeyCryptor::encryptSessionKey(
                 $sessionKey->getEncryptionKey(),
-                $keyPacket->getPublicKey()?->getECPublicKeyMaterial()?->getECPublicKey(),
+                $keyPacket->getPublicKey()->getKeyMaterial(),
                 $version === self::VERSION_3
                     ? $sessionKey->getSymmetric()
                     : null,
