@@ -8,6 +8,7 @@
 
 namespace OpenPGP\Packet\Key;
 
+use OpenPGP\Common\Helper;
 use OpenPGP\Enum\{MontgomeryCurve, SymmetricAlgorithm};
 use OpenPGP\Type\{SecretKeyPacketInterface, SessionKeyCryptorInterface};
 use phpseclib4\Crypt\{DH, EC};
@@ -107,17 +108,14 @@ class MontgomerySessionKeyCryptor implements SessionKeyCryptorInterface
             case MontgomeryCurve::Curve25519->name:
             case MontgomeryCurve::Curve448->name:
                 $curve = constant(MontgomeryCurve::class . "::" . $publicCurve);
-                [$privateKey, $ephemeralKey] = self::generateEphemeral($curve);
+                [$ephemeralKey, $sharedSecret] = self::generateEphemeral($publicKey);
 
                 $kek = hash_hkdf(
                     $curve->hkdfHash(),
                     implode([
                         $ephemeralKey,
                         $publicKey->getEncodedCoordinates(),
-                        self::computeSecret(
-                            $privateKey,
-                            $publicKey,
-                        ),
+                        $sharedSecret,
                     ]),
                     $curve->kekSize()->value,
                     $curve->hkdfInfo(),
@@ -258,22 +256,24 @@ class MontgomerySessionKeyCryptor implements SessionKeyCryptorInterface
     /**
      * Generate shared secret and ephemeral public key for encryption
      *
-     * @param MontgomeryCurve $curve
+     * @param PublicKey $publicKey
      * @return array
      */
     protected static function generateEphemeral(
-        MontgomeryCurve $curve = MontgomeryCurve::Curve25519
+        PublicKey $publicKey
     ): array
     {
+        $curveName = $publicKey->getCurve();
+        $curve = constant(MontgomeryCurve::class . "::" . $curveName);
         $privateKey = EC::loadPrivateKeyFormat(
             "MontgomeryPrivate", $curve->generateSecretKey()
         );
         return [
-            $privateKey,
             MontgomerySecretKeyMaterial::encodedPublicKey(
                 $privateKey,
-                $this->curve->payloadSize(),
+                $curve->payloadSize(),
             ),
+            self::computeSecret($privateKey, $publicKey),
         ];
     }
 
@@ -288,9 +288,29 @@ class MontgomerySessionKeyCryptor implements SessionKeyCryptorInterface
         PrivateKey $privateKey,
         PublicKey $publicKey,
     ): string {
-        return DH::computeSecret(
+        $sharedSecret = DH::computeSecret(
             $privateKey,
             $publicKey->getEncodedCoordinates(),
         );
+        self::assertNonZero($sharedSecret);
+        return $sharedSecret;
+    }
+
+    /**
+     * x25519 and x448 produce an all-zero value when given as input a point with small order.
+     * This does not lead to a security issue in the context of ECDH, but it is still unexpected,
+     * hence we throw.
+     * @param string sharedSecret
+     */
+    private static function assertNonZero(string $sharedSecret): void
+    {
+        $acc = Helper::ZERO_CHAR;
+        $len = strlen($sharedSecret);
+        for ($i = 0; $i < $len; $i++) {
+            $acc |= $sharedSecret[$i];
+        }
+        if ($acc === Helper::ZERO_CHAR) {
+            throw new \RuntimeException('Unexpected low order point');
+        }
     }
 }
