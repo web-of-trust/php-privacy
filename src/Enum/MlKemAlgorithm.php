@@ -45,11 +45,11 @@ enum MlKemAlgorithm
     }
 
     /**
-     * Get ciphertext size
+     * Get cipher text size
      *
      * @return int
      */
-    public function ciphertextSize(): int
+    public function cipherTextSize(): int
     {
         return match ($this) {
             self::MlKem768 => 1088,

@@ -136,34 +136,6 @@ class MontgomerySessionKeyCryptor implements SessionKeyCryptorInterface
     }
 
     /**
-     * {@inheritdoc}
-     */
-    public function toBytes(): string
-    {
-        if ($this->symmetricOctet !== null) {
-            return implode([
-                $this->ephemeralKey,
-                chr(strlen($this->wrappedKey) + 1),
-                $this->symmetricOctet,
-                $this->wrappedKey,
-            ]);
-        }
-        if ($this->symmetric instanceof SymmetricAlgorithm) {
-            return implode([
-                $this->ephemeralKey,
-                chr(strlen($this->wrappedKey) + 1),
-                $this->symmetric->value,
-                $this->wrappedKey,
-            ]);
-        }
-        return implode([
-            $this->ephemeralKey,
-            chr(strlen($this->wrappedKey)),
-            $this->wrappedKey,
-        ]);
-    }
-
-    /**
      * Get ephemeral key
      *
      * @return string
@@ -191,6 +163,34 @@ class MontgomerySessionKeyCryptor implements SessionKeyCryptorInterface
     public function getSymmetric(): ?SymmetricAlgorithm
     {
         return $this->symmetric;
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function toBytes(): string
+    {
+        if ($this->symmetricOctet !== null) {
+            return implode([
+                $this->ephemeralKey,
+                chr(strlen($this->wrappedKey) + 1),
+                $this->symmetricOctet,
+                $this->wrappedKey,
+            ]);
+        }
+        if ($this->symmetric instanceof SymmetricAlgorithm) {
+            return implode([
+                $this->ephemeralKey,
+                chr(strlen($this->wrappedKey) + 1),
+                $this->symmetric->value,
+                $this->wrappedKey,
+            ]);
+        }
+        return implode([
+            $this->ephemeralKey,
+            chr(strlen($this->wrappedKey)),
+            $this->wrappedKey,
+        ]);
     }
 
     /**
@@ -259,7 +259,7 @@ class MontgomerySessionKeyCryptor implements SessionKeyCryptorInterface
      * @param PublicKey $publicKey
      * @return array
      */
-    protected static function generateEphemeral(
+    public static function generateEphemeral(
         PublicKey $publicKey
     ): array
     {
