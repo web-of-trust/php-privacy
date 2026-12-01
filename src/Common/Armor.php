@@ -11,7 +11,7 @@ namespace OpenPGP\Common;
 use OpenPGP\Enum\ArmorType;
 use OpenPGP\Enum\PacketTag;
 use OpenPGP\Packet\PacketReader;
-use phpseclib3\Common\Functions\Strings;
+use phpseclib4\Common\Functions\Strings;
 
 /**
  * Armor class

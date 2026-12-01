@@ -21,11 +21,11 @@ use phpseclib4\Math\BigInteger;
  */
 final class Helper
 {
-    const string EOL = "\n";
-    const string CRLF = "\r\n";
-    const string SPACES = " \r\t";
-    const string EOL_PATTERN = '/\r?\n/m';
-    const string ZERO_CHAR = "\x00";
+    public const string EOL = "\n";
+    public const string CRLF = "\r\n";
+    public const string SPACES = " \r\t";
+    public const string EOL_PATTERN = '/\r?\n/m';
+    public const string ZERO_CHAR = "\x00";
 
     /**
      * Read multiprecision integer (MPI) from binary data
