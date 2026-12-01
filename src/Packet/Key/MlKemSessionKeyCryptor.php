@@ -22,7 +22,7 @@ use OpenPGP\Type\{
     HasECPrivateKey,
     HasECPublicKey,
     PublicKeyPacketInterface,
-	SecretKeyPacketInterface,
+    SecretKeyPacketInterface,
     SessionKeyCryptorInterface,
 };
 use ParagonIE\PQCrypto\Compat;
@@ -36,7 +36,7 @@ use ParagonIE\PQCrypto\Compat;
  */
 class MlKemSessionKeyCryptor implements SessionKeyCryptorInterface
 {
-	private const string DOM_SEP = "\x4F\x70\x65\x6E\x50\x47\x50\x43\x6F\x6D\x70\x6F\x73\x69\x74\x65\x4B\x44\x46\x76\x31"
+    private const string DOM_SEP = "\x4F\x70\x65\x6E\x50\x47\x50\x43\x6F\x6D\x70\x6F\x73\x69\x74\x65\x4B\x44\x46\x76\x31"
 
     /**
      * Constructor
@@ -264,9 +264,9 @@ class MlKemSessionKeyCryptor implements SessionKeyCryptorInterface
      */
     private function decrypt(SecretKeyPacketInterface $secretKey): string
     {
-    	$keyMaterial = $secretKey->getSecretKeyMaterial();
-    	if (
-            $keyMaterial instanceof HasDecapsulationKey && 
+        $keyMaterial = $secretKey->getSecretKeyMaterial();
+        if (
+            $keyMaterial instanceof HasDecapsulationKey &&
             $keyMaterial instanceof HasECPrivateKey
         ) {
             $ecPrivatekey = $keyMaterial->getECPrivatekey();
@@ -292,7 +292,7 @@ class MlKemSessionKeyCryptor implements SessionKeyCryptorInterface
             );
             $keyWrapper = new AesKeyWrapper(KekSize::High);
             return $keyWrapper->unwrap($kek, $this->wrappedKey);
-    	}
+        }
         throw new \InvalidArgumentException(
             "{$secretKey->getKeyAlgorithm()->name} is not ML-KEM decapsulation key or Ec private key",
         );
