@@ -1,0 +1,164 @@
+<?php declare(strict_types=1);
+
+namespace OpenPGP\Tests\Packet;
+
+use OpenPGP\Packet\PublicKeyEncryptedSessionKey;
+use OpenPGP\Packet\SymEncryptedIntegrityProtectedData;
+use OpenPGP\Packet\SecretSubkey;
+use OpenPGP\Tests\OpenPGPTestCase;
+
+/**
+ * MlKemPKESKTest class for ML-KEM Public-Key Encrypted Session Key packet.
+ */
+class MlKemPKESKTest extends OpenPGPTestCase
+{
+    private static $mlKem768SecretSubkey = <<<EOT
+Bmd0hYAjAAAEwCIVC0MM9yTsGbi+Vd+byq3jJwhXETaUBKV1yAI0Q7BfXkJC3YN0sGULB1LIvZBS
+lFEx/9op4ncn+0J9IKeKzuu449mu2UdNA/XK+5wl+sGGdTVNrJq3s7R/BktVNWBMG0t+eYBtItQa
+xwYucsOntcO344uH1BA+ZHIALxsHN6KrZPCeqfF9ppTB8UAlvVR0JATPtyyuxFw6MUex06GlYzir
+MXafH8jK5KqZJbjBKWwPo7bIsBBbLpqk9yQxb7YYJ6VQMGkitrRwWNwQxTGDTee8/FyUMIYklGMe
+wmG65RkKrBMKICsBX7lD1cQ7fisEp7Y+WoOVqass6FuOWKJLIhyrg+A93oUsNBhGz/iEgJehP2g8
+AQPNMnO+IicgIwQdV+YJRreWKvQosYMHxtopQRWKRXmmrGKPFYeozvoo6qR+JImvIDgy0gV/eEun
+8iVoQbxuBXPIQXJOicOFPiWjXisG/0G3rOyRE9o0ivlxZPku2qKayfFtMwxbNWg54ieV/uRfrjRR
+HOnL0SaxigY8N0FIwaTB4uMeyqphG+Ri7nSgnLVxaES9/tzNiKlgsuAuC5k7E+XPAonGy9Ikm+oH
+J9hg0XKNzvyNR/uwWhB2WFmFDRB3ldVE3/whLLe7yPmptIFWZ3J2LaaFqTyUhoNW6spRkUWeNMgo
+3MxRS3QgmBGXqou6/7RT2tdVrWIY8WJO5SmMnZcrJ6oX3qKYgFiJJgCTuUegr/cNNJNLE/shyedk
+dxfG6jaQSzrLxOWg0fBHtrd1snWWryCofwi7ray3HjNnKjNddfiChjWkLpu5H2dYM/CzdnmmOlk9
+71vJgeZ6SrivUlwLTHDIkVqVr5F+iPXHU+Wd6hcUxrIH4eUXTJFIUYiamSqb35cgAAzOBBS/DKwD
+46pOURchwRNRUbu47qiJE4AT6Ia0dTFkCSRezaJXBNe9+oisPDctQTx/VZaktkvK4hc+DLwuMiQu
+QMoev0CgzLlr7XpxvCaEGYOiFTJydFtlhepmheZ3k0puE5lY8AOJBEd1PKPEDzwqD0wOBxaMTEQG
+iPqH39ENs4q08BcOXjANqwtjxVotJIurlBcxgsZ16RZOyiaRcCs358AMrExMScNfU+HBIONqxRkz
+CPOqn3sCMzQO+dwJuxNUoEYDcUAtYos8+1BdaHvGaeNMY3EuxQWeAJQEN4dpYfe29qlcYOwcHRtY
+osmLc7OaHMQ7wnCzdJeyiHobAIgVZGZvAyW6w9cTlQd2pTdsDgSmO8or69gYPKxsmLeib3Joytej
+tBhnaexyfeCFhksHzJlu48l65fDFE3h5Pmqj8vRGfFik2qbIzrU11ala/IiJD7RnwTQCYuO++yKB
+a7rC1qXCXBFZixBwwTavHeEAPNnMmWxDfna2frNnFKRodDaTM7o76Gs7rgTIeLAzQfZih1yAJpSw
+jEcVDZdIRaRTrkK/4PJzVHGb4wwkOwfLoPEBCMuAYTxfqJVEgdBi6pUsPaEOQzkUeIeOVgoFnMhP
+3+N22fMWkCBc/LYOThtPXFWtHkq5jmmj+aiuyGOaadccBKWTvxloBly25QADfbYI2oImtVu1JDjF
+Cf6PQ74UWSEf9EvmTgsMQq/TPICLDUyoTkteLTQAwE2+uDYPxbo85xlZ2/yGneciXS8MvfqBz8ZO
+I/y0C3xRsn7ZFZ2nEAaP9RUboQSSkc/gerixe47HC7X+MP6h7UAy49+ndvRO6AHx2zZzPiDlZ0Ng
+X3p6Aem45zjfMT7+
+EOT;
+
+	private static $mlKem1024SecretSubkey= <<<EOT
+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
+EOT;
+
+    public function testDecryptMLKEM768X25519SessionKey()
+    {
+        $data = <<<EOT
+BiEG2v4O67JnXs/Nwgoj/onKXRLoP1J9+jVLbc9mITGki50jheL+TOBHsjFHwVgycjiaAbS8K5lg
+fQw4rBjSqx16Smu90uphsP45SHdcYxgCXThuQ7TN+iSi+eCg6NwID4cGRb4jVXdg0S9ur3ehWmC1
+42K5BukkbWWBQDJM0hQa9DW+Lz+5PAb6JOfFOGfbXzRTmuNBM8nePrigxOrtDe00K6qZlDvBjXOx
+5mvuCej/33WnfJFYPhxpZfv0+605dm/Sy+I0QUpaKrViXZoR4Z01gm35NKgYCUmYPV9MspsF8ayZ
+liOWkTnLbauUWuDCTl8KNbMQ4WP5QOaxs65CV82AYMkpRBoCmsgjfFBy8fxSeqIKh1qghV3s+7xD
+cpSxUc+22O//NMNTq6nwDeMwjQ8kOl5EhFWD0WT2QNXBPMTXrQV0jox5viI+ogomO+SkE3I66B77
+OKtOwNP4CQ8dFD2hJpk/G1+ymGNyhMqYCN4hTa4aIl7LAB1Kpvjc1ZSK4xijo2m4ua89V9eidgKi
+o8RrikzEe6kwOydA21lnyHjCDPfZ3CYtDp0BYXgBrl0MnZWCGMj/tMU4Pa6qvK7/m0szCpEYOy+n
+YEnfgiohsuf4lU2GeybUrFYOv51WEF4X6nRatKz/Bz25Tzr1XYgYPbMyOm3gUPR0TH3llNur3EoQ
+Lq4n4br9ejUX/VfKZPEkWkug/Im8pnz82lv0aqJVqnyEeDY0ViIDbCnjVHhI9CVck8rstECjLcJS
+k9TzqS+8Tpi07ie6F91XARiaBwd8HopF4R1LmnKcEhEF7/7cJVKTaa0mZR5FRzIGn1oKe0ANAN0L
+FP5w2HZqXbpmuRwKrpyfkIsHYjFRGO9xDMf7uPIqPzE1qL2yVIfpeDGprHvJbGzcTJ86r5qHA//2
+57mArffHD24QWytBivPkFDJRWIIQh3Nu3tNwWif5kTarTgr66CPfwBa/hLeQWPGcFq0ylh3rhG8C
+YvxY5cyj4OSCp3Q7M3dxodS2XsWICKoUGDo0E9uieJc7f80397DGp4E3BgP7s/Xk2ncWT7Nlrpct
+YgFiMKCjEdSWbO08C8RG8OYgBnMcY3p5xqk2u621JcCeus3uf3Kg6wUBPokja5XdlLbVQId+80Mz
+EDyjhv3x6c/F0az/Lrzq3/2dpn3vy0rU9WZ593WRnVZ70pcIWQqaJYCiOyZ7mkTkqyhg8P38YUZu
+FtSGGk69n7QD3bdZBjbzMRnvevQuxXe6+WeXaT9uvEY/GKLestgpoI1aDS97OfmxdOJafVJNjDzl
+2DJyKEpCdqCOsTabVfLaGu6C3NQTNjcHJNXJhTF8Bt9c6d1WISDESfmHtDnztMW+Y/y+juU/hFwK
+9wl3do1hOHQvqdUrskh+a7rZv4nUt9Badle6oZtSzXmDM+5PVqU2LQ6RIrOeZ2SoIMBv4Pnsyker
+AoUwRUH4z4gkQi0rU3r4wVta6kDfo9HltNd5sl6Afy4SYE06+VsJ9fpr1Q4jKEHbNhankPgpvs0C
+QUMyUlA8HBn05eqmkIRGAihzdKJzUktiPgYAtg5sC+T1owxmLuzirbEzFQlUcgRLDzNG1UFeizdy
+EOT;
+
+        $pkesk = PublicKeyEncryptedSessionKey::fromBytes(base64_decode($data));
+        $secretSubkey = SecretSubkey::fromBytes(
+            base64_decode(self::$mlKem768SecretSubkey)
+        );
+        $this->assertSame($secretSubkey->getKeyID(), $pkesk->getKeyID());
+        $this->assertNull($pkesk->getSessionKey());
+
+        $pkesk = $pkesk->decrypt($secretSubkey);
+        $this->assertSame(
+            "94a3b8c9784463bb96b682cddf549adb23579b75bcb646f989d7cfe3e6e14435",
+            bin2hex($pkesk->getSessionKey()?->getEncryptionKey())
+        );
+    }
+
+    public function testDecryptMLKEM1024X448SessionKey()
+    {
+        $data = <<<EOT
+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
+EOT;
+
+        $pkesk = PublicKeyEncryptedSessionKey::fromBytes(base64_decode($data));
+        $secretSubkey = SecretSubkey::fromBytes(
+            base64_decode(self::$mlKem1024SecretSubkey)
+        );
+        $this->assertSame($secretSubkey->getKeyID(), $pkesk->getKeyID());
+        $this->assertNull($pkesk->getSessionKey());
+
+        $pkesk = $pkesk->decrypt($secretSubkey);
+        $this->assertSame(
+            "0588ce40b038aac353d1cf8c67a674b412985105794821013ef154f786c4d89d",
+            bin2hex($pkesk->getSessionKey()?->getEncryptionKey())
+        );
+    }
+}

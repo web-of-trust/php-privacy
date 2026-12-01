@@ -282,6 +282,8 @@ class PublicKeyEncryptedSessionKey extends AbstractPacket implements
                 break;
             case KeyAlgorithm::X25519:
             case KeyAlgorithm::X448:
+            case KeyAlgorithm::MlKem768X25519:
+            case KeyAlgorithm::MlKem1024X448:
                 $symmetric = $this->sessionKeyCryptor->getSymmetric();
                 return $symmetric instanceof SymmetricAlgorithm
                     ? new Key\SessionKey(

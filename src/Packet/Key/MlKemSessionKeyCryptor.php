@@ -154,7 +154,7 @@ class MlKemSessionKeyCryptor implements SessionKeyCryptorInterface
                 $mlkemKeyShare,
                 $sharedSecret,
                 $eccCipher,
-                $publicKey->toBytes(),
+                $ccPublicKey->getEncodedCoordinates(),
             );
             $keyWrapper = new AesKeyWrapper(KekSize::High);
             return new self(
@@ -264,7 +264,7 @@ class MlKemSessionKeyCryptor implements SessionKeyCryptorInterface
      */
     private function decrypt(SecretKeyPacketInterface $secretKey): string
     {
-        $keyMaterial = $secretKey->getSecretKeyMaterial();
+        $keyMaterial = $secretKey->getKeyMaterial();
         if (
             $keyMaterial instanceof HasDecapsulationKey &&
             $keyMaterial instanceof HasECPrivateKey
@@ -279,7 +279,7 @@ class MlKemSessionKeyCryptor implements SessionKeyCryptorInterface
                 MontgomeryCurve::Curve25519 => Compat::mlkem768_decaps(
                     $keyMaterial->getDecapsulationKey(), $this->mlKemCipher
                 ),
-                MontgomeryCurve::Curve448 => Compat::mlkem768_decaps(
+                MontgomeryCurve::Curve448 => Compat::mlkem1024_decaps(
                     $keyMaterial->getDecapsulationKey(), $this->mlKemCipher
                 ),
             };
@@ -288,7 +288,7 @@ class MlKemSessionKeyCryptor implements SessionKeyCryptorInterface
                 $mlkemKeyShare,
                 $eccKeyShare,
                 $this->eccCipher,
-                $keyMaterial->getPublicKey()->toBytes()
+                $keyMaterial->getPublicKey()->getEncodedCoordinates()
             );
             $keyWrapper = new AesKeyWrapper(KekSize::High);
             return $keyWrapper->unwrap($kek, $this->wrappedKey);
@@ -323,7 +323,7 @@ class MlKemSessionKeyCryptor implements SessionKeyCryptorInterface
             $ecdhPublicKey,
             $keyAlgorithm->value,
             self::DOM_SEP,
-            chr(strlen(DOM_SEP)),
+            chr(strlen(self::DOM_SEP)),
         ]);
         return HashAlgorithm::Sha3_256->hash($encData);
     }

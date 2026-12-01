@@ -253,10 +253,7 @@ class MontgomerySessionKeyCryptor implements SessionKeyCryptorInterface
                         ),
                         self::computeSecret(
                             $privateKey,
-                            EC::loadFormat(
-                                "MontgomeryPublic",
-                                $this->ephemeralKey,
-                            ),
+                            $this->ephemeralKey,
                         ),
                     ]),
                     $this->curve->kekSize()->value,
@@ -291,7 +288,7 @@ class MontgomerySessionKeyCryptor implements SessionKeyCryptorInterface
                 $privateKey,
                 $curve->payloadSize(),
             ),
-            self::computeSecret($privateKey, $publicKey),
+            self::computeSecret($privateKey, $publicKey->getEncodedCoordinates()),
         ];
     }
 
@@ -299,16 +296,16 @@ class MontgomerySessionKeyCryptor implements SessionKeyCryptorInterface
      * Compute shared secret
      *
      * @param PrivateKey $privateKey
-     * @param PublicKey $publicKey
+     * @param string $publicKey
      * @return string
      */
     public static function computeSecret(
         PrivateKey $privateKey,
-        PublicKey $publicKey,
+        string $ephemeralKey,
     ): string {
         $sharedSecret = DH::computeSecret(
             $privateKey,
-            $publicKey->getEncodedCoordinates(),
+            $ephemeralKey,
         );
         self::assertNonZero($sharedSecret);
         return $sharedSecret;
