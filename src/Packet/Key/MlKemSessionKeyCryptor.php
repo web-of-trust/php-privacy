@@ -8,16 +8,24 @@
 
 namespace OpenPGP\Packet\Key;
 
-use OpenPGP\Enum\{MlKemAlgorithm, MontgomeryCurve, SymmetricAlgorithm};
+use OpenPGP\Enum\{
+    HashAlgorithm,
+    KekSize,
+    KeyAlgorithm,
+    MlKemAlgorithm,
+    MontgomeryCurve,
+    SymmetricAlgorithm,
+};
 use OpenPGP\Type\{
     HasDecapsulationKey,
     HasEncapsulationKey,
+    HasECPrivateKey,
     HasECPublicKey,
     PublicKeyPacketInterface,
 	SecretKeyPacketInterface,
     SessionKeyCryptorInterface,
 };
-use phpseclib4\Crypt\{DH, EC};
+use ParagonIE\PQCrypto\Compat;
 
 /**
  * Post-quantum ML-KEM session key cryptor class.
@@ -127,10 +135,38 @@ class MlKemSessionKeyCryptor implements SessionKeyCryptorInterface
             $keyMaterial instanceof HasEncapsulationKey &&
             $keyMaterial instanceof HasECPublicKey
         ) {
-            // code...
+            $ccPublicKey = $keyMaterial->getECPublicKey();
+            $curveName = $ccPublicKey->getCurve();
+            $curve = constant(MontgomeryCurve::class . "::" . $curveName);
+            [$eccCipher, $sharedSecret] = MontgomerySessionKeyCryptor::generateEphemeral(
+                $ccPublicKey
+            );
+            ['sharedKey' => $mlkemKeyShare, 'ciphertext' => $mlKemCipher] = match ($curve) {
+                MontgomeryCurve::Curve25519 => Compat::mlkem768_encaps(
+                    $keyMaterial->getEncapsulationKey()
+                ),
+                MontgomeryCurve::Curve448 => Compat::mlkem1024_encaps(
+                    $keyMaterial->getEncapsulationKey()
+                ),
+            };
+            $kek = self::multiKeyCombine(
+                $publicKey->getKeyAlgorithm(),
+                $mlkemKeyShare,
+                $sharedSecret,
+                $eccCipher,
+                $publicKey->toBytes(),
+            );
+            $keyWrapper = new AesKeyWrapper(KekSize::High);
+            return new self(
+                $eccCipher,
+                $mlKemCipher,
+                $keyWrapper->wrap($kek, $sessionKey),
+                $curve,
+                $symmetric,
+            );
         }
         throw new \InvalidArgumentException(
-            "Key algorithm {$publicKey->getKeyAlgorithm()->name} is not post-quantum ML-KEM",
+            "{$publicKey->getKeyAlgorithm()->name} is not ML-KEM encapsulation key or EC public key",
         );
     }
 
@@ -221,29 +257,74 @@ class MlKemSessionKeyCryptor implements SessionKeyCryptorInterface
     }
 
     /**
-     * Decrypt session key by using private key
+     * Decrypt session key by using secret key packet
      *
-     * @param EC $privateKey
+     * @param SecretKeyPacketInterface $secretKey
      * @return string
      */
     private function decrypt(SecretKeyPacketInterface $secretKey): string
     {
     	$keyMaterial = $secretKey->getSecretKeyMaterial();
-    	if ($keyMaterial instanceof HasDecapsulationKey) {
-    		// code...
+    	if (
+            $keyMaterial instanceof HasDecapsulationKey && 
+            $keyMaterial instanceof HasECPrivateKey
+        ) {
+            $ecPrivatekey = $keyMaterial->getECPrivatekey();
+            $curveName = $ecPrivatekey->getCurve();
+            $curve = constant(MontgomeryCurve::class . "::" . $curveName);
+            $eccKeyShare = MontgomerySessionKeyCryptor::computeSecret(
+                $ecPrivatekey, $this->eccCipher
+            );
+            $mlkemKeyShare = match ($curve) {
+                MontgomeryCurve::Curve25519 => Compat::mlkem768_decaps(
+                    $keyMaterial->getDecapsulationKey(), $this->mlKemCipher
+                ),
+                MontgomeryCurve::Curve448 => Compat::mlkem768_decaps(
+                    $keyMaterial->getDecapsulationKey(), $this->mlKemCipher
+                ),
+            };
+            $kek = self::multiKeyCombine(
+                $secretKey->getKeyAlgorithm(),
+                $mlkemKeyShare,
+                $eccKeyShare,
+                $this->eccCipher,
+                $keyMaterial->getPublicKey()->toBytes()
+            );
+            $keyWrapper = new AesKeyWrapper(KekSize::High);
+            return $keyWrapper->unwrap($kek, $this->wrappedKey);
     	}
         throw new \InvalidArgumentException(
-            "Key algorithm {$secretKey->getKeyAlgorithm()->name} is not post-quantum ML-KEM",
+            "{$secretKey->getKeyAlgorithm()->name} is not ML-KEM decapsulation key or Ec private key",
         );
     }
 
     /**
      * KEM key combiner
      *
+     * @param KeyAlgorithm $keyAlgorithm
+     * @param string $mlkemKeyShare
+     * @param string $ecdhKeyShare
+     * @param string $ecdhCipherText
+     * @param string $ecdhPublicKey
      * @return string
      */
-    private static function multiKeyCombine(): string
+    private static function multiKeyCombine(
+        KeyAlgorithm $keyAlgorithm,
+        string $mlkemKeyShare,
+        string $ecdhKeyShare,
+        string $ecdhCipherText,
+        string $ecdhPublicKey,
+    ): string
     {
-
+        $encData = implode([
+            $mlkemKeyShare,
+            $ecdhKeyShare,
+            $ecdhCipherText,
+            $ecdhPublicKey,
+            $keyAlgorithm->value,
+            self::DOM_SEP,
+            chr(strlen(DOM_SEP)),
+        ]);
+        return HashAlgorithm::Sha3_256->hash($encData);
     }
 }

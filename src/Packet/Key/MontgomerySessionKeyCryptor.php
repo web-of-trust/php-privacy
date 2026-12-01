@@ -302,7 +302,7 @@ class MontgomerySessionKeyCryptor implements SessionKeyCryptorInterface
      * @param PublicKey $publicKey
      * @return string
      */
-    protected static function computeSecret(
+    public static function computeSecret(
         PrivateKey $privateKey,
         PublicKey $publicKey,
     ): string {
