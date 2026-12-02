@@ -10,7 +10,7 @@ use OpenPGP\Tests\OpenPGPTestCase;
 /**
  * Testcase class for rfc9980 key package generation.
  */
-class Rfc9980KeyGenerationTest extends OpenPGPTestCase
+class Rfc9980KeyPackageGenerationTest extends OpenPGPTestCase
 {
     const PASSPHRASE = "password";
 
@@ -111,7 +111,7 @@ if (extension_loaded('pqcrypto')) {
     /**
      * Testcase class for rfc9980 SLH-DSA key package generation.
      */
-    class Rfc9980SlhDsaKeyGenerationTest extends OpenPGPTestCase
+    class Rfc9980SlhDsaKeyPackageGenerationTest extends OpenPGPTestCase
     {
         public function testGenerateSlhDsaShake128sKey()
         {
