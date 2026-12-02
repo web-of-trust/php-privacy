@@ -34,6 +34,14 @@ use OpenPGP\Type\{
  */
 class Signature implements SignatureInterface
 {
+    /**
+     * Clock skew, in seconds, tolerated between signer and verifier when a
+     * signature is verified against the current time. A signer whose clock
+     * runs a few minutes fast still produces signatures that verify at
+     * once; a signature dated further ahead is not accepted.
+     */
+    private const CLOCK_SKEW_TOLERANCE = 1800;
+
     private readonly PacketListInterface $packetList;
 
     private array $verificationErrors = [];
@@ -131,6 +139,9 @@ class Signature implements SignatureInterface
                     $isVerified = false;
                     $verificationError = "";
                     try {
+                        // A signature cannot be older than the key that
+                        // made it, nor dated after the time of verification.
+                        self::assertCreationTime($packet, $keyPacket, $time);
                         // A revoked key is not to be used
                         // (RFC 9580, section 5.2.3.31).
                         if ($key->toPublic()->isRevoked(time: $time)) {
@@ -219,6 +230,43 @@ class Signature implements SignatureInterface
     public function getPackets(): array
     {
         return $this->packetList->getPackets();
+    }
+
+    /**
+     * Check the signature creation time against the signing key and the
+     * time of verification.
+     *
+     * @param SignaturePacketInterface $signature
+     * @param KeyPacketInterface $keyPacket
+     * @param ?DateTimeInterface $time
+     * @return void
+     */
+    private static function assertCreationTime(
+        SignaturePacketInterface $signature,
+        KeyPacketInterface $keyPacket,
+        ?DateTimeInterface $time = null,
+    ): void {
+        $creationTime = $signature->getCreationTime();
+        if (!($creationTime instanceof DateTimeInterface)) {
+            return;
+        }
+        // Compare whole seconds: both times are stored that way.
+        if (
+            $creationTime->getTimestamp() <
+            $keyPacket->getCreationTime()->getTimestamp()
+        ) {
+            throw new \RuntimeException(
+                "Signature was created before its signing key.",
+            );
+        }
+        $latest = $time instanceof DateTimeInterface
+            ? $time->getTimestamp()
+            : time() + self::CLOCK_SKEW_TOLERANCE;
+        if ($creationTime->getTimestamp() > $latest) {
+            throw new \RuntimeException(
+                "Signature creation time is in the future.",
+            );
+        }
     }
 
     /**
