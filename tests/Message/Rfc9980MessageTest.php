@@ -6,7 +6,7 @@ use OpenPGP\OpenPGP;
 use OpenPGP\Tests\OpenPGPTestCase;
 
 /**
- * Testcase class for cleartext message.
+ * Testcase class for Rfc9980 ecrypted message.
  */
 class Rfc9980MessageTest extends OpenPGPTestCase
 {
