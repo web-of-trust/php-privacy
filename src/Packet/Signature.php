@@ -605,6 +605,19 @@ class Signature extends AbstractPacket implements SignaturePacketInterface
                 "Public key algorithm used to sign signature does not match issuer key algorithm.",
             );
         }
+        // RFC 9580, section 5.2.3.7: a critical subpacket the evaluator
+        // does not understand puts the signature in error.
+        foreach ($this->hashedSubpackets as $subpacket) {
+            if (
+                $subpacket instanceof SignatureSubpacket &&
+                $subpacket->isCritical() &&
+                !self::isUnderstood($subpacket)
+            ) {
+                throw new \RuntimeException(
+                    "Signature has a critical subpacket of type {$subpacket->getType()} that is not understood.",
+                );
+            }
+        }
 
         $expirationTime = $this->getExpirationTime();
         if ($expirationTime instanceof DateTimeInterface) {
@@ -1247,6 +1260,25 @@ class Signature extends AbstractPacket implements SignaturePacketInterface
             ),
         );
         return pack($isV6 ? "N" : "n", strlen($bytes)) . $bytes;
+    }
+
+    /**
+     * Is a critical subpacket understood by this implementation?
+     * A notation is never understood, because the library does not
+     * interpret any notation (RFC 9580, section 5.2.3.24). The reserved
+     * type 10 has no meaning.
+     *
+     * @param SubpacketInterface $subpacket
+     * @return bool
+     */
+    private static function isUnderstood(SubpacketInterface $subpacket): bool
+    {
+        if ($subpacket instanceof Signature\NotationData) {
+            return false;
+        }
+        $type = SignatureSubpacketType::tryFrom($subpacket->getType());
+        return $type !== null &&
+            $type !== SignatureSubpacketType::PlaceholderBackwardCompatibility;
     }
 
     /**
