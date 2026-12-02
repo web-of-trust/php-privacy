@@ -20,7 +20,9 @@ use DateTimeInterface;
 final class OpenPGP
 {
     /**
-     * Generate a new OpenPGP key pair. Support RSA, ECC, Curve25519 and Curve448 key types.
+     * Generate a new OpenPGP key pair.
+     * Support RSA, ECC, Curve25519. Curve448, MlDsa65Ed25519, MlDsa87Ed448,
+     * SlhDsaShake128s, SlhDsaShake128f & SlhDsaShake256s key types.
      * The generated primary key will have signing capabilities.
      * One subkey with encryption capabilities is also generated if `signOnly` is false.
      *
@@ -37,7 +39,7 @@ final class OpenPGP
      public static function generateKey(
         array $userIDs,
         string $passphrase,
-        Enum\KeyType $type = Enum\KeyType::Rsa,
+        Enum\KeyType $type = Enum\KeyType::Curve25519,
         Enum\RsaKeySize $rsaKeySize = Enum\RsaKeySize::Normal,
         Enum\Ecc $curve = Enum\Ecc::Secp521r1,
         int $keyExpiry = 0,

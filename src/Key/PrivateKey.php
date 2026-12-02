@@ -87,7 +87,9 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
     }
 
     /**
-     * Generate a new OpenPGP key pair. Support RSA, ECC, Curve25519 and Curve448 key types.
+     * Generate a new OpenPGP key pair.
+     * Support RSA, ECC, Curve25519. Curve448, MlDsa65Ed25519, MlDsa87Ed448,
+     * SlhDsaShake128s, SlhDsaShake128f & SlhDsaShake256s key types.
      * The generated primary key will have signing capabilities.
      * One subkey with encryption capabilities is also generated if `signOnly` is false.
      *
@@ -104,7 +106,7 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
     public static function generate(
         array $userIDs,
         string $passphrase,
-        KeyType $type = KeyType::Rsa,
+        KeyType $type = KeyType::Curve25519,
         RsaKeySize $rsaKeySize = RsaKeySize::Normal,
         Ecc $curve = Ecc::Secp521r1,
         int $keyExpiry = 0,
@@ -136,9 +138,29 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
                 $keyAlgorithm = KeyAlgorithm::Ed448;
                 $subkeyAlgorithm = KeyAlgorithm::X448;
                 break;
+            case KeyType::MlDsa65Ed25519:
+                $keyAlgorithm = KeyAlgorithm::MlDsa65Ed25519;
+                $subkeyAlgorithm = KeyAlgorithm::MlKem768X25519;
+                break;
+            case KeyType::MlDsa87Ed448:
+                $keyAlgorithm = KeyAlgorithm::MlDsa87Ed448;
+                $subkeyAlgorithm = KeyAlgorithm::MlKem1024X448;
+                break;
+            case KeyType::SlhDsaShake128s:
+                $keyAlgorithm = KeyAlgorithm::SlhDsaShake128s;
+                $subkeyAlgorithm = KeyAlgorithm::MlKem768X25519;
+                break;
+            case KeyType::SlhDsaShake128f:
+                $keyAlgorithm = KeyAlgorithm::SlhDsaShake128f;
+                $subkeyAlgorithm = KeyAlgorithm::MlKem768X25519;
+                break;
+            case KeyType::SlhDsaShake256s:
+                $keyAlgorithm = KeyAlgorithm::SlhDsaShake256s;
+                $subkeyAlgorithm = KeyAlgorithm::MlKem1024X448;
+                break;
             default:
-                $keyAlgorithm = KeyAlgorithm::RsaEncryptSign;
-                $subkeyAlgorithm = KeyAlgorithm::RsaEncryptSign;
+                $keyAlgorithm = KeyAlgorithm::Ed25519;
+                $subkeyAlgorithm = KeyAlgorithm::X25519;
                 break;
         }
 
