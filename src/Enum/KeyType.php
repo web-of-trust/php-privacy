@@ -24,4 +24,14 @@ enum KeyType
     case Curve25519;
 
     case Curve448;
+
+    case MlDsa65Ed25519;
+
+    case MlDsa87Ed448;
+
+    case SlhDsaShake128s;
+
+    case SlhDsaShake128f;
+
+    case SlhDsaShake256s;
 }
