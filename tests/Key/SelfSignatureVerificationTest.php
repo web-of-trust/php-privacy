@@ -184,6 +184,7 @@ class SelfSignatureVerificationTest extends OpenPGPTestCase
         $key = OpenPGP::generateKey(
             ["Alice <alice@example.org>"],
             "password",
+            KeyType::Rsa,
         )->decrypt("password");
         $armored = $key->toPublic()->armor();
         $read = OpenPGP::readPublicKey($armored);

@@ -123,6 +123,7 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
             case KeyType::Rsa:
                 $keyAlgorithm = KeyAlgorithm::RsaEncryptSign;
                 $subkeyAlgorithm = KeyAlgorithm::RsaEncryptSign;
+                break;
             case KeyType::Ecc:
                 if ($curve === Ecc::Ed25519 || $curve === Ecc::Curve25519) {
                     $keyAlgorithm = KeyAlgorithm::EdDsaLegacy;
