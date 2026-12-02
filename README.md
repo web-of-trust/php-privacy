@@ -21,6 +21,10 @@ digital signatures, compression, and key management.
   [ECDSA](https://www.rfc-editor.org/rfc/rfc6979),
   [EdDSA](https://www.rfc-editor.org/rfc/rfc8032)
   and [ECDH](https://en.wikipedia.org/wiki/Elliptic-curve_Diffie%E2%80%93Hellman).
+* Support Post-Quantum Cryptography algorithms:
+  [Module-Lattice-Based Key-Encapsulation Mechanism Standard](https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.203.pdf), 
+  [Module-Lattice-Based Digital Signature Standard](https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf),
+  [Stateless Hash-Based Digital Signature Standard](https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.205.pdf).
 * Support symmetric ciphers: Blowfish, Twofish,
   [AES](https://www.rfc-editor.org/rfc/rfc3394),
   [Camellia](https://www.rfc-editor.org/rfc/rfc3713).
@@ -47,7 +51,7 @@ or just add it to your `composer.json` file directly.
 ```javascript
 {
     "require": {
-        "php-privacy/openpgp": "^2.2"
+        "php-privacy/openpgp": "^3.0"
     }
 }
 ```
