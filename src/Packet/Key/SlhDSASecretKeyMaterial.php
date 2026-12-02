@@ -114,7 +114,7 @@ class SlhDSASecretKeyMaterial implements SecretKeyMaterialInterface
      */
     public function getParameters(): array
     {
-        return ["signingKey" => $this->toBytes()];
+        return ["privateKey" => $this->toBytes()];
     }
 
     /**

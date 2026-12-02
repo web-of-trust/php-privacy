@@ -128,7 +128,7 @@ class MlDSASecretKeyMaterial extends EdDSASecretKeyMaterial
     {
         return [
             ...parent::getParameters(),
-            "verificationKey" => $this->verificationKey->bytes(),
+            "signingKey" => $this->signingKey->bytes(),
         ];
     }
 
@@ -157,7 +157,7 @@ class MlDSASecretKeyMaterial extends EdDSASecretKeyMaterial
     {
         return implode([
             parent::toBytes(),
-            $this->verificationKey->bytes(),
+            $this->signingKey->bytes(),
         ]);
     }
 

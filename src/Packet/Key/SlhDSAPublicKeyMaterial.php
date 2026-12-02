@@ -78,7 +78,7 @@ class SlhDSAPublicKeyMaterial implements PublicKeyMaterialInterface
      */
     public function getParameters(): array
     {
-        return ["verifyingKey" => $this->toBytes()];
+        return ["publicKey" => $this->toBytes()];
     }
 
     /**

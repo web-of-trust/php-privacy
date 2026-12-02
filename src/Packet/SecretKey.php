@@ -564,8 +564,12 @@ class SecretKey extends AbstractPacket implements SecretKeyPacketInterface
             KeyAlgorithm::SlhDsaShake256s => Key\SlhDSASecretKeyMaterial::generate(
                 SlhDsaAlgorithm::SlhDsaShake256s
             ),
-            KeyAlgorithm::MlKem768X25519 => Key\MlKem768SecretKeyMaterial::generate(),
-            KeyAlgorithm::MlKem1024X448 => Key\MlKem1024SecretKeyMaterial::generate(),
+            KeyAlgorithm::MlKem768X25519 => Key\MlKemSecretKeyMaterial::generate(
+                MontgomeryCurve::Curve25519
+            ),
+            KeyAlgorithm::MlKem1024X448 => Key\MlKemSecretKeyMaterial::generate(
+                MontgomeryCurve::Curve448
+            ),
             default => throw new \RuntimeException(
                 "Key algorithm {$keyAlgorithm->name} is unsupported.",
             ),
