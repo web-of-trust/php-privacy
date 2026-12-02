@@ -332,3 +332,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - Pad the Curve25519 ECDH public key derived from a secret key to full length
 - Use only self-signatures that verify
 - Never reject armor because of the checksum line
+
+## 2.2.21 - released 2026-12-02
+[Full Changelog](https://github.com/web-of-trust/php-privacy/compare/2.2.20...2.2.21)
+- Reject signatures with a critical subpacket that is not understood
+- Do not verify signatures dated in the future or before their key
+- Check the signature type of a signature over data
