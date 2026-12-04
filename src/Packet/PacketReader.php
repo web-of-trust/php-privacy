@@ -125,6 +125,11 @@ class PacketReader
                 $partialData = [substr($bytes, $offset, $partialLen)];
                 $partialPos = $offset + $partialLen;
                 while (true) {
+                    if ($partialPos >= strlen($bytes)) {
+                        throw new \UnexpectedValueException(
+                            "Packet is shorter than its length header says.",
+                        );
+                    }
                     $partialLen = ord($bytes[$partialPos++]);
                     if ($partialLen < 192) {
                         $partialData[] = substr(
@@ -173,6 +178,13 @@ class PacketReader
                 $offset += 4;
                 $data = substr($bytes, $offset, $dataLength);
             }
+        }
+
+        if ($offset + $dataLength > strlen($bytes)) {
+            // The header promises more octets than the input holds.
+            throw new \UnexpectedValueException(
+                "Packet is shorter than its length header says.",
+            );
         }
 
         return new self($tag, $data, $offset + $dataLength - $start);
