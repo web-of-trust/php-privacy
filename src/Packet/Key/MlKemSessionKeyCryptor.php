@@ -19,7 +19,7 @@ use OpenPGP\Enum\{
 use OpenPGP\Type\{
     HasDecapsulationKey,
     HasEncapsulationKey,
-    HasECPrivateKey,
+    HasECPrivateKeyInterface,
     HasECPublicKey,
     PublicKeyPacketInterface,
     SecretKeyPacketInterface,
@@ -267,7 +267,7 @@ class MlKemSessionKeyCryptor implements SessionKeyCryptorInterface
         $keyMaterial = $secretKey->getKeyMaterial();
         if (
             $keyMaterial instanceof HasDecapsulationKey &&
-            $keyMaterial instanceof HasECPrivateKey
+            $keyMaterial instanceof HasECPrivateKeyInterface
         ) {
             $ecPrivatekey = $keyMaterial->getECPrivatekey();
             $curveName = $ecPrivatekey->getCurve();

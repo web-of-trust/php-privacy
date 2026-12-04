@@ -11,7 +11,7 @@ namespace OpenPGP\Packet\Key;
 use OpenPGP\Common\Helper;
 use OpenPGP\Enum\{MontgomeryCurve, SymmetricAlgorithm};
 use OpenPGP\Type\{
-    HasECPrivateKey,
+    HasECPrivateKeyInterface,
     HasECPublicKey,
     KeyMaterialInterface,
     SecretKeyPacketInterface,
@@ -218,7 +218,7 @@ class MontgomerySessionKeyCryptor implements SessionKeyCryptorInterface
             );
         }
         $keyMaterial = $secretKey->getKeyMaterial();
-        if ($keyMaterial instanceof HasECPrivateKey) {
+        if ($keyMaterial instanceof HasECPrivateKeyInterface) {
             return $this->decrypt($keyMaterial->getECPrivateKey());
         }
         throw new \InvalidArgumentException(

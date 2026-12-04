@@ -17,7 +17,7 @@ use phpseclib4\Crypt\EC\PrivateKey;
  * @category Type
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
-interface HasECPrivateKey
+interface HasECPrivateKeyInterface
 {
     /**
      * Get EC private key
