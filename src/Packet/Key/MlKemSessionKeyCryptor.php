@@ -20,7 +20,7 @@ use OpenPGP\Type\{
     HasDecapsulationKey,
     HasEncapsulationKey,
     HasECPrivateKeyInterface,
-    HasECPublicKey,
+    HasECPublicKeyInterface,
     PublicKeyPacketInterface,
     SecretKeyPacketInterface,
     SessionKeyCryptorInterface,
@@ -133,7 +133,7 @@ class MlKemSessionKeyCryptor implements SessionKeyCryptorInterface
         $keyMaterial = $publicKey->getKeyMaterial();
         if (
             $keyMaterial instanceof HasEncapsulationKey &&
-            $keyMaterial instanceof HasECPublicKey
+            $keyMaterial instanceof HasECPublicKeyInterface
         ) {
             $ccPublicKey = $keyMaterial->getECPublicKey();
             $curveName = $ccPublicKey->getCurve();

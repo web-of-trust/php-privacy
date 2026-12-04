@@ -8,7 +8,7 @@
 
 namespace OpenPGP\Packet\Key;
 
-use OpenPGP\Type\{HasECPublicKey, KeyMaterialInterface};
+use OpenPGP\Type\{HasECPublicKeyInterface, KeyMaterialInterface};
 use phpseclib4\Crypt\Common\PublicKey;
 use phpseclib4\Crypt\EC;
 use phpseclib4\Crypt\EC\PublicKey as ECPublicKey;
@@ -22,7 +22,7 @@ use phpseclib4\Crypt\EC\Formats\Keys\MontgomeryPublic;
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
 class MontgomeryPublicKeyMaterial implements
-    HasECPublicKey, KeyMaterialInterface
+    HasECPublicKeyInterface, KeyMaterialInterface
 {
     /**
      * Constructor

@@ -12,7 +12,7 @@ use OpenPGP\Common\Helper;
 use OpenPGP\Enum\{MontgomeryCurve, SymmetricAlgorithm};
 use OpenPGP\Type\{
     HasECPrivateKeyInterface,
-    HasECPublicKey,
+    HasECPublicKeyInterface,
     KeyMaterialInterface,
     SecretKeyPacketInterface,
     SessionKeyCryptorInterface,
@@ -109,7 +109,7 @@ class MontgomerySessionKeyCryptor implements SessionKeyCryptorInterface
         KeyMaterialInterface $keyMaterial,
         ?SymmetricAlgorithm $symmetric = null,
     ): self {
-        if ($keyMaterial instanceof HasECPublicKey) {
+        if ($keyMaterial instanceof HasECPublicKeyInterface) {
             $ecPublicKey = $keyMaterial->getECPublicKey(); 
             $publicCurve = $ecPublicKey->getCurve();
             switch ($publicCurve) {
