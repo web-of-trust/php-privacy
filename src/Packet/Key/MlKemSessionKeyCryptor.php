@@ -17,8 +17,8 @@ use OpenPGP\Enum\{
     SymmetricAlgorithm,
 };
 use OpenPGP\Type\{
-    HasDecapsulationKey,
-    HasEncapsulationKey,
+    HasDecapsulationKeyInterface,
+    HasEncapsulationKeyInterface,
     HasECPrivateKeyInterface,
     HasECPublicKeyInterface,
     PublicKeyPacketInterface,
@@ -132,7 +132,7 @@ class MlKemSessionKeyCryptor implements SessionKeyCryptorInterface
     ): self {
         $keyMaterial = $publicKey->getKeyMaterial();
         if (
-            $keyMaterial instanceof HasEncapsulationKey &&
+            $keyMaterial instanceof HasEncapsulationKeyInterface &&
             $keyMaterial instanceof HasECPublicKeyInterface
         ) {
             $ccPublicKey = $keyMaterial->getECPublicKey();
@@ -266,7 +266,7 @@ class MlKemSessionKeyCryptor implements SessionKeyCryptorInterface
     {
         $keyMaterial = $secretKey->getKeyMaterial();
         if (
-            $keyMaterial instanceof HasDecapsulationKey &&
+            $keyMaterial instanceof HasDecapsulationKeyInterface &&
             $keyMaterial instanceof HasECPrivateKeyInterface
         ) {
             $ecPrivatekey = $keyMaterial->getECPrivatekey();

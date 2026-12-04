@@ -17,7 +17,7 @@ use ParagonIE\PQCrypto\DecapsKeyInterface;
  * @category Type
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
-interface HasDecapsulationKey
+interface HasDecapsulationKeyInterface
 {
     /**
      * Get PQ decapsulation key
