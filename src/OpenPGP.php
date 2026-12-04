@@ -21,7 +21,7 @@ final class OpenPGP
 {
     /**
      * Generate a new OpenPGP key pair.
-     * Support RSA, ECC, Curve25519. Curve448, MlDsa65Ed25519, MlDsa87Ed448,
+     * Support RSA, Ecc, Curve25519. Curve448, MlDsa65Ed25519, MlDsa87Ed448,
      * SlhDsaShake128s, SlhDsaShake128f & SlhDsaShake256s key types.
      * The generated primary key will have signing capabilities.
      * One subkey with encryption capabilities is also generated if `signOnly` is false.
@@ -30,7 +30,7 @@ final class OpenPGP
      * @param string $passphrase
      * @param Enum\KeyType $type
      * @param Enum\RsaKeySize $rsaKeySize
-     * @param Enum\Ecc $curve
+     * @param Enum\EcAlgorithm $curve
      * @param int $keyExpiry
      * @param bool $signOnly
      * @param DateTimeInterface $time
@@ -41,7 +41,7 @@ final class OpenPGP
         string $passphrase,
         Enum\KeyType $type = Enum\KeyType::Curve25519,
         Enum\RsaKeySize $rsaKeySize = Enum\RsaKeySize::Normal,
-        Enum\Ecc $curve = Enum\Ecc::Secp521r1,
+        Enum\EcAlgorithm $curve = Enum\EcAlgorithm::Secp521r1,
         int $keyExpiry = 0,
         bool $signOnly = false,
         ?DateTimeInterface $time = null

@@ -11,7 +11,7 @@ namespace OpenPGP\Packet;
 use DateTimeInterface;
 use OpenPGP\Enum\{
     AeadAlgorithm,
-    Ecc,
+    EcAlgorithm,
     KeyAlgorithm,
     RsaKeySize,
     S2kUsage,
@@ -97,14 +97,14 @@ class SecretSubkey extends SecretKey implements SubkeyPacketInterface
      *
      * @param KeyAlgorithm $keyAlgorithm
      * @param RsaKeySize $rsaKeySize
-     * @param Ecc $curve
+     * @param EcAlgorithm $curve
      * @param DateTimeInterface $time
      * @return self
      */
     public static function generate(
         KeyAlgorithm $keyAlgorithm = KeyAlgorithm::RsaEncryptSign,
         RsaKeySize $rsaKeySize = RsaKeySize::Normal,
-        Ecc $curve = Ecc::Secp521r1,
+        EcAlgorithm $curve = EcAlgorithm::Secp521r1,
         ?DateTimeInterface $time = null,
     ): self {
         $keyMaterial = self::generateKeyMaterial(

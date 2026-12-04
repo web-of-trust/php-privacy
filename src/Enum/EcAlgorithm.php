@@ -22,13 +22,13 @@ use phpseclib4\Crypt\EC\Curves\{
 use phpseclib4\File\ASN1;
 
 /**
- * Elliptic curve cryptography enum
+ * Elliptic curve algorithm enum
  *
  * @package  OpenPGP
  * @category Enum
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
-enum Ecc: string
+enum EcAlgorithm: string
 {
     /**
      * oid: 1.2.840.10045.3.1.7

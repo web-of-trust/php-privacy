@@ -8,7 +8,7 @@
 
 namespace OpenPGP\Packet\Key;
 
-use OpenPGP\Enum\Ecc;
+use OpenPGP\Enum\EcAlgorithm;
 use OpenPGP\Type\{HasECPublicKeyInterface, KeyMaterialInterface};
 use phpseclib4\Crypt\Common\{AsymmetricKey, PublicKey};
 use phpseclib4\Crypt\EC;
@@ -27,7 +27,7 @@ use phpseclib4\Math\BigInteger;
 abstract class ECPublicKeyMaterial implements
     HasECPublicKeyInterface, KeyMaterialInterface
 {
-    private readonly Ecc $ecc;
+    private readonly EcAlgorithm $ecc;
 
     /**
      * phpseclib4 EC public key
@@ -46,16 +46,16 @@ abstract class ECPublicKeyMaterial implements
         private readonly BigInteger $q,
     ) {
         $format = "PKCS8";
-        $this->ecc = Ecc::from($oid);
+        $this->ecc = EcAlgorithm::from($oid);
         switch ($this->ecc) {
-            case Ecc::Curve25519:
+            case EcAlgorithm::Curve25519:
                 $key = substr($q->toBytes(), 1);
                 $format = "MontgomeryPublic";
                 break;
             default:
                 $curve = $this->ecc->getCurve();
                 $point =
-                    $this->ecc === Ecc::Ed25519
+                    $this->ecc === EcAlgorithm::Ed25519
                         ? substr($q->toBytes(), 1)
                         : "\x00" . $q->toBytes();
                 $key = PKCS8::savePublicKey(
@@ -70,9 +70,9 @@ abstract class ECPublicKeyMaterial implements
     /**
      * Get ecc enum
      *
-     * @return Ecc
+     * @return EcAlgorithm
      */
-    public function getEcc(): Ecc
+    public function getEcAlgorithm(): EcAlgorithm
     {
         return $this->ecc;
     }
@@ -124,7 +124,7 @@ abstract class ECPublicKeyMaterial implements
      */
     public function getParameters(): array
     {
-        if ($this->ecc === Ecc::Curve25519) {
+        if ($this->ecc === EcAlgorithm::Curve25519) {
             return MontgomeryPublic::load(
                 $this->publicKey->toString("MontgomeryPublic"),
             );

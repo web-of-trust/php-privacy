@@ -10,7 +10,7 @@ namespace OpenPGP\Type;
 
 use DateTimeInterface;
 use OpenPGP\Enum\{
-    Ecc,
+    EcAlgorithm,
     KeyAlgorithm,
     RevocationReasonTag,
     RsaKeySize,
@@ -107,7 +107,7 @@ interface PrivateKeyInterface extends KeyInterface
      * @param string $passphrase
      * @param KeyAlgorithm $keyAlgorithm
      * @param RsaKeySize $rsaKeySize
-     * @param Ecc $curve
+     * @param EcAlgorithm $curve
      * @param int $keyExpiry
      * @param bool $forSigning
      * @param DateTimeInterface $time
@@ -117,7 +117,7 @@ interface PrivateKeyInterface extends KeyInterface
         string $passphrase,
         KeyAlgorithm $keyAlgorithm = KeyAlgorithm::RsaEncryptSign,
         RsaKeySize $rsaKeySize = RsaKeySize::Normal,
-        Ecc $curve = Ecc::Secp521r1,
+        EcAlgorithm $curve = EcAlgorithm::Secp521r1,
         int $keyExpiry = 0,
         bool $forSigning = false,
         ?DateTimeInterface $time = null,

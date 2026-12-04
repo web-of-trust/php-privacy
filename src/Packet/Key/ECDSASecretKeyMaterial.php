@@ -9,7 +9,7 @@
 namespace OpenPGP\Packet\Key;
 
 use OpenPGP\Common\Helper;
-use OpenPGP\Enum\{Ecc, HashAlgorithm};
+use OpenPGP\Enum\{EcAlgorithm, HashAlgorithm};
 use OpenPGP\Type\{KeyMaterialInterface, SecretKeyMaterialInterface};
 use phpseclib4\Crypt\EC;
 use phpseclib4\Crypt\EC\Formats\Keys\PKCS8;
@@ -41,14 +41,14 @@ class ECDSASecretKeyMaterial extends ECSecretKeyMaterial implements
     /**
      * Generate key material by using EC create key
      *
-     * @param Ecc $curve
+     * @param EcAlgorithm $curve
      * @return self
      */
-    public static function generate(Ecc $curve): self
+    public static function generate(EcAlgorithm $curve): self
     {
         switch ($curve) {
-            case Ecc::Ed25519:
-            case Ecc::Curve25519:
+            case EcAlgorithm::Ed25519:
+            case EcAlgorithm::Curve25519:
                 throw new \InvalidArgumentException(
                     "Curve {$curve->name} is not supported for ECDSA key generation.",
                 );

@@ -41,7 +41,7 @@ class MlKemSessionKeyCryptor implements SessionKeyCryptorInterface
     /**
      * Constructor
      *
-     * @param string $eccCipher
+     * @param string $ecCipher
      * @param string $mlKemCipher
      * @param string $wrappedKey
      * @param MontgomeryCurve $curve
@@ -51,7 +51,7 @@ class MlKemSessionKeyCryptor implements SessionKeyCryptorInterface
      * @return self
      */
     public function __construct(
-        private readonly string $eccCipher,
+        private readonly string $ecCipher,
         private readonly string $mlKemCipher,
         private readonly string $wrappedKey,
         private readonly MontgomeryCurve $curve = MontgomeryCurve::Curve25519,
@@ -78,7 +78,7 @@ class MlKemSessionKeyCryptor implements SessionKeyCryptorInterface
         bool $v3 = false,
     ): self {
         $offset = $curve->payloadSize();
-        $eccCipher = substr($bytes, 0, $offset);
+        $ecCipher = substr($bytes, 0, $offset);
 
         $cipherTextSize = match ($curve) {
             MontgomeryCurve::Curve25519 => MlKemAlgorithm::MlKem768->cipherTextSize(),
@@ -108,7 +108,7 @@ class MlKemSessionKeyCryptor implements SessionKeyCryptorInterface
             $size--;
         }
         return new self(
-            $eccCipher,
+            $ecCipher,
             $mlKemCipher,
             substr($bytes, $offset, $size),
             $curve,
@@ -138,7 +138,7 @@ class MlKemSessionKeyCryptor implements SessionKeyCryptorInterface
             $ccPublicKey = $keyMaterial->getECPublicKey();
             $curveName = $ccPublicKey->getCurve();
             $curve = constant(MontgomeryCurve::class . "::" . $curveName);
-            [$eccCipher, $sharedSecret] = MontgomerySessionKeyCryptor::generateEphemeral(
+            [$ecCipher, $sharedSecret] = MontgomerySessionKeyCryptor::generateEphemeral(
                 $ccPublicKey
             );
             ['sharedKey' => $mlkemKeyShare, 'ciphertext' => $mlKemCipher] = match ($curve) {
@@ -153,12 +153,12 @@ class MlKemSessionKeyCryptor implements SessionKeyCryptorInterface
                 $publicKey->getKeyAlgorithm(),
                 $mlkemKeyShare,
                 $sharedSecret,
-                $eccCipher,
+                $ecCipher,
                 $ccPublicKey->getEncodedCoordinates(),
             );
             $keyWrapper = new AesKeyWrapper(KekSize::High);
             return new self(
-                $eccCipher,
+                $ecCipher,
                 $mlKemCipher,
                 $keyWrapper->wrap($kek, $sessionKey),
                 $curve,
@@ -171,13 +171,13 @@ class MlKemSessionKeyCryptor implements SessionKeyCryptorInterface
     }
 
     /**
-     * Get ecc cipher
+     * Get ec cipher
      *
      * @return string
      */
-    public function getEccCipher(): string
+    public function getEcCipher(): string
     {
-        return $this->eccCipher;
+        return $this->ecCipher;
     }
 
     /**
@@ -217,7 +217,7 @@ class MlKemSessionKeyCryptor implements SessionKeyCryptorInterface
     {
         if ($this->symmetricOctet !== null) {
             return implode([
-                $this->eccCipher,
+                $this->ecCipher,
                 $this->mlKemCipher,
                 chr(strlen($this->wrappedKey) + 1),
                 $this->symmetricOctet,
@@ -226,7 +226,7 @@ class MlKemSessionKeyCryptor implements SessionKeyCryptorInterface
         }
         if ($this->symmetric instanceof SymmetricAlgorithm) {
             return implode([
-                $this->eccCipher,
+                $this->ecCipher,
                 $this->mlKemCipher,
                 chr(strlen($this->wrappedKey) + 1),
                 $this->symmetric->value,
@@ -234,7 +234,7 @@ class MlKemSessionKeyCryptor implements SessionKeyCryptorInterface
             ]);
         }
         return implode([
-            $this->eccCipher,
+            $this->ecCipher,
             $this->mlKemCipher,
             chr(strlen($this->wrappedKey)),
             $this->wrappedKey,
@@ -273,7 +273,7 @@ class MlKemSessionKeyCryptor implements SessionKeyCryptorInterface
             $curveName = $ecPrivatekey->getCurve();
             $curve = constant(MontgomeryCurve::class . "::" . $curveName);
             $eccKeyShare = MontgomerySessionKeyCryptor::computeSecret(
-                $ecPrivatekey, $this->eccCipher
+                $ecPrivatekey, $this->ecCipher
             );
             $mlkemKeyShare = match ($curve) {
                 MontgomeryCurve::Curve25519 => Compat::mlkem768_decaps(
@@ -287,7 +287,7 @@ class MlKemSessionKeyCryptor implements SessionKeyCryptorInterface
                 $secretKey->getKeyAlgorithm(),
                 $mlkemKeyShare,
                 $eccKeyShare,
-                $this->eccCipher,
+                $this->ecCipher,
                 $keyMaterial->getPublicKey()->getEncodedCoordinates()
             );
             $keyWrapper = new AesKeyWrapper(KekSize::High);

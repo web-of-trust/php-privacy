@@ -9,7 +9,7 @@
 namespace OpenPGP\Packet\Key;
 
 use OpenPGP\Common\Helper;
-use OpenPGP\Enum\Ecc;
+use OpenPGP\Enum\EcAlgorithm;
 use OpenPGP\Type\{HasECPrivateKeyInterface, KeyMaterialInterface};
 use phpseclib4\Crypt\Common\{AsymmetricKey, PrivateKey, PublicKey};
 use phpseclib4\Crypt\EC;
@@ -140,9 +140,9 @@ abstract class ECSecretKeyMaterial implements
     public function isValid(): bool
     {
         if ($this->publicMaterial instanceof ECPublicKeyMaterial) {
-            $curve = $this->publicMaterial->getEcc();
+            $curve = $this->publicMaterial->getEcAlgorithm();
             switch ($curve) {
-                case Ecc::Ed25519:
+                case EcAlgorithm::Ed25519:
                     return $this->publicMaterial
                         ->getQ()
                         ->equals(
@@ -151,7 +151,7 @@ abstract class ECSecretKeyMaterial implements
                                     $this->privateKey->getEncodedCoordinates(),
                             ),
                         );
-                case Ecc::Curve25519:
+                case EcAlgorithm::Curve25519:
                     return $this->publicMaterial
                         ->getQ()
                         ->equals(

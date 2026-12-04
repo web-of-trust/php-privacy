@@ -10,7 +10,7 @@ namespace OpenPGP\Packet\Key;
 
 use OpenPGP\Common\Helper;
 use OpenPGP\Enum\{
-    Ecc,
+    EcAlgorithm,
     HashAlgorithm,
     KeyAlgorithm,
     KekSize,
@@ -95,8 +95,8 @@ class ECDHSessionKeyCryptor implements SessionKeyCryptorInterface
                 self::pkcs5Encode($sessionKey),
             );
 
-            $ephemeralKey = match ($keyMaterial->getEcc()) {
-                Ecc::Curve25519 => Helper::bin2BigInt(
+            $ephemeralKey = match ($keyMaterial->getEcAlgorithm()) {
+                EcAlgorithm::Curve25519 => Helper::bin2BigInt(
                     "\x40" . $privateKey->getEncodedCoordinates(),
                 ),
                 default => Helper::bin2BigInt(
@@ -171,12 +171,12 @@ class ECDHSessionKeyCryptor implements SessionKeyCryptorInterface
                 $secretKey->getVersion(),
                 false,
             );
-            if ($publicMaterial->getEcc() === Ecc::Curve25519) {
+            if ($publicMaterial->getEcAlgorithm() === EcAlgorithm::Curve25519) {
                 $format = "MontgomeryPublic";
                 $key = substr($this->ephemeralKey->toBytes(), 1);
             } else {
                 $format = "PKCS8";
-                $curve = $publicMaterial->getEcc()->getCurve();
+                $curve = $publicMaterial->getEcAlgorithm()->getCurve();
                 $key = PKCS8::savePublicKey(
                     $curve,
                     PKCS8::extractPoint(
@@ -271,7 +271,7 @@ class ECDHSessionKeyCryptor implements SessionKeyCryptorInterface
         ECDHPublicKeyMaterial $keyMaterial,
         string $fingerprint,
     ): string {
-        $oid = $keyMaterial->getEcc()->value;
+        $oid = $keyMaterial->getEcAlgorithm()->value;
         return implode([
             chr(strlen($oid)),
             $oid,
@@ -375,8 +375,8 @@ class ECDHSessionKeyCryptor implements SessionKeyCryptorInterface
         if (
             $encrypting &&
             $keyVersion === KeyVersion::V6->value &&
-            ($hash !== $keyMaterial->getEcc()->hashAlgorithm() ||
-                $kek !== $keyMaterial->getEcc()->symmetricAlgorithm())
+            ($hash !== $keyMaterial->getEcAlgorithm()->hashAlgorithm() ||
+                $kek !== $keyMaterial->getEcAlgorithm()->symmetricAlgorithm())
         ) {
             throw new \RuntimeException(
                 "ECDH parameters of a version 6 key must match its curve.",

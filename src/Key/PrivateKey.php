@@ -13,7 +13,7 @@ use OpenPGP\Common\{Armor, Config};
 use OpenPGP\Enum\{
     AeadAlgorithm,
     ArmorType,
-    Ecc,
+    EcAlgorithm,
     KeyAlgorithm,
     KeyType,
     RevocationReasonTag,
@@ -88,7 +88,7 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
 
     /**
      * Generate a new OpenPGP key pair.
-     * Support RSA, ECC, Curve25519. Curve448, MlDsa65Ed25519, MlDsa87Ed448,
+     * Support Rsa, Ecc, Curve25519. Curve448, MlDsa65Ed25519, MlDsa87Ed448,
      * SlhDsaShake128s, SlhDsaShake128f & SlhDsaShake256s key types.
      * The generated primary key will have signing capabilities.
      * One subkey with encryption capabilities is also generated if `signOnly` is false.
@@ -97,7 +97,7 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
      * @param string $passphrase
      * @param KeyType $type
      * @param RsaKeySize $rsaKeySize
-     * @param Ecc $curve
+     * @param EcAlgorithm $curve
      * @param int $keyExpiry
      * @param bool $signOnly
      * @param DateTimeInterface $time
@@ -108,7 +108,7 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
         string $passphrase,
         KeyType $type = KeyType::Curve25519,
         RsaKeySize $rsaKeySize = RsaKeySize::Normal,
-        Ecc $curve = Ecc::Secp521r1,
+        EcAlgorithm $curve = EcAlgorithm::Secp521r1,
         int $keyExpiry = 0,
         bool $signOnly = false,
         ?DateTimeInterface $time = null,
@@ -124,11 +124,11 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
                 $keyAlgorithm = KeyAlgorithm::RsaEncryptSign;
                 $subkeyAlgorithm = KeyAlgorithm::RsaEncryptSign;
                 break;
-            case KeyType::Ecc:
-                if ($curve === Ecc::Ed25519 || $curve === Ecc::Curve25519) {
+            case KeyType::EcAlgorithm:
+                if ($curve === EcAlgorithm::Ed25519 || $curve === EcAlgorithm::Curve25519) {
                     $keyAlgorithm = KeyAlgorithm::EdDsaLegacy;
-                    $curve = Ecc::Ed25519;
-                    $subkeyCurve = Ecc::Curve25519;
+                    $curve = EcAlgorithm::Ed25519;
+                    $subkeyCurve = EcAlgorithm::Curve25519;
                 } else {
                     $keyAlgorithm = KeyAlgorithm::EcDsa;
                 }
@@ -442,7 +442,7 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
         string $passphrase,
         KeyAlgorithm $keyAlgorithm = KeyAlgorithm::RsaEncryptSign,
         RsaKeySize $rsaKeySize = RsaKeySize::Normal,
-        Ecc $curve = Ecc::Secp521r1,
+        EcAlgorithm $curve = EcAlgorithm::Secp521r1,
         int $keyExpiry = 0,
         bool $forSigning = false,
         ?DateTimeInterface $time = null,

@@ -12,7 +12,7 @@ use DateTimeInterface;
 use OpenPGP\Common\{Argon2S2K, Config, GenericS2K, Helper};
 use OpenPGP\Enum\{
     AeadAlgorithm,
-    Ecc,
+    EcAlgorithm,
     EdDsaCurve,
     HashAlgorithm,
     KeyAlgorithm,
@@ -118,14 +118,14 @@ class SecretKey extends AbstractPacket implements SecretKeyPacketInterface
      *
      * @param KeyAlgorithm $keyAlgorithm
      * @param RsaKeySize $rsaKeySize
-     * @param Ecc $curve
+     * @param EcAlgorithm $curve
      * @param DateTimeInterface $time
      * @return self
      */
     public static function generate(
         KeyAlgorithm $keyAlgorithm = KeyAlgorithm::RsaEncryptSign,
         RsaKeySize $rsaKeySize = RsaKeySize::Normal,
-        Ecc $curve = Ecc::Secp521r1,
+        EcAlgorithm $curve = EcAlgorithm::Secp521r1,
         ?DateTimeInterface $time = null,
     ): self {
         if (!extension_loaded('pqcrypto') &&
@@ -520,13 +520,13 @@ class SecretKey extends AbstractPacket implements SecretKeyPacketInterface
      *
      * @param KeyAlgorithm $keyAlgorithm
      * @param RsaKeySize $rsaKeySize
-     * @param Ecc $curve
+     * @param EcAlgorithm $curve
      * @return KeyMaterialInterface
      */
     protected static function generateKeyMaterial(
         KeyAlgorithm $keyAlgorithm = KeyAlgorithm::RsaEncryptSign,
         RsaKeySize $rsaKeySize = RsaKeySize::Normal,
-        Ecc $curve = Ecc::Secp521r1,
+        EcAlgorithm $curve = EcAlgorithm::Secp521r1,
     ): KeyMaterialInterface {
         return match ($keyAlgorithm) {
             KeyAlgorithm::RsaEncryptSign,

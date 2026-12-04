@@ -9,7 +9,7 @@
 namespace OpenPGP\Packet\Key;
 
 use OpenPGP\Common\Helper;
-use OpenPGP\Enum\{Ecc, MontgomeryCurve};
+use OpenPGP\Enum\{EcAlgorithm, MontgomeryCurve};
 use OpenPGP\Type\KeyMaterialInterface;
 use phpseclib4\Crypt\EC;
 use phpseclib4\Crypt\EC\Formats\Keys\PKCS8;
@@ -40,13 +40,13 @@ class ECDHSecretKeyMaterial extends ECSecretKeyMaterial
     /**
      * Generate key material by using EC create key
      *
-     * @param Ecc $curve
+     * @param EcAlgorithm $curve
      * @return self
      */
-    public static function generate(Ecc $curve): self
+    public static function generate(EcAlgorithm $curve): self
     {
-        if ($curve !== Ecc::Ed25519) {
-            if ($curve === Ecc::Curve25519) {
+        if ($curve !== EcAlgorithm::Ed25519) {
+            if ($curve === EcAlgorithm::Curve25519) {
                 $secret = MontgomeryCurve::Curve25519->generateSecretKey();
                 $d = Helper::bin2BigInt(strrev($secret));
                 $privateKey = EC::loadPrivateKeyFormat(
