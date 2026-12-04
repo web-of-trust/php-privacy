@@ -57,6 +57,15 @@ class PacketList implements PacketListInterface
         self::$decoding++;
         try {
             return self::decodePackets($bytes);
+        } catch (\TypeError | \ValueError $e) {
+            // Malformed input must surface as an exception of the
+            // library, not as a PHP error from deep inside a parser
+            // (a short read, a value no enum defines).
+            throw new \UnexpectedValueException(
+                "Malformed packet data.",
+                0,
+                $e,
+            );
         } finally {
             self::$decoding--;
         }
