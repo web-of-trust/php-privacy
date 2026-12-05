@@ -15,16 +15,34 @@ jobs:
     runs-on: ubuntu-latest
 
     strategy:
+      fail-fast: false
       matrix:
         php-version:
           - "8.1"
           - "8.5"
+          - "8.6"
         dependencies:
           - "lowest"
           - "highest"
 
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v5
+
+    - name: Setup PHP
+      uses: shivammathur/setup-php@v2
+      with:
+        php-version: ${{ matrix.php-version }}
+        extensions: sodium, gmp
+        coverage: none
+
+    - name: Show PHP and libsodium
+      continue-on-error: true
+      run: |
+        php -r '
+          $sodium = defined("SODIUM_LIBRARY_VERSION") ? SODIUM_LIBRARY_VERSION : "not available";
+          $mlkem = function_exists("sodium_crypto_kem_mlkem768_seed_keypair") ? "yes" : "no";
+          echo "::notice title=PHP ${{ matrix.php-version }}/${{ matrix.dependencies }}::PHP ", PHP_VERSION, ", libsodium ", $sodium, ", ML-KEM-768 ", $mlkem, PHP_EOL;
+        '
 
     - name: Install argon2
       run: sudo apt-get install -y argon2
@@ -34,15 +52,20 @@ jobs:
 
     - name: Cache Composer packages
       id: composer-cache
-      uses: actions/cache@v3
+      uses: actions/cache@v5
       with:
         path: vendor
-        key: ${{ runner.os }}-php-${{ hashFiles('**/composer.lock') }}
+        key: ${{ runner.os }}-php-${{ matrix.php-version }}-${{ matrix.dependencies }}-${{ hashFiles('composer.json') }}
         restore-keys: |
-          ${{ runner.os }}-php-
+          ${{ runner.os }}-php-${{ matrix.php-version }}-${{ matrix.dependencies }}-
 
     - name: Install dependencies
-      run: composer install --prefer-dist --no-progress
+      run: |
+        if [ "${{ matrix.dependencies }}" = "lowest" ]; then
+          composer update --prefer-lowest --prefer-stable --prefer-dist --no-progress
+        else
+          composer update --prefer-dist --no-progress
+        fi
 
     # Add a test script to composer.json, for instance: "test": "vendor/bin/phpunit"
     # Docs: https://getcomposer.org/doc/articles/scripts.md
