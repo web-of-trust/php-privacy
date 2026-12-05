@@ -121,6 +121,7 @@ class Signature implements SignatureInterface
         }
         $verifications = [];
         foreach ($this->packetList as $packet) {
+            $count = count($verifications);
             foreach ($verificationKeys as $key) {
                 $keyPacket = null;
                 try {
@@ -195,6 +196,17 @@ class Signature implements SignatureInterface
                         ),
                     );
                 }
+            }
+            if (count($verifications) === $count) {
+                // No key could check this signature. It is reported as
+                // not verified, so a caller that walks the results sees
+                // every signature.
+                $verifications[] = new Verification(
+                    $packet->getIssuerKeyID(),
+                    $packet,
+                    false,
+                    "No verification key found for the signature.",
+                );
             }
         }
         return $verifications;
