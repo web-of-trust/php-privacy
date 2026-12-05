@@ -342,3 +342,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - Give one error for every failed decryption with a private key
 - Raise an exception of the library for malformed packet data
 - Reject a packet that is shorter than its length header
+
+## Unreleased
+- Read, decrypt and encrypt ML-KEM-768+X25519 (RFC 9980, algorithm 35) with PHP 8.6 and libsodium 1.0.22 or later
+- Choose which encryption keys of a recipient are used, the newest by default
+- Reject ML-KEM-768+X25519 in a version 4 primary key

@@ -282,6 +282,7 @@ class PublicKeyEncryptedSessionKey extends AbstractPacket implements
                 break;
             case KeyAlgorithm::X25519:
             case KeyAlgorithm::X448:
+            case KeyAlgorithm::MlKem768X25519:
                 $symmetric = $this->sessionKeyCryptor->getSymmetric();
                 return $symmetric instanceof SymmetricAlgorithm
                     ? new Key\SessionKey(
@@ -341,6 +342,14 @@ class PublicKeyEncryptedSessionKey extends AbstractPacket implements
                     ? $sessionKey->getSymmetric()
                     : null,
             ),
+            KeyAlgorithm::MlKem768X25519
+                => Key\MlKem768X25519SessionKeyCryptor::encryptSessionKey(
+                $sessionKey->getEncryptionKey(),
+                $keyPacket->getKeyMaterial(),
+                $version === self::VERSION_3
+                    ? $sessionKey->getSymmetric()
+                    : null,
+            ),
             default => throw new \RuntimeException(
                 "Key algorithm {$keyPacket->getKeyAlgorithm()->name} is unsupported.",
             ),
@@ -368,6 +377,11 @@ class PublicKeyEncryptedSessionKey extends AbstractPacket implements
             KeyAlgorithm::X448 => Key\MontgomerySessionKeyCryptor::fromBytes(
                 $bytes,
                 MontgomeryCurve::Curve448,
+                $version === self::VERSION_3,
+            ),
+            KeyAlgorithm::MlKem768X25519
+                => Key\MlKem768X25519SessionKeyCryptor::fromBytes(
+                $bytes,
                 $version === self::VERSION_3,
             ),
             default => throw new \RuntimeException(
