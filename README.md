@@ -34,6 +34,8 @@ digital signatures, compression, and key management.
 * Support public-key algorithms, symmetric ciphers & hash algorithms
   for signature verification & message decryption (backward compatibility):
   DSA, ElGamal, TripleDES, IDEA, CAST5, MD5, SHA-1, RIPEMD-160.
+  Signatures over MD5, SHA-1 and RIPEMD-160 are accepted only before the
+  cutoff dates of the standard policy of Sequoia PGP (`Signature::verify()`).
 
 ## Installation
 Via [Composer](https://getcomposer.org)
