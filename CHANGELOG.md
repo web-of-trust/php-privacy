@@ -333,14 +333,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - Use only self-signatures that verify
 - Never reject armor because of the checksum line
 
-## 2.2.21 - released 2026-12-02
+## 2.2.21 - released 2026-12-05
 [Full Changelog](https://github.com/web-of-trust/php-privacy/compare/2.2.20...2.2.21)
 - Reject signatures with a critical subpacket that is not understood
 - Do not verify signatures dated in the future or before their key
 - Check the signature type of a signature over data
-
-## 2.2.22 - released 2026-12-05
-[Full Changelog](https://github.com/web-of-trust/php-privacy/compare/2.2.21...2.2.22)
 - Return a result for a signature that no given key can check
 - Give one error for every failed decryption with a private key
 - Raise an exception of the library for malformed packet data
