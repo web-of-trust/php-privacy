@@ -125,12 +125,26 @@ class DecryptionErrorTest extends OpenPGPTestCase
 
     public function testPasswordErrorIsUnchanged(): void
     {
-        $bytes = OpenPGP::encrypt(
-            OpenPGP::createLiteralMessage("hello"),
-            passwords: ["password"],
-        )->getPacketList()->encode();
+        // A fixed message: "hello", encrypted with the password "password".
+        // With a wrong password the outcome depends on the salt of the
+        // S2K specifier; for a freshly encrypted message it is
+        // "Modification detected." or an unsupported algorithm in about
+        // one case in twenty, which made this test fail at random.
+        $armored = <<<EOT
+-----BEGIN PGP MESSAGE-----
+
+wy4ECQMIGBmdZMyzubDgyA1JV1u9yGXLxebuW/p+a9cm+XYdaz8I6liEtNBEYKzM0jYBb8uWBv7T
+C/kSXWedAKxrwEuR5c4MuDJi53ZKDHLpFX2yfz3D2BHPKyTczvppjNCPww76dHE=
+-----END PGP MESSAGE-----
+EOT;
+        $this->assertSame(
+            "hello",
+            OpenPGP::decryptMessage($armored, passwords: ["password"])
+                ->getLiteralData()
+                ->getData(),
+        );
         $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessage("Session key decryption failed.");
-        EncryptedMessage::fromBytes($bytes)->decrypt(passwords: ["wrong"]);
+        OpenPGP::decryptMessage($armored, passwords: ["wrong"]);
     }
 }
