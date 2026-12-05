@@ -187,8 +187,8 @@ class EncryptedMessage extends AbstractMessage implements
             );
         }
 
-        return new LiteralMessage(
-            $this->getEncryptedPacket()
+        try {
+            $packetList = $this->getEncryptedPacket()
                 ->decryptWithSessionKey(
                     $this->sessionKey = self::decryptSessionKey(
                         $this->getPacketList(),
@@ -196,8 +196,17 @@ class EncryptedMessage extends AbstractMessage implements
                         $passwords,
                     ),
                 )
-                ->getPacketList(),
-        );
+                ->getPacketList();
+        } catch (\Throwable $e) {
+            if (empty($decryptionKeys)) {
+                throw $e;
+            }
+            // RFC 9580, section 13.5: with a private key involved, give
+            // one error for every failure of the encrypted session key and
+            // of the integrity check, so that they cannot be told apart.
+            throw new \RuntimeException("Decryption failed.");
+        }
+        return new LiteralMessage($packetList);
     }
 
     /**
