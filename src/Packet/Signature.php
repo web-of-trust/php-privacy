@@ -58,14 +58,18 @@ class Signature extends AbstractPacket implements SignaturePacketInterface
      * defined in src/types/timestamp.rs, lines 496-522). A signature is
      * not valid when the time of verification is at or after the cutoff.
      *
+     * The keys are the values of HashAlgorithm (1 MD5, 2 SHA-1,
+     * 3 RIPEMD-160): an enum case cannot be used in a constant expression
+     * before PHP 8.2.
+     *
      * Signatures over data that a third party can influence (documents,
      * certifications, direct key signatures) need a collision resistant
      * hash: MD5 until 1997-02-01, SHA-1 and RIPEMD-160 until 2013-02-01.
      */
     const COLLISION_RESISTANCE_CUTOFFS = [
-        HashAlgorithm::Md5->value => 854755200,
-        HashAlgorithm::Sha1->value => 1359676800,
-        HashAlgorithm::Ripemd160->value => 1359676800,
+        1 => 854755200, // MD5
+        2 => 1359676800, // SHA-1
+        3 => 1359676800, // RIPEMD-160
     ];
 
     /**
@@ -78,9 +82,9 @@ class Signature extends AbstractPacket implements SignaturePacketInterface
      * rather than being dropped.
      */
     const SECOND_PRE_IMAGE_RESISTANCE_CUTOFFS = [
-        HashAlgorithm::Md5->value => 1075593600,
-        HashAlgorithm::Sha1->value => 1675209600,
-        HashAlgorithm::Ripemd160->value => 1359676800,
+        1 => 1075593600, // MD5
+        2 => 1675209600, // SHA-1
+        3 => 1359676800, // RIPEMD-160
     ];
 
     /**
