@@ -141,6 +141,13 @@ class Argon2S2K implements S2KInterface
                 1 << $this->memoryExponent + 10,
             );
         } else {
+            // A command line argument cannot carry a zero octet.
+            if (str_contains($this->salt, "\0")) {
+                throw new \RuntimeException(
+                    "The argon2 program cannot take an Argon2 salt with a zero octet. " .
+                        "Turn on Config::setArgon2Ffi() with libargon2 to use it.",
+                );
+            }
             $process = new Process([
                 $this->argon2Path,
                 $this->salt,
