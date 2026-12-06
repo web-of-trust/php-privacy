@@ -342,3 +342,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - Give one error for every failed decryption with a private key
 - Raise an exception of the library for malformed packet data
 - Reject a packet that is shorter than its length header
+
+## 2.2.22 - released 2026-12-07
+- Use a fixed message in testPasswordErrorIsUnchanged
+- CI: run the matrix on the PHP versions it names, add PHP 8.6
+- Add ML-KEM-768+X25519 encryption (RFC 9980, algorithm 35)
+- Do not pass key material as arguments; clear it after use
+- Do not verify signatures over MD5, SHA-1 and RIPEMD-160 after their cutoff
+- Add docs/README.md that points to docs/index.md
+- Docs: weak hash algorithms are verified only before their cutoff
