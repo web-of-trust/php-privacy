@@ -132,12 +132,13 @@ class SymEncryptedIntegrityProtectedData extends AbstractPacket implements
      * @return self
      */
     public static function encryptPackets(
-        string $key,
+        #[\SensitiveParameter] string $key,
         PacketListInterface $packetList,
         SymmetricAlgorithm $symmetric = SymmetricAlgorithm::Aes256,
         ?AeadAlgorithm $aead = null,
     ): self {
         Helper::assertSymmetric($symmetric);
+        self::assertKeyLength($key, $symmetric);
         $aeadProtect = $aead instanceof AeadAlgorithm;
         // Version 2 is always AEAD (RFC 9580, section 5.13.2). Without
         // an AEAD algorithm, version 1 is the one the recipients can read.
@@ -238,12 +239,13 @@ class SymEncryptedIntegrityProtectedData extends AbstractPacket implements
      * {@inheritdoc}
      */
     public function decrypt(
-        string $key,
+        #[\SensitiveParameter] string $key,
         SymmetricAlgorithm $symmetric = SymmetricAlgorithm::Aes256,
     ): self {
         if ($this->packetList instanceof PacketListInterface) {
             return $this;
         } else {
+            self::assertKeyLength($key, $this->symmetric ?? $symmetric);
             if ($this->aead instanceof AeadAlgorithm) {
                 $length = strlen($this->encrypted);
                 $data = substr(
@@ -321,7 +323,7 @@ class SymEncryptedIntegrityProtectedData extends AbstractPacket implements
      */
     private static function aeadCrypt(
         string $fn,
-        string $key,
+        #[\SensitiveParameter] string $key,
         string $data,
         string $finalChunk = "",
         SymmetricAlgorithm $symmetric = SymmetricAlgorithm::Aes256,

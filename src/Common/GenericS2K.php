@@ -101,7 +101,7 @@ class GenericS2K implements S2KInterface
     /**
      * {@inheritdoc}
      */
-    public function produceKey(string $passphrase, int $length): string
+    public function produceKey(#[\SensitiveParameter] string $passphrase, int $length): string
     {
         return match ($this->type) {
             S2kType::Simple, S2kType::GNU => $this->streamKey(
@@ -163,7 +163,7 @@ class GenericS2K implements S2KInterface
         return new self($salt, $type, $hash, $itCount);
     }
 
-    private function streamKey(string $data, int $length)
+    private function streamKey(#[\SensitiveParameter] string $data, int $length)
     {
         $hashAlgo = strtolower(str_replace("_", "-", $this->hash->name));
         $dataLen = strlen($data);
@@ -180,7 +180,7 @@ class GenericS2K implements S2KInterface
         return substr($key, 0, $length);
     }
 
-    private function streamIterateKey(string $data, int $length)
+    private function streamIterateKey(#[\SensitiveParameter] string $data, int $length)
     {
         $hashAlgo = strtolower(str_replace("_", "-", $this->hash->name));
         $dataLen = strlen($data);

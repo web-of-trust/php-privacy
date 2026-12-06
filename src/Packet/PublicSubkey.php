@@ -24,7 +24,7 @@ class PublicSubkey extends PublicKey implements SubkeyPacketInterface
     /**
      * {@inheritdoc}
      */
-    public static function fromBytes(string $bytes): self
+    public static function fromBytes(#[\SensitiveParameter] string $bytes): self
     {
         return parent::fromBytes($bytes);
     }

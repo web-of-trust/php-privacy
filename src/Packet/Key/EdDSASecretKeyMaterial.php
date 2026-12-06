@@ -43,7 +43,7 @@ class EdDSASecretKeyMaterial implements
      * @return self
      */
     public function __construct(
-        private readonly string $secret,
+        #[\SensitiveParameter] private readonly string $secret,
         private readonly KeyMaterialInterface $publicMaterial,
     ) {
     }
@@ -57,7 +57,7 @@ class EdDSASecretKeyMaterial implements
      * @return self
      */
     public static function fromBytes(
-        string $bytes,
+        #[\SensitiveParameter] string $bytes,
         KeyMaterialInterface $publicMaterial,
         EdDSACurve $curve = EdDSACurve::Ed25519,
     ): self {

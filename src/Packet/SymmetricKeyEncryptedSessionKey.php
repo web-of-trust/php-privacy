@@ -137,7 +137,7 @@ class SymmetricKeyEncryptedSessionKey extends AbstractPacket implements
      * @return self
      */
     public static function encryptSessionKey(
-        string $password,
+        #[\SensitiveParameter] string $password,
         ?SessionKeyInterface $sessionKey = null,
         SymmetricAlgorithm $symmetric = SymmetricAlgorithm::Aes256,
         ?AeadAlgorithm $aead = null,
@@ -277,7 +277,7 @@ class SymmetricKeyEncryptedSessionKey extends AbstractPacket implements
      * @param string $password
      * @return self
      */
-    public function decrypt(string $password): self
+    public function decrypt(#[\SensitiveParameter] string $password): self
     {
         if ($this->sessionKey instanceof SessionKeyInterface) {
             return $this;

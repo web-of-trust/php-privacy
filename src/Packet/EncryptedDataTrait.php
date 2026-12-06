@@ -40,7 +40,7 @@ trait EncryptedDataTrait
      * {@inheritdoc}
      */
     public function encrypt(
-        string $key,
+        #[\SensitiveParameter] string $key,
         SymmetricAlgorithm $symmetric = SymmetricAlgorithm::Aes256,
     ): self {
         if ($this->packetList instanceof PacketListInterface) {
@@ -69,5 +69,23 @@ trait EncryptedDataTrait
             $sessionKey->getEncryptionKey(),
             $sessionKey->getSymmetric(),
         );
+    }
+
+    /**
+     * Check the length of the key before it reaches the cipher of a
+     * library below, which keeps it in the arguments of its trace.
+     *
+     * @param string $key
+     * @param SymmetricAlgorithm $symmetric
+     */
+    private static function assertKeyLength(
+        #[\SensitiveParameter] string $key,
+        SymmetricAlgorithm $symmetric,
+    ): void {
+        if (strlen($key) !== $symmetric->keySizeInByte()) {
+            throw new \LengthException(
+                "Key of size " . strlen($key) . " does not fit {$symmetric->name}.",
+            );
+        }
     }
 }

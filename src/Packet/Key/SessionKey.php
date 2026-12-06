@@ -31,7 +31,7 @@ class SessionKey implements SessionKeyInterface
      * @return self
      */
     public function __construct(
-        private readonly string $encryptionKey,
+        #[\SensitiveParameter] private readonly string $encryptionKey,
         private readonly SymmetricAlgorithm $symmetric = SymmetricAlgorithm::Aes256,
         private readonly ?AeadAlgorithm $aead = null,
     ) {}
@@ -46,7 +46,7 @@ class SessionKey implements SessionKeyInterface
      * @param string $bytes
      * @return self
      */
-    public static function fromBytes(string $bytes): self
+    public static function fromBytes(#[\SensitiveParameter] string $bytes): self
     {
         if (strlen($bytes) < 3) {
             throw new \LengthException("Session key data is too short.");

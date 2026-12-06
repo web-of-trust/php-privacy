@@ -57,7 +57,7 @@ class ElGamalSecretKeyMaterial implements KeyMaterialInterface
      * @return self
      */
     public static function fromBytes(
-        string $bytes,
+        #[\SensitiveParameter] string $bytes,
         KeyMaterialInterface $publicMaterial,
     ): self {
         return new self(Helper::readMPI($bytes), $publicMaterial);
