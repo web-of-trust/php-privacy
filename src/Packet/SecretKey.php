@@ -91,7 +91,7 @@ class SecretKey extends AbstractPacket implements SecretKeyPacketInterface
      */
     public static function fromBytes(string $bytes): self
     {
-        $publicKey = PublicKey::fromBytes($bytes);
+        $publicKey = PublicKey::fromLeadingBytes($bytes);
         [
             $s2kUsage,
             $symmetric,
