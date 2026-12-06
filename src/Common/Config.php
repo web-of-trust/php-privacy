@@ -70,6 +70,10 @@ final class Config
 
     private static bool $checksumRequired = false;
 
+    private static bool $argon2Ffi = false;
+
+    private static string $argon2FfiLibrary = "libargon2.so.1";
+
     private static bool $checkMessageGrammar = true;
 
     private static int $maxDecompressedSize = 67108864;
@@ -294,6 +298,51 @@ final class Config
             );
         }
         self::$maxArgon2MemoryExponent = $maxArgon2MemoryExponent;
+    }
+
+    /**
+     * Whether Argon2 is computed with libargon2 over FFI.
+     * Off by default. When it is on and FFI or the library is not available,
+     * an exception is thrown; there is no silent fallback.
+     *
+     * @return bool
+     */
+    public static function argon2Ffi(): bool
+    {
+        return self::$argon2Ffi;
+    }
+
+    /**
+     * Set whether Argon2 is computed with libargon2 over FFI.
+     * This needs the FFI extension (ffi.enable in php.ini) and libargon2.
+     *
+     * @param bool $argon2Ffi
+     */
+    public static function setArgon2Ffi(bool $argon2Ffi): void
+    {
+        self::$argon2Ffi = $argon2Ffi;
+    }
+
+    /**
+     * Get the libargon2 library that FFI loads.
+     *
+     * @return string
+     */
+    public static function getArgon2FfiLibrary(): string
+    {
+        return self::$argon2FfiLibrary;
+    }
+
+    /**
+     * Set the libargon2 library that FFI loads, a file name or a path.
+     * It is meant to come from the configuration of the operator, never from
+     * input.
+     *
+     * @param string $library
+     */
+    public static function setArgon2FfiLibrary(string $library): void
+    {
+        self::$argon2FfiLibrary = $library;
     }
 
     /**

@@ -116,6 +116,16 @@ Config::setEncryptionKeySelection(EncryptionKeySelection::PostQuantum);
 | Exception | Without the `argon2` program in the `PATH`, the string-to-key runs in PHP (libsodium), which supports only a parallelism of 1. With the default of 4, encrypting with a password then throws an `InvalidArgumentException`: "PHP Argon2 only support 1 parallelism." Reading a message whose Argon2 parallelism is above 1 throws the same. To encrypt, call `setArgon2Parallelism(1)`. To read such messages, the `argon2` program is needed. |
 | When to change | To match the memory and time a server can spend on each password. |
 
+#### argon2Ffi, argon2FfiLibrary
+
+| | |
+|---|---|
+| Methods | `argon2Ffi()`, `setArgon2Ffi(bool)`; `getArgon2FfiLibrary()`, `setArgon2FfiLibrary(string)` |
+| Default | `false`; `libargon2.so.1` |
+| What it does | Computes the Argon2 string-to-key with libargon2 over FFI instead of the `argon2` program or libsodium. Any parallelism and any salt, including a salt with a zero octet, which the `argon2` program cannot take. |
+| Exception | `RuntimeException` when the setting is on and the FFI extension or the library is not available. There is no silent fallback. |
+| When to change | To read keys and messages from others whose Argon2 salt contains a zero octet. Needs libargon2 and `ffi.enable` in `php.ini`; enable FFI only where it is needed. The library path should come from the configuration of the operator, never from input. |
+
 #### maxArgon2MemoryExponent
 
 | | |
