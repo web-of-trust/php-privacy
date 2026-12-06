@@ -458,8 +458,9 @@ final class Config
     }
 
     /**
-     * Whether encrypted messages are checked against the grammar
-     * of RFC 9580, section 10.3, when they are read.
+     * Whether messages are checked against the grammar of RFC 9580,
+     * section 10.3, when they are read, and the content of an encrypted
+     * message when it is decrypted.
      *
      * @return bool
      */
