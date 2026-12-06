@@ -357,6 +357,14 @@ class SecretKey extends AbstractPacket implements SecretKeyPacketInterface
         if ($this->isDecrypted()) {
             return $this;
         } else {
+            // RFC 9580, section 9.5: a secret in a version 6 packet is not
+            // decrypted with an S2K KDF over MD5, SHA-1 or RIPEMD-160.
+            if (
+                $this->getVersion() === KeyVersion::V6->value &&
+                $this->s2k instanceof GenericS2K
+            ) {
+                Helper::assertHash($this->s2k->getHashAlgorithm());
+            }
             return new self(
                 $this->getPublicKey(),
                 $this->getKeyData(),
