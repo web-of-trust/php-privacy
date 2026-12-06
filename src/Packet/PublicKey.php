@@ -80,6 +80,17 @@ class PublicKey extends AbstractPacket implements PublicKeyPacketInterface
         }
         $isV6 = $version === KeyVersion::V6->value;
 
+        if (
+            !$isV6 &&
+            $keyAlgorithm === KeyAlgorithm::MlKem768X25519 &&
+            !$this instanceof SubkeyPacketInterface
+        ) {
+            // RFC 9980, section 3.5: in v4 keys only as an encryption subkey.
+            throw new \InvalidArgumentException(
+                "Key algorithm {$keyAlgorithm->name} can only be used in a v4 subkey.",
+            );
+        }
+
         if ($isV6) {
             if ($keyMaterial instanceof Key\ECPublicKeyMaterial) {
                 $curve = $keyMaterial->getEcc();
@@ -323,6 +334,8 @@ class PublicKey extends AbstractPacket implements PublicKeyPacketInterface
                 $bytes,
                 EdDSACurve::Ed25519,
             ),
+            KeyAlgorithm::MlKem768X25519
+                => Key\MlKem768X25519PublicKeyMaterial::fromBytes($bytes),
             KeyAlgorithm::Ed448 => Key\EdDSAPublicKeyMaterial::fromBytes(
                 $bytes,
                 EdDSACurve::Ed448,

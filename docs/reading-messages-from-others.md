@@ -66,6 +66,18 @@ try {
 }
 ```
 
+## Messages encrypted to a post-quantum subkey
+
+A message encrypted to an ML-KEM-768+X25519 subkey (RFC 9980, algorithm 35)
+can be decrypted only where PHP has the ML-KEM-768 functions of ext/sodium
+(PHP 8.6 or later, built against libsodium 1.0.22 or later). Without them the
+subkey is skipped. Unless the message was also encrypted to another subkey that
+can be used, decrypting it with a private key then fails with "Decryption
+failed." (`OpenPGP::decryptSessionKey()` fails with "Session key decryption
+failed."). When such a message is decrypted, the length of the session key is
+checked against the symmetric algorithm in the session key packet (RFC 9980,
+section 4.3.1).
+
 ## Example
 
 [examples/reading-messages-from-others.php](../examples/reading-messages-from-others.php)

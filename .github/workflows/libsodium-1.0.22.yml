@@ -1,0 +1,87 @@
+name: PHP 8.6 with libsodium 1.0.22
+
+on:
+  push:
+    branches: [ "master" ]
+  pull_request:
+    branches: [ "master" ]
+
+permissions:
+  contents: read
+
+jobs:
+  mlkem:
+    # ML-KEM-768 (RFC 9980) needs ext/sodium built against libsodium 1.0.22
+    # or later. The PHP of setup-php has sodium built in, against libsodium
+    # 1.0.18, so this job builds PHP itself.
+    name: build (8.6, libsodium 1.0.22)
+
+    runs-on: ubuntu-latest
+
+    env:
+      PHP_VERSION: "8.6.0"
+      PHP_SHA256: "62337dccde3d9fcc39797d4529f42637613036eaf3875353c206874e5813a3c1"
+      LIBSODIUM_VERSION: "1.0.22"
+      LIBSODIUM_SHA256: "adbdd8f16149e81ac6078a03aca6fc03b592b89ef7b5ed83841c086191be3349"
+
+    steps:
+    - uses: actions/checkout@v5
+
+    # Only for Composer; the PHP built below comes first in PATH.
+    - name: Setup Composer
+      uses: shivammathur/setup-php@v2
+      with:
+        php-version: "8.6"
+        tools: composer
+        coverage: none
+
+    - name: Install build dependencies
+      run: |
+        sudo apt-get update > /dev/null
+        sudo apt-get install -y argon2 pkg-config libxml2-dev libssl-dev zlib1g-dev libgmp-dev libonig-dev libbz2-dev > /dev/null
+
+    - name: Build libsodium
+      run: |
+        curl -fsSL -o libsodium.tar.gz "https://download.libsodium.org/libsodium/releases/libsodium-${LIBSODIUM_VERSION}.tar.gz"
+        echo "${LIBSODIUM_SHA256}  libsodium.tar.gz" | sha256sum -c -
+        tar xzf libsodium.tar.gz
+        cd "libsodium-${LIBSODIUM_VERSION}"
+        ./configure --prefix=/opt/libsodium --disable-dependency-tracking > /dev/null
+        make -j"$(nproc)" > /dev/null
+        sudo make install > /dev/null
+
+    - name: Build PHP
+      run: |
+        curl -fsSL -o php.tar.gz "https://www.php.net/distributions/php-${PHP_VERSION}.tar.gz"
+        echo "${PHP_SHA256}  php.tar.gz" | sha256sum -c -
+        tar xzf php.tar.gz
+        cd "php-${PHP_VERSION}"
+        PKG_CONFIG_PATH=/opt/libsodium/lib/pkgconfig ./configure --prefix=/opt/php \
+          --disable-all --disable-cgi --enable-cli --without-pcre-jit \
+          --with-sodium --with-openssl --with-zlib --with-bz2 --with-gmp \
+          --enable-bcmath --enable-ctype --enable-dom --enable-xml --enable-xmlwriter \
+          --enable-simplexml --with-libxml --enable-mbstring --enable-tokenizer \
+          --enable-filter --enable-phar --enable-fileinfo --with-iconv --enable-pcntl \
+          LDFLAGS="-Wl,-rpath,/opt/libsodium/lib" > /dev/null
+        make -j"$(nproc)" > /dev/null
+        sudo make install > /dev/null
+        # Without a php.ini the memory limit is 128M, too small for the suite.
+        echo "memory_limit=-1" | sudo tee /opt/php/lib/php.ini > /dev/null
+        echo /opt/php/bin >> "$GITHUB_PATH"
+
+    - name: Show PHP and libsodium
+      run: |
+        php -r '
+          echo "::notice title=PHP 8.6/libsodium ${{ env.LIBSODIUM_VERSION }}::PHP ", PHP_VERSION, ", libsodium ", SODIUM_LIBRARY_VERSION, ", ML-KEM-768 ", function_exists("sodium_crypto_kem_mlkem768_seed_keypair") ? "yes" : "no", PHP_EOL;
+          exit(function_exists("sodium_crypto_kem_mlkem768_seed_keypair") ? 0 : 1);
+        '
+
+    - name: Show Composer
+      run: composer --version
+
+    - name: Install dependencies
+      run: composer update --prefer-dist --no-progress
+
+    - name: Run test suite
+      run: composer run-script test
+
