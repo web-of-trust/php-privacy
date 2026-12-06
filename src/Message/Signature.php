@@ -9,7 +9,7 @@
 namespace OpenPGP\Message;
 
 use DateTimeInterface;
-use OpenPGP\Common\Armor;
+use OpenPGP\Common\{Armor, Helper};
 use OpenPGP\Key\AbstractKey;
 use OpenPGP\Enum\{ArmorType, SignatureType};
 use OpenPGP\Packet\{LiteralData, PacketList};
@@ -222,7 +222,11 @@ class Signature implements SignatureInterface
     ): array {
         return $this->verify(
             $verificationKeys,
-            LiteralData::fromText($cleartext->getText()),
+            // The cleartext signature framework ignores trailing
+            // whitespace (RFC 9580, section 7).
+            LiteralData::fromText(
+                Helper::removeTrailingSpaces($cleartext->getText()),
+            ),
             $time,
         );
     }
