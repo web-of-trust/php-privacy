@@ -351,3 +351,6 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - Do not verify signatures over MD5, SHA-1 and RIPEMD-160 after their cutoff
 - Add docs/README.md that points to docs/index.md
 - Docs: weak hash algorithms are verified only before their cutoff
+- Read, decrypt and encrypt ML-KEM-768+X25519 (RFC 9980, algorithm 35) with PHP 8.6 and libsodium 1.0.22 or later
+- Choose which encryption keys of a recipient are used, the newest by default
+- Reject ML-KEM-768+X25519 in a version 4 primary key

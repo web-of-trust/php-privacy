@@ -9,7 +9,9 @@
 namespace OpenPGP\Key;
 
 use DateTimeInterface;
+use OpenPGP\Common\Config;
 use OpenPGP\Enum\{
+    EncryptionKeySelection,
     KeyAlgorithm,
     PacketTag,
     RevocationReasonTag,
@@ -307,6 +309,57 @@ abstract class AbstractKey implements KeyInterface
         }
 
         return $this->keyPacket;
+    }
+
+    /**
+     * Get the encryption key packets to encrypt to, as chosen by
+     * Config::getEncryptionKeySelection().
+     *
+     * @param DateTimeInterface $time
+     * @return array<KeyPacketInterface>
+     */
+    public function getEncryptionKeyPackets(
+        ?DateTimeInterface $time = null,
+    ): array {
+        $selection = Config::getEncryptionKeySelection();
+        if ($selection === EncryptionKeySelection::Newest) {
+            return [$this->getEncryptionKeyPacket(time: $time)];
+        }
+
+        $subkeys = $this->subkeys;
+        usort(
+            $subkeys,
+            static fn($a, $b) => (int) $b->getCreationTime()?->getTimestamp() -
+                (int) $a->getCreationTime()?->getTimestamp(),
+        );
+        $packets = [];
+        foreach ($subkeys as $subkey) {
+            if (
+                !$subkey->isEncryptionKey() ||
+                $subkey->isRevoked(time: $time) ||
+                self::isExpiredAt($subkey->getExpirationTime(), $time)
+            ) {
+                continue;
+            }
+            $packet = $subkey->getKeyPacket();
+            if ($selection === EncryptionKeySelection::PostQuantum) {
+                if ($packet->getKeyAlgorithm()->isPostQuantum()) {
+                    return [$packet];
+                }
+                continue;
+            }
+            $packets[] = $packet;
+        }
+
+        if ($selection === EncryptionKeySelection::PostQuantum) {
+            throw new \RuntimeException(
+                "Could not find valid post-quantum encryption key packet.",
+            );
+        }
+        if (empty($packets)) {
+            return [$this->getEncryptionKeyPacket(time: $time)];
+        }
+        return $packets;
     }
 
     /**

@@ -103,6 +103,11 @@ enum KeyAlgorithm: int
     case Ed448 = 28;
 
     /**
+     * ML-KEM-768+X25519 (Encrypt only, RFC 9980)
+     */
+    case MlKem768X25519 = 35;
+
+    /**
      * For signing
      *
      * @return bool
@@ -116,7 +121,8 @@ enum KeyAlgorithm: int
             self::DiffieHellman,
             self::Aedh,
             self::X25519,
-            self::X448
+            self::X448,
+            self::MlKem768X25519
                 => false,
             default => true,
         };
@@ -138,8 +144,20 @@ enum KeyAlgorithm: int
             self::Ed25519,
             self::Ed448
                 => false,
+            self::MlKem768X25519
+                => \OpenPGP\Packet\Key\MlKem768X25519SessionKeyCryptor::isSupported(),
             default => true,
         };
+    }
+
+    /**
+     * Whether the algorithm is a post-quantum (PQ/T) encryption algorithm
+     *
+     * @return bool
+     */
+    public function isPostQuantum(): bool
+    {
+        return $this === self::MlKem768X25519;
     }
 
     /**

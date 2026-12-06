@@ -9,6 +9,9 @@ digital signatures, compression, and key management.
 * PHP 8.1.x or later,
 * [phpseclib](https://github.com/phpseclib/phpseclib) library provides cryptography algorithms,
 * [Argon2](https://github.com/P-H-C/phc-winner-argon2) for Argon2 string-to-key,
+* (optional) for ML-KEM-768+X25519: PHP 8.6 or later with ext/sodium built
+  against [libsodium](https://github.com/jedisct1/libsodium) 1.0.22 or later;
+  without it, such subkeys are read but not used,
 * (optional) PHPUnit to run tests,
 
 ## Features
@@ -18,6 +21,10 @@ digital signatures, compression, and key management.
   [ECDSA](https://www.rfc-editor.org/rfc/rfc6979),
   [EdDSA](https://www.rfc-editor.org/rfc/rfc8032)
   and [ECDH](https://en.wikipedia.org/wiki/Elliptic-curve_Diffie%E2%80%93Hellman).
+* Support the post-quantum composite KEM
+  [ML-KEM-768+X25519](https://www.rfc-editor.org/rfc/rfc9980) (RFC 9980,
+  algorithm 35) for encryption: reading keys, decryption and encryption.
+  New keys of this kind are not generated.
 * Support symmetric ciphers: Blowfish, Twofish,
   [AES](https://www.rfc-editor.org/rfc/rfc3394),
   [Camellia](https://www.rfc-editor.org/rfc/rfc3713).
@@ -34,6 +41,8 @@ digital signatures, compression, and key management.
 * Support public-key algorithms, symmetric ciphers & hash algorithms
   for signature verification & message decryption (backward compatibility):
   DSA, ElGamal, TripleDES, IDEA, CAST5, MD5, SHA-1, RIPEMD-160.
+  Signatures over MD5, SHA-1 and RIPEMD-160 are accepted only before the
+  cutoff dates of the standard policy of Sequoia PGP (`Signature::verify()`).
 
 ## Installation
 Via [Composer](https://getcomposer.org)

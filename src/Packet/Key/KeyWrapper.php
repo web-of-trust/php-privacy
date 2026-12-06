@@ -45,7 +45,10 @@ abstract class KeyWrapper
      * @param string $key
      * @return string
      */
-    public function wrap(string $kek, string $key): string
+    public function wrap(
+        #[\SensitiveParameter] string $kek,
+        #[\SensitiveParameter] string $key,
+    ): string
     {
         $this->validateKeySize($kek, $key);
         $this->cipher->setKey($kek);
@@ -74,7 +77,10 @@ abstract class KeyWrapper
      * @param string $wrappedKey
      * @return string
      */
-    public function unwrap(string $kek, string $wrappedKey): string
+    public function unwrap(
+        #[\SensitiveParameter] string $kek,
+        string $wrappedKey,
+    ): string
     {
         $this->validateKeySize($kek, $wrappedKey);
         $this->cipher->setKey($kek);
@@ -100,7 +106,10 @@ abstract class KeyWrapper
         return $r;
     }
 
-    private function validateKeySize(string $kek, string $key): void
+    private function validateKeySize(
+        #[\SensitiveParameter] string $kek,
+        #[\SensitiveParameter] string $key,
+    ): void
     {
         if (strlen($kek) !== $this->kekSize->value) {
             throw new \LengthException(
