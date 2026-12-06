@@ -158,6 +158,12 @@ class PacketList implements PacketListInterface
                     $reader->getData(),
                 ),
                 PacketTag::Padding => Padding::fromBytes($reader->getData()),
+                // RFC 9580, section 5.14: the modification detection code
+                // is part of the encrypted data and never a packet on its own.
+                PacketTag::ModificationDetectionCode
+                    => throw new \RuntimeException(
+                    "Modification detection code packet is out of place.",
+                ),
                 default => null,
             };
         }

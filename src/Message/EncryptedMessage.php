@@ -197,6 +197,11 @@ class EncryptedMessage extends AbstractMessage implements
                     ),
                 )
                 ->getPacketList();
+            if (Config::checkMessageGrammar()) {
+                // RFC 9580, section 10.3: the decrypted content is one
+                // OpenPGP message, with nothing before or after it.
+                MessageGrammar::assert($packetList);
+            }
         } catch (\Throwable $e) {
             if (empty($decryptionKeys)) {
                 throw $e;
