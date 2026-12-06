@@ -72,6 +72,8 @@ final class Config
 
     private static bool $checkMessageGrammar = true;
 
+    private static bool $allowDsa = false;
+
     private static int $maxDecompressedSize = 67108864;
 
     private static int $maxCompressionNesting = 8;
@@ -467,6 +469,29 @@ final class Config
     public static function checkMessageGrammar(): bool
     {
         return self::$checkMessageGrammar;
+    }
+
+    /**
+     * Whether DSA keys may sign and verify. RFC 9580, section 12.5: "An
+     * implementation MUST NOT sign or verify using DSA keys." Turn it on
+     * only to read old signatures that must still be checked.
+     *
+     * @return bool
+     */
+    public static function allowDsa(): bool
+    {
+        return self::$allowDsa;
+    }
+
+    /**
+     * Set whether DSA keys may sign and verify.
+     *
+     * @param bool $allowDsa
+     * @return void
+     */
+    public static function setAllowDsa(bool $allowDsa): void
+    {
+        self::$allowDsa = $allowDsa;
     }
 
     /**

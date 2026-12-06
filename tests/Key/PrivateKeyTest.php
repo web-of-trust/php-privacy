@@ -96,6 +96,7 @@ class PrivateKeyTest extends OpenPGPTestCase
 
     public function testReadDsaPrivateKey()
     {
+        $this->allowDsa();
         $privateKey = OpenPGP::readPrivateKey(
             file_get_contents("tests/Data/DsaPrivateKey.asc")
         );
@@ -846,6 +847,7 @@ class PrivateKeyTest extends OpenPGPTestCase
 
     public function testCertifyKey()
     {
+        $this->allowDsa();
         $privateKey = OpenPGP::readPrivateKey(
             file_get_contents("tests/Data/RsaPrivateKey.asc")
         )->decrypt(self::PASSPHRASE);

@@ -66,6 +66,7 @@ EOT;
 
     public function testSignAndVerifyWithSha3()
     {
+        $this->allowDsa();
         // phpseclib names the SHA-3 hashes "sha3-256" and "sha3-512".
         $message = Random::string(1024);
         $keys = [

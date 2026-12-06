@@ -244,6 +244,7 @@ EOT;
 
     public function testVerifyDsaDetachedSignature()
     {
+        $this->allowDsa();
         $signatureData = <<<EOT
 -----BEGIN PGP SIGNATURE-----
 

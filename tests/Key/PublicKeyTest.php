@@ -82,6 +82,7 @@ class PublicKeyTest extends OpenPGPTestCase
 
     public function testReadDSAPublicKey()
     {
+        $this->allowDsa();
         $publicKey = OpenPGP::readPublicKey(
             file_get_contents("tests/Data/DsaPublicKey.asc")
         );
