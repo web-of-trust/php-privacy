@@ -54,6 +54,14 @@ class RSASessionKeyCryptor extends SessionKeyCryptor
         AsymmetricKey $publicKey,
     ): self {
         if ($publicKey instanceof PublicKey) {
+            if (
+                $publicKey->getLength() <
+                RSAPublicKeyMaterial::MINIMUM_KEY_LENGTH
+            ) {
+                throw new \RuntimeException(
+                    "RSA key is shorter than 2048 bits and cannot encrypt."
+                );
+            }
             if (extension_loaded("openssl")) {
                 openssl_public_encrypt(
                     $sessionKey,
