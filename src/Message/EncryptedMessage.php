@@ -142,18 +142,26 @@ class EncryptedMessage extends AbstractMessage implements
                 PublicKeyEncryptedSessionKey::class,
             );
             foreach ($pkeskPackets as $pkesk) {
+                // A key ID of zeros names no recipient (RFC 9580, section
+                // 5.1.8); each decryption key of the right algorithm is tried.
+                $anyRecipient =
+                    $pkesk->getKeyID() ===
+                    str_repeat("\x00", strlen($pkesk->getKeyID()));
                 foreach ($decryptionKeys as $key) {
                     foreach (
-                        $key->getDecryptionKeyPackets($pkesk->getKeyID())
+                        $key->getDecryptionKeyPackets(
+                            $anyRecipient ? "" : $pkesk->getKeyID(),
+                        )
                         as $keyPacket
                     ) {
                         if (
                             $pkesk->getKeyAlgorithm() ===
                                 $keyPacket->getKeyAlgorithm() &&
-                            hash_equals(
-                                $pkesk->getKeyID(),
-                                $keyPacket->getKeyID(),
-                            )
+                            ($anyRecipient ||
+                                hash_equals(
+                                    $pkesk->getKeyID(),
+                                    $keyPacket->getKeyID(),
+                                ))
                         ) {
                             try {
                                 $sessionKeys[] = $pkesk
