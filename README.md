@@ -26,7 +26,7 @@ digital signatures, compression, and key management.
   algorithm 35) for encryption: reading keys, decryption and encryption.
   New keys of this kind are not generated.
 * Support symmetric ciphers: Blowfish, Twofish,
-  [AES](https://www.rfc-editor.org/rfc/rfc3394),
+  [AES](https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.197-upd1.pdf),
   [Camellia](https://www.rfc-editor.org/rfc/rfc3713).
 * Support AEAD ciphers: [EAX](https://seclab.cs.ucdavis.edu/papers/eax.pdf),
   [OCB](https://tools.ietf.org/html/rfc7253),
