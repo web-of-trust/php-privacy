@@ -162,6 +162,22 @@ class Signature implements SignatureInterface
                                 "Verification key is expired.",
                             );
                         }
+                        // The primary key must have been valid when the
+                        // signature was made (RFC 9580, sections 5.2.3.18
+                        // and 5.2.3.31).
+                        if (
+                            hash_equals(
+                                $keyPacket->getKeyID(),
+                                $key->toPublic()->getKeyID(),
+                            )
+                        ) {
+                            self::assertValidAt(
+                                $key,
+                                $packet->getCreationTime() ??
+                                    $time ??
+                                    new \DateTime(),
+                            );
+                        }
                         // Only a binary or a text signature is made over
                         // data, and each covers its own form of the data
                         // (RFC 9580, section 5.2.1).
@@ -252,6 +268,65 @@ class Signature implements SignatureInterface
     public function getPackets(): array
     {
         return $this->packetList->getPackets();
+    }
+
+    /**
+     * Assert that the primary key was not revoked at a time, and that not
+     * all of its user IDs were revoked then. Revocations with an expiration
+     * only count while they are in force (RFC 9580, section 5.2.3.18).
+     *
+     * @param KeyInterface $key
+     * @param DateTimeInterface $time
+     * @return void
+     */
+    private static function assertValidAt(
+        KeyInterface $key,
+        DateTimeInterface $time,
+    ): void {
+        $key = $key->toPublic();
+        $keyPacket = $key->getKeyPacket();
+        $keyBytes = $keyPacket->getSignBytes();
+        // A revocation counts at a time if it was made at or before that
+        // time, has not expired by then, and verifies.
+        $holds = static function (
+            SignaturePacketInterface $signature,
+            string $data,
+        ) use ($keyPacket, $time): bool {
+            if ($signature->isExpired($time)) {
+                return false;
+            }
+            try {
+                return $signature->verify($keyPacket, $data, $time);
+            } catch (\Throwable) {
+                return false;
+            }
+        };
+        foreach ($key->getRevocationSignatures() as $signature) {
+            if ($holds($signature, $keyBytes)) {
+                throw new \RuntimeException(
+                    "Verification key was revoked when the signature was made.",
+                );
+            }
+        }
+        if (!empty($key->getDirectSignatures()) || empty($key->getUsers())) {
+            return;
+        }
+        foreach ($key->getUsers() as $user) {
+            $userBytes = $keyBytes . $user->getUserIDPacket()->getSignBytes();
+            $revoked = false;
+            foreach ($user->getRevocationCertifications() as $signature) {
+                if ($holds($signature, $userBytes)) {
+                    $revoked = true;
+                    break;
+                }
+            }
+            if (!$revoked) {
+                return;
+            }
+        }
+        throw new \RuntimeException(
+            "All user IDs of the verification key were revoked when the signature was made.",
+        );
     }
 
     /**
