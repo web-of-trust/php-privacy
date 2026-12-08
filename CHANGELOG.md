@@ -354,3 +354,4 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - Read, decrypt and encrypt ML-KEM-768+X25519 (RFC 9980, algorithm 35) with PHP 8.6 and libsodium 1.0.22 or later
 - Choose which encryption keys of a recipient are used, the newest by default
 - Reject ML-KEM-768+X25519 in a version 4 primary key
+- Fix PHP 8.1: use integer keys for the hash cutoff constants
