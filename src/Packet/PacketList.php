@@ -108,6 +108,14 @@ class PacketList implements PacketListInterface
                 $skipSignatures = true;
                 continue;
             }
+            if (self::isUnknownPart($reader)) {
+                // Ignored, so that the rest of the certificate or message
+                // stays readable. A subkey takes its binding signatures with it.
+                $skipSignatures =
+                    $reader->getTag() === PacketTag::PublicSubkey ||
+                    $reader->getTag() === PacketTag::SecretSubkey;
+                continue;
+            }
             $packets[] = match ($reader->getTag()) {
                 PacketTag::PublicKeyEncryptedSessionKey
                     => PublicKeyEncryptedSessionKey::fromBytes(
@@ -177,6 +185,57 @@ class PacketList implements PacketListInterface
      * @param PacketReader $reader
      * @return bool
      */
+    /**
+     * Whether a packet is a part the implementation does not know and
+     * ignores: a subkey, a signature, a one-pass signature or an encrypted
+     * session key of an unknown version (RFC 9580, sections 5.1, 5.2, 5.3,
+     * 5.4 and 5.5.2), or with
+     * an algorithm or a parameter it does not know (an unknown curve, KDF
+     * form, hash or S2K type). The primary key is never ignored.
+     *
+     * @param PacketReader $reader
+     * @return bool
+     */
+    private static function isUnknownPart(PacketReader $reader): bool
+    {
+        $data = $reader->getData();
+        [$known, $read] = match ($reader->getTag()) {
+            PacketTag::PublicSubkey
+                => [[4, 6], static fn() => PublicSubkey::fromBytes($data)],
+            PacketTag::SecretSubkey
+                => [[4, 6], static fn() => SecretSubkey::fromBytes($data)],
+            PacketTag::PublicKeyEncryptedSessionKey => [
+                [3, 6],
+                static fn() => PublicKeyEncryptedSessionKey::fromBytes($data),
+            ],
+            PacketTag::SymmetricKeyEncryptedSessionKey => [
+                [4, 5, 6],
+                static fn() => SymmetricKeyEncryptedSessionKey::fromBytes(
+                    $data,
+                ),
+            ],
+            PacketTag::Signature
+                => [[3, 4, 6], static fn() => Signature::fromBytes($data)],
+            PacketTag::OnePassSignature => [
+                [3, 6],
+                static fn() => OnePassSignature::fromBytes($data),
+            ],
+            default => [null, null],
+        };
+        if ($known === null || $data === "") {
+            return false;
+        }
+        if (!in_array(ord($data[0]), $known, true)) {
+            return true;
+        }
+        try {
+            $read();
+            return false;
+        } catch (\ValueError | \UnexpectedValueException) {
+            return true;
+        }
+    }
+
     private static function isSubkeyOfUnknownAlgorithm(
         PacketReader $reader,
     ): bool {
