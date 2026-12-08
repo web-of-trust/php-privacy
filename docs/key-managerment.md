@@ -61,6 +61,33 @@ $publicKey = $privateKey->toPublic();
 echo $publicKey; // '-----BEGIN PGP PUBLIC KEY BLOCK ... '
 ```
 
+### Post-quantum encryption subkeys
+
+Keys with an ML-KEM-768+X25519 encryption subkey (RFC 9980, algorithm 35), a
+version 4 subkey or part of a version 6 key, are read like any other key. The
+library does not generate them; add one with other software. Sequoia adds one
+to a version 6 key with
+`sq key subkey add --cipher-suite mldsa65-ed25519 --can-encrypt universal`
+(Sequoia 1.5.1 refuses version 4 keys here).
+
+The subkey is used only when PHP has the ML-KEM-768 functions of ext/sodium
+(PHP 8.6 or later, built against libsodium 1.0.22 or later). Without them it
+is skipped: messages are encrypted to another encryption subkey of the key,
+if there is one, and messages encrypted to it cannot be decrypted.
+
+Which subkey a message is encrypted to is set by
+[encryptionKeySelection](configuration.md#encryptionkeyselection-new). By
+default it is the newest valid encryption subkey, so add the post-quantum
+subkey after the traditional one if it is to be used.
+
+```php
+use OpenPGP\Packet\Key\MlKem768X25519SessionKeyCryptor;
+
+if (MlKem768X25519SessionKeyCryptor::isSupported()) {
+    // ML-KEM-768+X25519 subkeys can be used for encryption and decryption.
+}
+```
+
 ### Key reading
 
 Key reading from armored key strings

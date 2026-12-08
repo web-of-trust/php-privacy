@@ -26,7 +26,7 @@ digital signatures, compression, and key management.
   [Module-Lattice-Based Digital Signature Standard](https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf),
   [Stateless Hash-Based Digital Signature Standard](https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.205.pdf).
 * Support symmetric ciphers: Blowfish, Twofish,
-  [AES](https://www.rfc-editor.org/rfc/rfc3394),
+  [AES](https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.197-upd1.pdf),
   [Camellia](https://www.rfc-editor.org/rfc/rfc3713).
 * Support AEAD ciphers: [EAX](https://seclab.cs.ucdavis.edu/papers/eax.pdf),
   [OCB](https://tools.ietf.org/html/rfc7253),
@@ -41,6 +41,8 @@ digital signatures, compression, and key management.
 * Support public-key algorithms, symmetric ciphers & hash algorithms
   for signature verification & message decryption (backward compatibility):
   DSA, ElGamal, TripleDES, IDEA, CAST5, MD5, SHA-1, RIPEMD-160.
+  Signatures over MD5, SHA-1 and RIPEMD-160 are accepted only before the
+  cutoff dates of the standard policy of Sequoia PGP (`Signature::verify()`).
 
 ## Installation
 Via [Composer](https://getcomposer.org)

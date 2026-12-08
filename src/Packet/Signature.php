@@ -50,6 +50,49 @@ use phpseclib4\Common\Functions\Strings;
  */
 class Signature extends AbstractPacket implements SignaturePacketInterface
 {
+    /**
+     * Cutoff dates for hash algorithms with known weaknesses, as Unix
+     * timestamps. They are those of the standard policy of Sequoia PGP
+     * (sequoia-openpgp 2.5.1, src/policy.rs, lines 671-708; the dates are
+     * defined in src/types/timestamp.rs, lines 496-522). A signature is
+     * not valid when the time of verification is at or after the cutoff.
+     *
+     * The keys are the values of HashAlgorithm (1 MD5, 2 SHA-1,
+     * 3 RIPEMD-160): an enum case cannot be used in a constant expression
+     * before PHP 8.2.
+     *
+     * Signatures over data that a third party can influence (documents,
+     * certifications, direct key signatures) need a collision resistant
+     * hash: MD5 until 1997-02-01, SHA-1 and RIPEMD-160 until 2013-02-01.
+     */
+    const COLLISION_RESISTANCE_CUTOFFS = [
+        1 => 854755200, // MD5
+        2 => 1359676800, // SHA-1
+        3 => 1359676800, // RIPEMD-160
+    ];
+
+    /**
+     * Signatures over data that only the key owner chooses (subkey and
+     * primary key binding signatures, revocations by the key owner) need a
+     * hash with second pre-image resistance: MD5 until 2004-02-01, SHA-1
+     * until 2023-02-01, RIPEMD-160 until 2013-02-01. verify() cannot tell
+     * a revocation by the key owner from one by a third party, so all
+     * revocations are checked like the owner's: a revocation stays valid
+     * rather than being dropped.
+     */
+    const SECOND_PRE_IMAGE_RESISTANCE_CUTOFFS = [
+        1 => 1075593600, // MD5
+        2 => 1675209600, // SHA-1
+        3 => 1359676800, // RIPEMD-160
+    ];
+
+    /**
+     * Revocation signatures are accepted for seven years and two days
+     * after the cutoff (src/policy.rs, lines 987-988, and the check in
+     * StandardPolicy::signature(), lines 1717-1759).
+     */
+    const REVOCATION_TOLERANCE = (7 * 365 + 2) * 24 * 60 * 60;
+
     private readonly array $hashedSubpackets;
 
     private readonly array $unhashedSubpackets;
@@ -618,6 +661,8 @@ class Signature extends AbstractPacket implements SignaturePacketInterface
                 );
             }
         }
+
+        $this->assertHashAlgorithmAt($time ?? new \DateTime());
 
         $expirationTime = $this->getExpirationTime();
         if ($expirationTime instanceof DateTimeInterface) {
@@ -1260,6 +1305,49 @@ class Signature extends AbstractPacket implements SignaturePacketInterface
             ),
         );
         return pack($isV6 ? "N" : "n", strlen($bytes)) . $bytes;
+    }
+
+    /**
+     * Reject a hash algorithm with known weaknesses at the given time
+     * (RFC 9580, sections 5.2.5 and 9.5), with the cutoff dates of the
+     * standard policy of Sequoia PGP.
+     *
+     * @param DateTimeInterface $time
+     * @return void
+     */
+    private function assertHashAlgorithmAt(DateTimeInterface $time): void
+    {
+        $cutoffs = match ($this->signatureType) {
+            SignatureType::SubkeyBinding,
+            SignatureType::KeyBinding,
+            SignatureType::KeyRevocation,
+            SignatureType::SubkeyRevocation,
+            SignatureType::CertRevocation
+                => self::SECOND_PRE_IMAGE_RESISTANCE_CUTOFFS,
+            default => self::COLLISION_RESISTANCE_CUTOFFS,
+        };
+        $cutoff = $cutoffs[$this->hashAlgorithm->value] ?? null;
+        if ($cutoff === null) {
+            return;
+        }
+        $revocation = match ($this->signatureType) {
+            SignatureType::KeyRevocation,
+            SignatureType::SubkeyRevocation,
+            SignatureType::CertRevocation
+                => true,
+            default => false,
+        };
+        if ($revocation) {
+            $cutoff += self::REVOCATION_TOLERANCE;
+        }
+        if ($time->getTimestamp() >= $cutoff) {
+            throw new \RuntimeException(
+                "Hash algorithm {$this->hashAlgorithm->name} is not accepted " .
+                    "for this signature since " .
+                    gmdate("Y-m-d", $cutoff) .
+                    ".",
+            );
+        }
     }
 
     /**

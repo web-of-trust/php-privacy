@@ -352,6 +352,14 @@ class PublicKeyEncryptedSessionKey extends AbstractPacket implements
                     ? $sessionKey->getSymmetric()
                     : null,
             ),
+            KeyAlgorithm::MlKem768X25519
+                => Key\MlKem768X25519SessionKeyCryptor::encryptSessionKey(
+                $sessionKey->getEncryptionKey(),
+                $keyPacket->getKeyMaterial(),
+                $version === self::VERSION_3
+                    ? $sessionKey->getSymmetric()
+                    : null,
+            ),
             default => throw new \RuntimeException(
                 "Key algorithm {$keyPacket->getKeyAlgorithm()->name} is unsupported.",
             ),

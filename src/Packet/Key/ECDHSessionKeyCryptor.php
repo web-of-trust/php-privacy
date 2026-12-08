@@ -73,7 +73,7 @@ class ECDHSessionKeyCryptor implements SessionKeyCryptorInterface
      * @return self
      */
     public static function encryptSessionKey(
-        string $sessionKey,
+        #[\SensitiveParameter] string $sessionKey,
         KeyPacketInterface $keyPacket,
     ): self {
         $keyMaterial = $keyPacket->getKeyMaterial();
@@ -81,19 +81,32 @@ class ECDHSessionKeyCryptor implements SessionKeyCryptorInterface
             self::assertKdfParameters($keyMaterial, $keyPacket->getVersion(), true);
             $privateKey = EC::createKey($keyMaterial->getECPublicKey()->getCurve());
 
-            $kek = self::ecdhKdf(
-                $keyMaterial->getKdfHash(),
-                self::computeSecret($privateKey, $keyMaterial->getECPublicKey()),
-                self::kdfParameter($keyMaterial, $keyPacket->getFingerprint()),
-                $keyMaterial->getKdfSymmetric()->keySizeInByte(),
-            );
-            $keyWrapper = self::selectKeyWrapper(
-                $keyMaterial->getKdfSymmetric(),
-            );
-            $wrappedKey = $keyWrapper->wrap(
-                $kek,
-                self::pkcs5Encode($sessionKey),
-            );
+            $sharedSecret = $kek = $paddedKey = "";
+            try {
+                $sharedSecret = self::computeSecret(
+                    $privateKey,
+                    $keyMaterial->getECPublicKey(),
+                );
+                $kek = self::ecdhKdf(
+                    $keyMaterial->getKdfHash(),
+                    $sharedSecret,
+                    self::kdfParameter(
+                        $keyMaterial,
+                        $keyPacket->getFingerprint(),
+                    ),
+                    $keyMaterial->getKdfSymmetric()->keySizeInByte(),
+                );
+                $paddedKey = self::pkcs5Encode($sessionKey);
+                $keyWrapper = self::selectKeyWrapper(
+                    $keyMaterial->getKdfSymmetric(),
+                );
+                $wrappedKey = $keyWrapper->wrap($kek, $paddedKey);
+            } finally {
+                // The key wrapper keeps the key encryption key in its cipher;
+                // free it first, so that the key can be overwritten.
+                unset($keyWrapper);
+                Helper::clearSecrets($sharedSecret, $kek, $paddedKey);
+            }
 
             $ephemeralKey = match ($keyMaterial->getEcAlgorithm()) {
                 EcAlgorithm::Curve25519 => Helper::bin2BigInt(
@@ -186,24 +199,32 @@ class ECDHSessionKeyCryptor implements SessionKeyCryptorInterface
                 );
             }
 
-            $kek = self::ecdhKdf(
-                $publicMaterial->getKdfHash(),
-                self::computeSecret(
+            $sharedSecret = $kek = $paddedKey = "";
+            try {
+                $sharedSecret = self::computeSecret(
                     $keyMaterial->getECPrivateKey(),
                     EC::loadFormat($format, $key),
-                ),
-                self::kdfParameter(
-                    $publicMaterial,
-                    $secretKey->getFingerprint(),
-                ),
-                $publicMaterial->getKdfSymmetric()->keySizeInByte(),
-            );
-            $keyWrapper = self::selectKeyWrapper(
-                $publicMaterial->getKdfSymmetric(),
-            );
-            return self::pkcs5Decode(
-                $keyWrapper->unwrap($kek, $this->wrappedKey),
-            );
+                );
+                $kek = self::ecdhKdf(
+                    $publicMaterial->getKdfHash(),
+                    $sharedSecret,
+                    self::kdfParameter(
+                        $publicMaterial,
+                        $secretKey->getFingerprint(),
+                    ),
+                    $publicMaterial->getKdfSymmetric()->keySizeInByte(),
+                );
+                $keyWrapper = self::selectKeyWrapper(
+                    $publicMaterial->getKdfSymmetric(),
+                );
+                $paddedKey = $keyWrapper->unwrap($kek, $this->wrappedKey);
+                return self::pkcs5Decode($paddedKey);
+            } finally {
+                // The key wrapper keeps the key encryption key in its cipher;
+                // free it first, so that the key can be overwritten.
+                unset($keyWrapper);
+                Helper::clearSecrets($sharedSecret, $kek, $paddedKey);
+            }
         } else {
             throw new \RuntimeException("Key material is not ECDH key.");
         }
@@ -251,7 +272,7 @@ class ECDHSessionKeyCryptor implements SessionKeyCryptorInterface
      */
     private static function ecdhKdf(
         HashAlgorithm $hash,
-        string $sharedSecret,
+        #[\SensitiveParameter] string $sharedSecret,
         string $param,
         int $keySize,
     ): string {
@@ -290,7 +311,9 @@ class ECDHSessionKeyCryptor implements SessionKeyCryptorInterface
      *
      * @return string
      */
-    private static function pkcs5Encode(string $message): string
+    private static function pkcs5Encode(
+        #[\SensitiveParameter] string $message,
+    ): string
     {
         $length = strlen($message);
         $n = self::PKCS5_BLOCK_SIZE - ($length % self::PKCS5_BLOCK_SIZE);
@@ -307,7 +330,9 @@ class ECDHSessionKeyCryptor implements SessionKeyCryptorInterface
      *
      * @return string
      */
-    private static function pkcs5Decode(string $message): string
+    private static function pkcs5Decode(
+        #[\SensitiveParameter] string $message,
+    ): string
     {
         $len = strlen($message);
         $n = ord($message[$len - 1]);

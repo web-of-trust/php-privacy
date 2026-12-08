@@ -770,6 +770,11 @@ class SecretKey extends AbstractPacket implements SecretKeyPacketInterface
                 $publicKey->getKeyMaterial(),
                 EdDsaCurve::Ed25519,
             ),
+            KeyAlgorithm::MlKem768X25519
+                => Key\MlKem768X25519SecretKeyMaterial::fromBytes(
+                $bytes,
+                $publicKey->getKeyMaterial(),
+            ),
             KeyAlgorithm::Ed448 => Key\EdDSASecretKeyMaterial::fromBytes(
                 $bytes,
                 $publicKey->getKeyMaterial(),

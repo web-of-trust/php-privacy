@@ -105,7 +105,7 @@ class MontgomerySessionKeyCryptor implements SessionKeyCryptorInterface
      * @return self
      */
     public static function encryptSessionKey(
-        string $sessionKey,
+        #[\SensitiveParameter] string $sessionKey,
         KeyMaterialInterface $keyMaterial,
         ?SymmetricAlgorithm $symmetric = null,
     ): self {
@@ -118,21 +118,32 @@ class MontgomerySessionKeyCryptor implements SessionKeyCryptorInterface
                     $curve = constant(MontgomeryCurve::class . "::" . $publicCurve);
                     [$ephemeralKey, $sharedSecret] = self::generateEphemeral($ecPublicKey);
 
-                    $kek = hash_hkdf(
-                        $curve->hkdfHash(),
-                        implode([
+                    $sharedSecret = $ikm = $kek = "";
+                    try {
+                        $sharedSecret = self::computeSecret($privateKey, $publicKey);
+                        $ikm = implode([
                             $ephemeralKey,
-                            $ecPublicKey->getEncodedCoordinates(),
+                            $publicKey->getEncodedCoordinates(),
                             $sharedSecret,
-                        ]),
-                        $curve->kekSize()->value,
-                        $curve->hkdfInfo(),
-                    );
-                    $keyWrapper = new AesKeyWrapper($curve->kekSize());
+                        ]);
+                        $kek = hash_hkdf(
+                            $curve->hkdfHash(),
+                            $ikm,
+                            $curve->kekSize()->value,
+                            $curve->hkdfInfo(),
+                        );
+                        $keyWrapper = new AesKeyWrapper($curve->kekSize());
+                        $wrappedKey = $keyWrapper->wrap($kek, $sessionKey);
+                    } finally {
+                        // The key wrapper keeps the key encryption key in its cipher;
+                        // free it first, so that the key can be overwritten.
+                        unset($keyWrapper);
+                        Helper::clearSecrets($sharedSecret, $ikm, $kek);
+                    }
 
                     return new self(
                         $ephemeralKey,
-                        $keyWrapper->wrap($kek, $sessionKey),
+                        $wrappedKey,
                         $curve,
                         $symmetric,
                     );
@@ -141,10 +152,10 @@ class MontgomerySessionKeyCryptor implements SessionKeyCryptorInterface
                         "{$publicCurve} is not Montgomery Curve.",
                     );
             }
+            throw new \InvalidArgumentException(
+                "key material is not EC public key.",
+            );
         }
-        throw new \InvalidArgumentException(
-            "key material is not EC public key.",
-        );
     }
 
     /**
@@ -243,24 +254,34 @@ class MontgomerySessionKeyCryptor implements SessionKeyCryptorInterface
                         "Private {$curve} is not match ephemeral {$this->curve->name}.",
                     );
                 }
-                $kek = hash_hkdf(
-                    $this->curve->hkdfHash(),
-                    implode([
+                $sharedSecret = $ikm = $kek = "";
+                try {
+                    $sharedSecret = self::computeSecret(
+                        $privateKey,
+                        EC::loadFormat("MontgomeryPublic", $this->ephemeralKey),
+                    );
+                    $ikm = implode([
                         $this->ephemeralKey,
                         MontgomerySecretKeyMaterial::encodedPublicKey(
                             $privateKey,
                             $this->curve->payloadSize(),
                         ),
-                        self::computeSecret(
-                            $privateKey,
-                            $this->ephemeralKey,
-                        ),
-                    ]),
-                    $this->curve->kekSize()->value,
-                    $this->curve->hkdfInfo(),
-                );
-                $keyWrapper = new AesKeyWrapper($this->curve->kekSize());
-                return $keyWrapper->unwrap($kek, $this->wrappedKey);
+                        $sharedSecret,
+                    ]);
+                    $kek = hash_hkdf(
+                        $this->curve->hkdfHash(),
+                        $ikm,
+                        $this->curve->kekSize()->value,
+                        $this->curve->hkdfInfo(),
+                    );
+                    $keyWrapper = new AesKeyWrapper($this->curve->kekSize());
+                    return $keyWrapper->unwrap($kek, $this->wrappedKey);
+                } finally {
+                    // The key wrapper keeps the key encryption key in its cipher;
+                    // free it first, so that the key can be overwritten.
+                    unset($keyWrapper);
+                    Helper::clearSecrets($sharedSecret, $ikm, $kek);
+                }
             default:
                 throw new \InvalidArgumentException(
                     "{$curve} is not Montgomery Curve.",

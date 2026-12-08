@@ -11,6 +11,7 @@ namespace OpenPGP\Common;
 use OpenPGP\Enum\{
     AeadAlgorithm,
     CompressionAlgorithm,
+    EncryptionKeySelection,
     HashAlgorithm,
     PresetRFC,
     SymmetricAlgorithm,
@@ -58,6 +59,8 @@ final class Config
     private static int $aeadChunkSize = 12;
 
     private static bool $aeadProtect = false;
+
+    private static EncryptionKeySelection $encryptionKeySelection = EncryptionKeySelection::Newest;
 
     private static bool $allowUnauthenticated = false;
 
@@ -340,6 +343,27 @@ final class Config
     public static function setAeadProtect(bool $protect): void
     {
         self::$aeadProtect = $protect;
+    }
+
+    /**
+     * Get which encryption keys of a recipient are used.
+     *
+     * @return EncryptionKeySelection
+     */
+    public static function getEncryptionKeySelection(): EncryptionKeySelection
+    {
+        return self::$encryptionKeySelection;
+    }
+
+    /**
+     * Set which encryption keys of a recipient are used.
+     *
+     * @param EncryptionKeySelection $selection
+     */
+    public static function setEncryptionKeySelection(
+        EncryptionKeySelection $selection,
+    ): void {
+        self::$encryptionKeySelection = $selection;
     }
 
     /**

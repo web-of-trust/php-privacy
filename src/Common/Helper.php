@@ -242,4 +242,23 @@ final class Helper
                 );
         }
     }
+
+    /**
+     * Overwrite secret values after use. A value is zeroed in memory with
+     * sodium_memzero() when ext/sodium is loaded and the value is not
+     * shared with another variable; it is set empty in any case.
+     *
+     * @param string ...$values
+     * @return void
+     */
+    public static function clearSecrets(
+        #[\SensitiveParameter] string &...$values,
+    ): void {
+        foreach ($values as &$value) {
+            if ($value !== "" && function_exists("sodium_memzero")) {
+                sodium_memzero($value);
+            }
+            $value = "";
+        }
+    }
 }

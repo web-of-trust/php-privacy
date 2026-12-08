@@ -71,6 +71,23 @@ Settings marked **new** were added in the version named.
 | What it does | Protects version 6 secret keys and messages encrypted with passwords by AEAD. For messages to public keys, the keys decide: AEAD is used when every recipient key supports it. |
 | When to change | Turn it on when all your readers support RFC 9580. |
 
+#### encryptionKeySelection (new)
+
+| | |
+|---|---|
+| Methods | `getEncryptionKeySelection()`, `setEncryptionKeySelection(EncryptionKeySelection)` |
+| Default | `EncryptionKeySelection::Newest` |
+| What it does | Which encryption keys of each recipient a message is encrypted to. `Newest`: the newest valid encryption subkey, as before. `All`: every valid encryption subkey that can be used, one session key packet each; with a traditional and a post-quantum subkey the message is then not post-quantum secure (RFC 9980, sections 3.1 and 8.1). `PostQuantum`: only the newest valid post-quantum (ML-KEM-768+X25519) subkey of each recipient, and the session key is always AES-256. |
+| Exception | With `PostQuantum`, `RuntimeException`: "Could not find valid post-quantum encryption key packet." when a recipient has no such subkey, or when PHP lacks the ML-KEM-768 functions; `InvalidArgumentException`: "Post-quantum encryption requires AES-256." for a given session key of another cipher. |
+| When to change | `PostQuantum` when every recipient has a post-quantum subkey and the message must stay confidential against a quantum computer; a message is post-quantum secure only if all recipient keys are. `All` to reach readers that may lack post-quantum support, for example to compare with Sequoia, which encrypts to every encryption subkey. |
+
+```php
+use OpenPGP\Common\Config;
+use OpenPGP\Enum\EncryptionKeySelection;
+
+Config::setEncryptionKeySelection(EncryptionKeySelection::PostQuantum);
+```
+
 #### aeadChunkSize
 
 | | |

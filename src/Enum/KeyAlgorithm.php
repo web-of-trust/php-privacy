@@ -180,8 +180,20 @@ enum KeyAlgorithm: string
             self::SlhDsaShake128f,
             self::SlhDsaShake256s
                 => false,
+            self::MlKem768X25519
+                => \OpenPGP\Packet\Key\MlKem768X25519SessionKeyCryptor::isSupported(),
             default => true,
         };
+    }
+
+    /**
+     * Whether the algorithm is a post-quantum (PQ/T) encryption algorithm
+     *
+     * @return bool
+     */
+    public function isPostQuantum(): bool
+    {
+        return $this === self::MlKem768X25519;
     }
 
     /**

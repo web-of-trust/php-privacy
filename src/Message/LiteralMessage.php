@@ -14,6 +14,7 @@ use OpenPGP\Enum\{
     AeadAlgorithm,
     ArmorType,
     CompressionAlgorithm,
+    EncryptionKeySelection,
     LiteralFormat,
     SymmetricAlgorithm,
 };
@@ -134,6 +135,13 @@ class LiteralMessage extends AbstractMessage implements
         $symmetric = empty($preferredSymmetrics)
             ? $defaultSymmetric
             : reset($preferredSymmetrics);
+        if (
+            Config::getEncryptionKeySelection() ===
+            EncryptionKeySelection::PostQuantum
+        ) {
+            // AES-256 with post-quantum keys (RFC 9980, section 7.1).
+            $symmetric = SymmetricAlgorithm::Aes256;
+        }
 
         $preferredAeads = [
             AeadAlgorithm::Ocb,
@@ -165,6 +173,45 @@ class LiteralMessage extends AbstractMessage implements
     }
 
     /**
+     * Encrypt a session key to the encryption keys chosen by
+     * Config::getEncryptionKeySelection(), one PKESK packet per key.
+     *
+     * @param SessionKeyInterface $sessionKey
+     * @param array $encryptionKeys
+     * @return array
+     */
+    private static function encryptSessionKeyToKeys(
+        SessionKeyInterface $sessionKey,
+        array $encryptionKeys,
+    ): array {
+        if (
+            Config::getEncryptionKeySelection() ===
+                EncryptionKeySelection::PostQuantum &&
+            $sessionKey->getSymmetric() !== SymmetricAlgorithm::Aes256
+        ) {
+            throw new \InvalidArgumentException(
+                "Post-quantum encryption requires AES-256.",
+            );
+        }
+        // The PKESK version follows the SEIPD version,
+        // not the key version (RFC 9580, section 10.3.2.1).
+        $version = $sessionKey->getAead() instanceof AeadAlgorithm
+            ? PublicKeyEncryptedSessionKey::VERSION_6
+            : PublicKeyEncryptedSessionKey::VERSION_3;
+        $packets = [];
+        foreach ($encryptionKeys as $key) {
+            foreach ($key->toPublic()->getEncryptionKeyPackets() as $keyPacket) {
+                $packets[] = PublicKeyEncryptedSessionKey::encryptSessionKey(
+                    $keyPacket,
+                    $sessionKey,
+                    $version,
+                );
+            }
+        }
+        return $packets;
+    }
+
+    /**
      * Encrypt a session key either with public keys, passwords, or both at once.
      *
      * @param SessionKeyInterface $sessionKey
@@ -183,20 +230,7 @@ class LiteralMessage extends AbstractMessage implements
             );
         }
         return new PacketList([
-            ...array_map(
-                static fn(
-                    $key,
-                ) => PublicKeyEncryptedSessionKey::encryptSessionKey(
-                    $key->toPublic()->getEncryptionKeyPacket(),
-                    $sessionKey,
-                    // The PKESK version follows the SEIPD version,
-                    // not the key version (RFC 9580, section 10.3.2.1).
-                    $sessionKey->getAead() instanceof AeadAlgorithm
-                        ? PublicKeyEncryptedSessionKey::VERSION_6
-                        : PublicKeyEncryptedSessionKey::VERSION_3,
-                ),
-                $encryptionKeys,
-            ), // pkesk packets
+            ...self::encryptSessionKeyToKeys($sessionKey, $encryptionKeys), // pkesk packets
             ...array_map(
                 static fn(
                     $password,
