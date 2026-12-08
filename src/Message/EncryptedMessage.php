@@ -15,6 +15,7 @@ use OpenPGP\Packet\{
     PacketList,
     Padding,
     PublicKeyEncryptedSessionKey,
+    SymEncryptedIntegrityProtectedData,
     SymmetricKeyEncryptedSessionKey,
 };
 use OpenPGP\Type\{
@@ -85,6 +86,32 @@ class EncryptedMessage extends AbstractMessage implements
         $eskPackets = $packetList->whereType(
             EncryptedSessionKeyInterface::class,
         );
+        $encryptedPackets = $packetList
+            ->whereType(SymEncryptedIntegrityProtectedData::class)
+            ->getPackets();
+        if (!empty($encryptedPackets)) {
+            // RFC 9580, sections 5.1 and 5.3: a version 3 PKESK or a
+            // version 4 SKESK precedes a version 1 SEIPD packet, a version 6
+            // PKESK or SKESK a version 2 SEIPD packet. Other combinations
+            // are not used.
+            $v2 =
+                array_pop($encryptedPackets)->getVersion() ===
+                SymEncryptedIntegrityProtectedData::VERSION_2;
+            $eskPackets = new PacketList(
+                array_filter(
+                    $eskPackets->getPackets(),
+                    static fn($esk) => $v2
+                        ? $esk->getVersion() === 6
+                        : in_array(
+                            [$esk::class, $esk->getVersion()],
+                            [
+                                [PublicKeyEncryptedSessionKey::class, 3],
+                                [SymmetricKeyEncryptedSessionKey::class, 4],
+                            ],
+                        ),
+                ),
+            );
+        }
         if (count($eskPackets) == 0) {
             throw new \RuntimeException(
                 "No encrypted session key in packet list.",
