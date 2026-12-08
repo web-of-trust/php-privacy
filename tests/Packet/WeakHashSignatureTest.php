@@ -90,6 +90,17 @@ class WeakHashSignatureTest extends OpenPGPTestCase
         }
     }
 
+    public function testCutoffKeysAreHashAlgorithmValues()
+    {
+        $keys = [
+            HashAlgorithm::Md5->value,
+            HashAlgorithm::Sha1->value,
+            HashAlgorithm::Ripemd160->value,
+        ];
+        $this->assertSame($keys, array_keys(Signature::COLLISION_RESISTANCE_CUTOFFS));
+        $this->assertSame($keys, array_keys(Signature::SECOND_PRE_IMAGE_RESISTANCE_CUTOFFS));
+    }
+
     public function testDocumentSignatures()
     {
         // Collision resistance: MD5 until 1997-02-01,
