@@ -53,6 +53,7 @@ EOT;
 
     public function testDecryptEncryptedMessage()
     {
+        $this->allowDsa();
         $encryptedMessage = OpenPGP::readEncryptedMessage(
             self::$encryptedMessageData
         );

@@ -225,3 +225,20 @@ Config::setRejectedCompressions([CompressionAlgorithm::BZip2]);
 | What it does | Checks the shape of an encrypted message when it is read (RFC 9580, section 10.3): session key packets, then exactly one encrypted data packet, nothing after it; marker and padding packets are skipped. |
 | Exception | `RuntimeException`: "Packet … is out of place in an encrypted message (RFC 9580, section 10.3)." |
 | When to change | Turn it off only for software that writes other packets around the encrypted data and that you trust. |
+
+#### allowDsa
+
+| | |
+|---|---|
+| Methods | `allowDsa()`, `setAllowDsa(bool)` |
+| Default | `false` |
+| What it does | Lets DSA keys verify signatures. RFC 9580, section 12.5: "An implementation MUST NOT sign or verify using DSA keys." With the default, the self-signatures of a DSA key are not verified either, so a DSA certificate and its subkeys are not used. |
+| Who it affects | Old keys with a DSA primary key, usually with an Elgamal subkey for encryption. |
+| Exception | A signature of a DSA key is not verified; the verification error is "DSA keys cannot verify (RFC 9580, section 12.5). Turn on Config::setAllowDsa() to check old DSA signatures." |
+| When to change | To check old DSA signatures that must still be verified. PHP Privacy does not sign with DSA keys and does not encrypt to Elgamal keys, with or without this setting. |
+
+```php
+use OpenPGP\Common\Config;
+
+Config::setAllowDsa(true);
+```

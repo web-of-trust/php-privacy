@@ -47,6 +47,7 @@ EOT;
 
     public function testVerifyDsaCleartextSignedMessage()
     {
+        $this->allowDsa();
         $signedMessageData = <<<EOT
 -----BEGIN PGP SIGNED MESSAGE-----
 Hash: SHA256

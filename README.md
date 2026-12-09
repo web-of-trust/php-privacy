@@ -42,7 +42,9 @@ digital signatures, compression, and key management.
   [Ed25519, Ed448](https://www.rfc-editor.org/rfc/rfc8032).
 * Support public-key algorithms, symmetric ciphers & hash algorithms
   for signature verification & message decryption (backward compatibility):
-  DSA, ElGamal, TripleDES, IDEA, CAST5, MD5, SHA-1, RIPEMD-160.
+  DSA (only with `Config::setAllowDsa(true)`, which an ElGamal subkey of
+  a DSA key needs as well), ElGamal, TripleDES, IDEA, CAST5, MD5, SHA-1,
+  RIPEMD-160.
   Signatures over MD5, SHA-1 and RIPEMD-160 are accepted only before the
   cutoff dates of the standard policy of Sequoia PGP (`Signature::verify()`).
 
@@ -90,6 +92,18 @@ consider lowering the limit on decompressed data.
 See [docs/configuration.md](docs/configuration.md) for every setting and
 [docs/reading-messages-from-others.md](docs/reading-messages-from-others.md)
 for the limits.
+
+DSA keys are off by default: RFC 9580, section 12.5 says that an
+implementation must not sign or verify with them. This affects old keys
+with a DSA primary key, usually with an Elgamal subkey. Such a certificate
+is not usable by default, and a signature made with it is not verified.
+To check old DSA signatures, turn it on:
+
+```php
+use OpenPGP\Common\Config;
+
+Config::setAllowDsa(true);
+```
 
 ## Basic usage of PHP Privacy
 Sign and verify cleartext message
