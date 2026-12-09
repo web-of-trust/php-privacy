@@ -361,9 +361,14 @@ class ECDHSessionKeyCryptor implements SessionKeyCryptorInterface
         #[\SensitiveParameter] string $message,
     ): string
     {
+        // RFC 9580, section 11.5: the sender may pad to 40 octets in total to
+        // obfuscate the size of the session key (21, 13 and 5 octets of
+        // padding for AES-128, AES-192 and AES-256 in a version 3 PKESK), so
+        // the padding is not limited to 8 octets when reading. Every octet
+        // of it equals its length, and it leaves the session key in front.
         $len = strlen($message);
         $n = ord($message[$len - 1]);
-        if ($len < $n || $n > self::PKCS5_BLOCK_SIZE) {
+        if ($n === 0 || $n >= $len) {
             throw new \LengthException("Invalid padding length.");
         }
         $ps = substr($message, -$n);
