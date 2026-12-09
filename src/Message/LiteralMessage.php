@@ -77,7 +77,13 @@ class LiteralMessage extends AbstractMessage implements
      */
     public static function fromBytes(string $bytes): self
     {
-        return new self(PacketList::decode($bytes));
+        $packetList = PacketList::decode($bytes);
+        if (Config::checkMessageGrammar()) {
+            // RFC 9580, section 10.3: one OpenPGP message, with nothing
+            // before or after it.
+            MessageGrammar::assert($packetList);
+        }
+        return new self($packetList);
     }
 
     /**
