@@ -116,6 +116,16 @@ Config::setEncryptionKeySelection(EncryptionKeySelection::PostQuantum);
 | Exception | Without the `argon2` program in the `PATH`, the string-to-key runs in PHP (libsodium), which supports only a parallelism of 1. With the default of 4, encrypting with a password then throws an `InvalidArgumentException`: "PHP Argon2 only support 1 parallelism." Reading a message whose Argon2 parallelism is above 1 throws the same. To encrypt, call `setArgon2Parallelism(1)`. To read such messages, the `argon2` program is needed. |
 | When to change | To match the memory and time a server can spend on each password. |
 
+#### argon2Ffi, argon2FfiLibrary
+
+| | |
+|---|---|
+| Methods | `argon2Ffi()`, `setArgon2Ffi(bool)`; `getArgon2FfiLibrary()`, `setArgon2FfiLibrary(string)` |
+| Default | `false`; `libargon2.so.1` |
+| What it does | Computes the Argon2 string-to-key with libargon2 over FFI instead of the `argon2` program or libsodium. Any parallelism and any salt, including a salt with a zero octet, which the `argon2` program cannot take. |
+| Exception | `RuntimeException` when the setting is on and the FFI extension or the library is not available. There is no silent fallback. |
+| When to change | To read keys and messages from others whose Argon2 salt contains a zero octet. Needs libargon2 and `ffi.enable` in `php.ini`; enable FFI only where it is needed. The library path should come from the configuration of the operator, never from input. |
+
 #### maxArgon2MemoryExponent
 
 | | |
@@ -151,9 +161,9 @@ Config::setEncryptionKeySelection(EncryptionKeySelection::PostQuantum);
 | | |
 |---|---|
 | Methods | `checksumRequired()`, `setChecksumRequired(bool)` |
-| Default | `false` |
+| Default | `true` (new in the next version; `false` before) |
 | What it does | Writes the CRC-24 checksum line into armored output. It is never written for version 6 keys, public or secret, for signatures that are all version 6, or for an encrypted message that ends with a v2 SEIPD packet (RFC 9580, section 6.1). The setting only controls writing: armored data is read whether the line is present, missing, malformed or wrong. Up to 2.2.19 it also made reading stricter. The name is kept for compatibility; a future major version may rename or split this setting. |
-| When to change | Turn it on for readers that still expect the checksum line of RFC 4880. Some GnuPG versions, for example 2.4.4, decrypt armored messages without the line but exit with status 2 when the encoded data ends without padding (GnuPG issue T7071). |
+| When to change | Keep it on for readers that still expect the checksum line of RFC 4880: some GnuPG versions, for example 2.4.4, do not read armored data without the line when the encoded data ends without padding (GnuPG issue T7071). Turn it off only if no such reader is involved. |
 
 ### Reading messages
 
@@ -215,3 +225,20 @@ Config::setRejectedCompressions([CompressionAlgorithm::BZip2]);
 | What it does | Checks the shape of an encrypted message when it is read (RFC 9580, section 10.3): session key packets, then exactly one encrypted data packet, nothing after it; marker and padding packets are skipped. |
 | Exception | `RuntimeException`: "Packet … is out of place in an encrypted message (RFC 9580, section 10.3)." |
 | When to change | Turn it off only for software that writes other packets around the encrypted data and that you trust. |
+
+#### allowDsa
+
+| | |
+|---|---|
+| Methods | `allowDsa()`, `setAllowDsa(bool)` |
+| Default | `false` |
+| What it does | Lets DSA keys verify signatures. RFC 9580, section 12.5: "An implementation MUST NOT sign or verify using DSA keys." With the default, the self-signatures of a DSA key are not verified either, so a DSA certificate and its subkeys are not used. |
+| Who it affects | Old keys with a DSA primary key, usually with an Elgamal subkey for encryption. |
+| Exception | A signature of a DSA key is not verified; the verification error is "DSA keys cannot verify (RFC 9580, section 12.5). Turn on Config::setAllowDsa() to check old DSA signatures." |
+| When to change | To check old DSA signatures that must still be verified. PHP Privacy does not sign with DSA keys and does not encrypt to Elgamal keys, with or without this setting. |
+
+```php
+use OpenPGP\Common\Config;
+
+Config::setAllowDsa(true);
+```

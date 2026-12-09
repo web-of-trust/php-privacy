@@ -68,9 +68,15 @@ final class Config
 
     private static bool $showComment = false;
 
-    private static bool $checksumRequired = false;
+    private static bool $checksumRequired = true;
+
+    private static bool $argon2Ffi = false;
+
+    private static string $argon2FfiLibrary = "libargon2.so.1";
 
     private static bool $checkMessageGrammar = true;
+
+    private static bool $allowDsa = false;
 
     private static int $maxDecompressedSize = 67108864;
 
@@ -297,6 +303,51 @@ final class Config
     }
 
     /**
+     * Whether Argon2 is computed with libargon2 over FFI.
+     * Off by default. When it is on and FFI or the library is not available,
+     * an exception is thrown; there is no silent fallback.
+     *
+     * @return bool
+     */
+    public static function argon2Ffi(): bool
+    {
+        return self::$argon2Ffi;
+    }
+
+    /**
+     * Set whether Argon2 is computed with libargon2 over FFI.
+     * This needs the FFI extension (ffi.enable in php.ini) and libargon2.
+     *
+     * @param bool $argon2Ffi
+     */
+    public static function setArgon2Ffi(bool $argon2Ffi): void
+    {
+        self::$argon2Ffi = $argon2Ffi;
+    }
+
+    /**
+     * Get the libargon2 library that FFI loads.
+     *
+     * @return string
+     */
+    public static function getArgon2FfiLibrary(): string
+    {
+        return self::$argon2FfiLibrary;
+    }
+
+    /**
+     * Set the libargon2 library that FFI loads, a file name or a path.
+     * It is meant to come from the configuration of the operator, never from
+     * input.
+     *
+     * @param string $library
+     */
+    public static function setArgon2FfiLibrary(string $library): void
+    {
+        self::$argon2FfiLibrary = $library;
+    }
+
+    /**
      * Get Chunk Size Byte for Authenticated Encryption with Additional Data (AEAD) mode.
      *
      * @return int
@@ -428,6 +479,9 @@ final class Config
 
     /**
      * Whether the CRC-24 checksum line is written into armored output.
+     * On by default, since some readers, for example GnuPG 2.4.4, do not
+     * read armored data without the line when the encoded data ends without
+     * padding (RFC 9580, section 6.1 allows the line for interoperability).
      * This setting only controls writing; up to 2.2.19 it also made reading
      * stricter. Armored input is never rejected because of the checksum line
      * (RFC 9580, section 6.1), and the line is never written for version 6
@@ -467,6 +521,29 @@ final class Config
     public static function checkMessageGrammar(): bool
     {
         return self::$checkMessageGrammar;
+    }
+
+    /**
+     * Whether DSA keys may sign and verify. RFC 9580, section 12.5: "An
+     * implementation MUST NOT sign or verify using DSA keys." Turn it on
+     * only to read old signatures that must still be checked.
+     *
+     * @return bool
+     */
+    public static function allowDsa(): bool
+    {
+        return self::$allowDsa;
+    }
+
+    /**
+     * Set whether DSA keys may sign and verify.
+     *
+     * @param bool $allowDsa
+     * @return void
+     */
+    public static function setAllowDsa(bool $allowDsa): void
+    {
+        self::$allowDsa = $allowDsa;
     }
 
     /**
