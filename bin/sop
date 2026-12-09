@@ -283,6 +283,24 @@ function warnIfWeakRsa(KeyInterface|SubkeyInterface|KeyPacketInterface $key): vo
 }
 
 /**
+ * Warns on stderr when the decrypted data is encrypted with IDEA, TripleDES or
+ * CAST5. RFC 9580 (section 9.3) keeps them only for reading old data; the
+ * decryption itself goes ahead.
+ */
+function warnIfLegacyCipher(SymmetricAlgorithm $symmetric): void
+{
+    $names = [
+        SymmetricAlgorithm::Idea->value => 'IDEA',
+        SymmetricAlgorithm::TripleDes->value => 'TripleDES',
+        SymmetricAlgorithm::Cast5->value => 'CAST5',
+    ];
+    if (isset($names[$symmetric->value])) {
+        fwrite(STDERR, sprintf("sop: warning: the message is encrypted with %s, a legacy algorithm (RFC 9580, section 9.3)\n",
+            $names[$symmetric->value]));
+    }
+}
+
+/**
  * Warns about the RSA secret (sub)keys a message is addressed to, and their primary
  * keys: decrypting with an RSA key of fewer than 3072 bits calls for a warning
  * (RFC 9580, section 12.4). An all-zero key ID addresses every key.
@@ -819,6 +837,9 @@ function cmdDecrypt(array $args): string
     }
     if ($literal === null) {
         fail(CANNOT_DECRYPT, 'decryption failed');
+    }
+    if ($sessionKey !== null) {
+        warnIfLegacyCipher($sessionKey->getSymmetric());
     }
     if ($sessionKeyTarget !== null && $sessionKey !== null) {
         writeOutput($sessionKeyTarget,

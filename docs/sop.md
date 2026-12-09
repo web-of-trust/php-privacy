@@ -107,6 +107,13 @@ sop: warning: RSA key 52305741FDBE9B85 has 2048 bits, fewer than 3072 (RFC 9580,
 
 The operation itself goes ahead, and each key is named once.
 
+`decrypt` also warns when the data is encrypted with IDEA, TripleDES or CAST5,
+which RFC 9580 (section 9.3) keeps only for reading old data:
+
+```
+sop: warning: the message is encrypted with CAST5, a legacy algorithm (RFC 9580, section 9.3)
+```
+
 ## The OpenPGP interoperability test suite
 
 The [OpenPGP interoperability test suite](https://gitlab.com/sequoia-pgp/openpgp-interoperability-test-suite)
