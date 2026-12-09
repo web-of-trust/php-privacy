@@ -81,13 +81,11 @@ class SubpacketReader
             $offset += $reader->getLength();
             $critical = ($reader->getType() & 0x80) != 0;
             $typeValue = $reader->getType() & 0x7f;
+            // RFC 9580, section 5.2.3.7: an unknown critical subpacket puts
+            // the signature in error. It is kept here and checked when the
+            // signature is verified, so that it does not make the packets
+            // around the signature unreadable.
             $type = SignatureSubpacketType::tryFrom($typeValue);
-            if ($type === null && $critical) {
-                // RFC 9580, section 5.2.3.7: an unknown critical subpacket puts the signature in error.
-                throw new \RuntimeException(
-                    "Unknown critical signature subpacket type {$typeValue}.",
-                );
-            }
             $subpackets[] = match ($type) {
                 SignatureSubpacketType::SignatureCreationTime
                     => new Signature\SignatureCreationTime(

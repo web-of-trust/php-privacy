@@ -267,6 +267,14 @@ class RSASecretKeyMaterial implements SecretKeyMaterialInterface
      */
     public function sign(HashAlgorithm $hash, string $message): string
     {
+        if (
+            $this->publicMaterial->getKeyLength() <
+            RSAPublicKeyMaterial::MINIMUM_KEY_LENGTH
+        ) {
+            throw new \RuntimeException(
+                "RSA key is shorter than 2048 bits and cannot sign."
+            );
+        }
         if (extension_loaded("openssl")) {
             openssl_sign(
                 $message,

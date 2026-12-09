@@ -282,6 +282,14 @@ class SymmetricKeyEncryptedSessionKey extends AbstractPacket implements
         if ($this->sessionKey instanceof SessionKeyInterface) {
             return $this;
         } else {
+            // RFC 9580, section 9.5: a secret in a version 6 packet is not
+            // decrypted with an S2K KDF over MD5, SHA-1 or RIPEMD-160.
+            if (
+                $this->version === self::VERSION_6 &&
+                $this->s2k instanceof GenericS2K
+            ) {
+                Helper::assertHash($this->s2k->getHashAlgorithm());
+            }
             $keySize = $this->symmetric->keySizeInByte();
             $key = $this->s2k->produceKey($password, $keySize);
             if (empty($this->encrypted)) {

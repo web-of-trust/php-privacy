@@ -70,7 +70,7 @@ class SecretSubkey extends SecretKey implements SubkeyPacketInterface
      */
     public static function fromBytes(string $bytes): self
     {
-        $publicKey = PublicSubkey::fromBytes($bytes);
+        $publicKey = PublicSubkey::fromLeadingBytes($bytes);
         [
             $s2kUsage,
             $symmetric,

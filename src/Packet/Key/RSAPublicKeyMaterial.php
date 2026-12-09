@@ -27,6 +27,12 @@ use phpseclib3\Math\BigInteger;
 class RSAPublicKeyMaterial implements PublicKeyMaterialInterface
 {
     /**
+     * An implementation MUST NOT encrypt, sign, or verify using RSA keys
+     * of a size less than 2048 bits (RFC 9580, section 12.4).
+     */
+    const MINIMUM_KEY_LENGTH = 2048;
+
+    /**
      * phpseclib3 RSA public key
      */
     private readonly RSAPublicKey $publicKey;
@@ -151,13 +157,17 @@ class RSAPublicKeyMaterial implements PublicKeyMaterialInterface
      * octets (RFC 9580, section 3.2). PKCS#1 v1.5 verification expects
      * the signature as an octet string of the length of the modulus
      * (RFC 8017, section 8.2.2), so it is left-padded with zero octets.
-     * A value longer than the modulus is rejected.
+     * A value longer than the modulus is rejected, and so is any signature
+     * made with a key shorter than MINIMUM_KEY_LENGTH.
      */
     public function verify(
         HashAlgorithm $hash,
         string $message,
         string $signature,
     ): bool {
+        if ($this->getKeyLength() < self::MINIMUM_KEY_LENGTH) {
+            return false;
+        }
         if (strlen($signature) < 2) {
             return false;
         }
