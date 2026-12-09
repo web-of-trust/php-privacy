@@ -146,12 +146,13 @@ class LiteralData extends AbstractPacket implements
     public function getSignBytes(): string
     {
         if ($this->format === Format::Text || $this->format === Format::Utf8) {
-            // Remove trailing whitespace and normalize EOL to canonical form <CR><LF>
-            $data = Helper::removeTrailingSpaces(
-                mb_convert_encoding($this->data, "UTF-8"),
-            );
-            return preg_replace(Helper::EOL_PATTERN, Helper::CRLF, $data) ??
-                $data;
+            // A text signature is made over the data with line endings
+            // converted to <CR><LF> (RFC 9580, section 5.2.1). Trailing
+            // whitespace is kept; only the cleartext signature framework
+            // removes it (section 7). The octets are not converted
+            // otherwise: invalid UTF-8 is signed as it is, not replaced.
+            return preg_replace(Helper::EOL_PATTERN, Helper::CRLF, $this->data) ??
+                $this->data;
         } else {
             return $this->data;
         }

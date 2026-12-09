@@ -15,6 +15,7 @@ use OpenPGP\Enum\{
     KeyAlgorithm,
     PacketTag,
     RevocationReasonTag,
+    SignatureType,
     SymmetricAlgorithm,
 };
 use OpenPGP\Packet\{PacketList, Padding, Signature};
@@ -240,10 +241,11 @@ abstract class AbstractKey implements KeyInterface
                     ->getLatestBindingSignature()
                     ?->getEmbeddedSignature();
                 if ($signature instanceof EmbeddedSignature) {
-                    // verify embedded signature
+                    // verify embedded signature, which must be a primary key binding signature
+                    $embedded = $signature->getSignature();
                     if (
-                        $signature
-                            ->getSignature()
+                        $embedded->getSignatureType() === SignatureType::KeyBinding &&
+                        $embedded
                             ->verify(
                                 $subkey->getKeyPacket(),
                                 implode([

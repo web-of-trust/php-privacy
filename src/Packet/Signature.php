@@ -1083,10 +1083,13 @@ class Signature extends AbstractPacket implements SignaturePacketInterface
      */
     public function getEmbeddedSignature(): ?SubpacketInterface
     {
-        return self::getSubpacket(
-            $this->hashedSubpackets,
-            SignatureSubpacketType::EmbeddedSignature,
-        );
+        // RFC 9580, section 5.2.3.8: a subpacket may be found in either
+        // area. The embedded signature is a signature by the subkey and is
+        // verified itself, so it may stand in the unhashed area, as GnuPG
+        // writes it.
+        $type = SignatureSubpacketType::EmbeddedSignature;
+        return self::getSubpacket($this->hashedSubpackets, $type) ??
+            self::getSubpacket($this->unhashedSubpackets, $type);
     }
 
     /**

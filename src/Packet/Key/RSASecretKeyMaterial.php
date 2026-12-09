@@ -205,6 +205,13 @@ class RSASecretKeyMaterial implements SecretKeyMaterialInterface
      */
     public function sign(HashAlgorithm $hash, string $message): string
     {
+        if (
+            $this->publicMaterial->getKeyLength() < RsaKeySize::Normal->value
+        ) {
+            throw new \RuntimeException(
+                "RSA key is shorter than 2048 bits and cannot sign."
+            );
+        }
         $signature = $this->privateKey
             ->withHash(strtolower(str_replace("_", "-", $hash->name)))
             ->withPadding(RSA::SIGNATURE_PKCS1)

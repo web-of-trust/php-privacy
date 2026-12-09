@@ -91,7 +91,7 @@ class SecretKey extends AbstractPacket implements SecretKeyPacketInterface
      */
     public static function fromBytes(string $bytes): self
     {
-        $publicKey = PublicKey::fromBytes($bytes);
+        $publicKey = PublicKey::fromLeadingBytes($bytes);
         [
             $s2kUsage,
             $symmetric,
@@ -355,6 +355,14 @@ class SecretKey extends AbstractPacket implements SecretKeyPacketInterface
         if ($this->isDecrypted()) {
             return $this;
         } else {
+            // RFC 9580, section 9.5: a secret in a version 6 packet is not
+            // decrypted with an S2K KDF over MD5, SHA-1 or RIPEMD-160.
+            if (
+                $this->getVersion() === KeyVersion::V6->value &&
+                $this->s2k instanceof GenericS2K
+            ) {
+                Helper::assertHash($this->s2k->getHashAlgorithm());
+            }
             return new self(
                 $this->getPublicKey(),
                 $this->getKeyData(),
@@ -614,6 +622,7 @@ class SecretKey extends AbstractPacket implements SecretKeyPacketInterface
             $s2k,
             $aead,
             $packetTag,
+            $this->publicKey->getVersion(),
         );
         $clearText = $this->keyMaterial?->toBytes() ?? "";
 
@@ -654,6 +663,7 @@ class SecretKey extends AbstractPacket implements SecretKeyPacketInterface
                 $this->s2k,
                 $this->aead,
                 $packetTag,
+                $this->publicKey->getVersion(),
             );
 
             if ($this->aead instanceof AeadAlgorithm) {
@@ -691,6 +701,7 @@ class SecretKey extends AbstractPacket implements SecretKeyPacketInterface
      * @param S2KInterface $s2k
      * @param AeadAlgorithm $aead
      * @param string $packetTag
+     * @param int $version
      * @return string
      */
     private static function produceEncryptionKey(
@@ -699,6 +710,7 @@ class SecretKey extends AbstractPacket implements SecretKeyPacketInterface
         ?S2KInterface $s2k = null,
         ?AeadAlgorithm $aead = null,
         string $packetTag = "",
+        int $version = 6,
     ): string {
         if ($s2k?->getType() === S2kType::Argon2 && empty($aead)) {
             throw new \InvalidArgumentException(
@@ -715,7 +727,7 @@ class SecretKey extends AbstractPacket implements SecretKeyPacketInterface
                 $symmetric->keySizeInByte(),
                 implode([
                     $packetTag,
-                    chr(KeyVersion::V6->value),
+                    chr($version),
                     $symmetric->value,
                     $aead->value,
                 ]),

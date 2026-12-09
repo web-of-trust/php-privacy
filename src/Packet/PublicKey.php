@@ -122,10 +122,42 @@ class PublicKey extends AbstractPacket implements PublicKeyPacketInterface
      */
     public static function fromBytes(string $bytes): self
     {
+        $key = static::fromLeadingBytes($bytes);
+        if (strlen($key->toBytes()) !== strlen($bytes)) {
+            throw new \UnexpectedValueException(
+                "Key packet has octets after the key material.",
+            );
+        }
+        return $key;
+    }
+
+    /**
+     * Read a key from the start of the given bytes; a secret key packet
+     * continues after it. The fingerprint is computed over the octets as
+     * received (RFC 9580, section 5.5.4), so key material that this
+     * library would write differently is rejected.
+     *
+     * @param string $bytes
+     * @return static
+     */
+    public static function fromLeadingBytes(string $bytes): static
+    {
         [$version, $creationTime, $keyAlgorithm, $keyMaterial] = self::decode(
             $bytes,
         );
-        return new self($version, $creationTime, $keyAlgorithm, $keyMaterial);
+        $key = new static(
+            $version,
+            $creationTime,
+            $keyAlgorithm,
+            $keyMaterial,
+        );
+        $received = substr($bytes, 0, strlen($key->toBytes()));
+        if ($received !== $key->toBytes()) {
+            throw new \UnexpectedValueException(
+                "Key material is not encoded as received.",
+            );
+        }
+        return $key;
     }
 
     /**

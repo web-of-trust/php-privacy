@@ -101,7 +101,11 @@ class CleartextMessage implements CleartextMessageInterface
                 array_map(
                     fn($key) => SignaturePacket::createLiteralData(
                         $key->getSecretKeyPacket(),
-                        LiteralData::fromText($this->getText()),
+                        // The cleartext signature framework ignores
+                        // trailing whitespace (RFC 9580, section 7).
+                        LiteralData::fromText(
+                            Helper::removeTrailingSpaces($this->getText()),
+                        ),
                         $recipients,
                         $notationData,
                         $time,

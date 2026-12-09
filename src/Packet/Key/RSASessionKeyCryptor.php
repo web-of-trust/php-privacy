@@ -65,6 +65,14 @@ class RSASessionKeyCryptor implements SessionKeyCryptorInterface
     public function decryptSessionKey(
         SecretKeyPacketInterface $secretKey,
     ): string {
+        if (
+            $secretKey->getLength() <
+            RsaKeySize::Normal->value
+        ) {
+            throw new \RuntimeException(
+                "RSA key is shorter than 2048 bits and cannot encrypt."
+            );
+        }
         return $this->decrypt($secretKey->getKeyMaterial()->getPrivateKey());
     }
 

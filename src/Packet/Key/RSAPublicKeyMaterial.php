@@ -9,7 +9,7 @@
 namespace OpenPGP\Packet\Key;
 
 use OpenPGP\Common\Helper;
-use OpenPGP\Enum\HashAlgorithm;
+use OpenPGP\Enum\{HashAlgorithm, RsaKeySize};
 use OpenPGP\Type\{KeyMaterialInterface, PublicKeyMaterialInterface};
 use phpseclib4\Crypt\Common\PublicKey;
 use phpseclib4\Crypt\RSA;
@@ -115,13 +115,17 @@ class RSAPublicKeyMaterial implements PublicKeyMaterialInterface
      * octets (RFC 9580, section 3.2). PKCS#1 v1.5 verification expects
      * the signature as an octet string of the length of the modulus
      * (RFC 8017, section 8.2.2), so it is left-padded with zero octets.
-     * A value longer than the modulus is rejected.
+     * A value longer than the modulus is rejected, and so is any signature
+     * made with a key shorter than RsaKeySize::Normal value.
      */
     public function verify(
         HashAlgorithm $hash,
         string $message,
         string $signature,
     ): bool {
+        if ($this->getKeyLength() < RsaKeySize::Normal->value) {
+            return false;
+        }
         if (strlen($signature) < 2) {
             return false;
         }

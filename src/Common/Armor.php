@@ -125,8 +125,14 @@ final class Armor
      */
     public static function decode(string $armoredText): self
     {
-        $textDone = false;
         $type = null;
+        // Armor headers stand only between the armor header line and the
+        // first empty line (RFC 9580, sections 6.2 and 7.1). In a cleartext
+        // signed message everything after that empty line, up to the
+        // signature, is the signed text, even a line of the form "Key: value".
+        $inHeaders = false;
+        $inText = false;
+        $textDone = false;
 
         $headers = [];
         $textLines = [];
@@ -140,38 +146,53 @@ final class Armor
                 break;
             }
         }
-        if (!empty($lines)) {
-            foreach ($lines as $line) {
-                /// Remove trailing spaces
-                $line = rtrim($line, Helper::SPACES);
-                if ($type === null && preg_match(self::SPLIT_PATTERN, $line)) {
-                    $type = ArmorType::fromBegin($line);
+        foreach ($lines as $line) {
+            if ($inText) {
+                if (preg_match(self::SPLIT_PATTERN, rtrim($line, Helper::SPACES))) {
+                    // The armor header line of the signature ends the text.
+                    $inText = false;
+                    $textDone = true;
+                    $inHeaders = true;
                 } else {
-                    if (preg_match(self::HEADER_PATTERN, $line)) {
-                        $headers[] = $line;
-                    } elseif (
-                        !$textDone &&
-                        $type === ArmorType::SignedMessage
-                    ) {
-                        if (!preg_match(self::SPLIT_PATTERN, $line)) {
-                            $textLines[] = $line;
-                        } else {
-                            $textDone = true;
-                            /// Remove first empty line (not included in the message digest)
-                            if (isset($textLines[0]) && empty($textLines[0])) {
-                                unset($textLines[0]);
-                            }
-                        }
-                    } elseif (!preg_match(self::SPLIT_PATTERN, $line)) {
-                        if (preg_match(self::EMPTY_PATTERN, $line)) {
-                            continue;
-                        }
-                        // The checksum line is skipped.
-                        if (strpos($line, "=") !== 0) {
-                            $dataLines[] = $line;
-                        }
-                    }
+                    /// Remove trailing spaces
+                    $textLines[] = rtrim($line, Helper::SPACES);
                 }
+                continue;
+            }
+            /// Remove trailing spaces
+            $line = rtrim($line, Helper::SPACES);
+            if ($type === null && preg_match(self::SPLIT_PATTERN, $line)) {
+                $type = ArmorType::fromBegin($line);
+                $inHeaders = true;
+                continue;
+            }
+            if ($inHeaders) {
+                if (preg_match(self::HEADER_PATTERN, $line)) {
+                    $headers[] = $line;
+                    continue;
+                }
+                $inHeaders = false;
+                if (
+                    !$textDone &&
+                    $type === ArmorType::SignedMessage
+                ) {
+                    // The empty line ends the headers; the text follows.
+                    $inText = true;
+                    if (!preg_match(self::EMPTY_PATTERN, $line) && $line !== "") {
+                        $textLines[] = $line;
+                    }
+                    continue;
+                }
+            }
+            if (preg_match(self::SPLIT_PATTERN, $line)) {
+                continue;
+            }
+            if ($line === "" || preg_match(self::EMPTY_PATTERN, $line)) {
+                continue;
+            }
+            // The checksum line is skipped.
+            if (strpos($line, "=") !== 0) {
+                $dataLines[] = $line;
             }
         }
 

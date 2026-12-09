@@ -159,17 +159,21 @@ class UnknownElementsTest extends OpenPGPTestCase
 
     public function testUnknownCriticalSubpacketIsRejected(): void
     {
+        $key = self::key();
         $signature = Signature::createSignature(
-            self::key()->getSecretKeyPacket(),
+            $key->getSecretKeyPacket(),
             SignatureType::Binary,
             "x",
             HashAlgorithm::Sha256,
             [new SignatureSubpacket(100, "private use", true)],
         );
+        // The signature is read, so that the packets around it stay
+        // readable, and it is in error when verified.
+        $read = Signature::fromBytes($signature->toBytes());
         $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessage(
-            "Unknown critical signature subpacket type 100.",
+            "Signature has a critical subpacket of type 100 that is not understood.",
         );
-        Signature::fromBytes($signature->toBytes());
+        $read->verify($key->toPublic()->getKeyPacket(), "x");
     }
 }
