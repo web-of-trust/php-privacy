@@ -776,7 +776,9 @@ function cmdEncrypt(array $args): string
     try {
         $encrypted = $signers === []
             ? $message->encrypt($certs, $passwords)
-            : $message->sign($signers, array_map(static fn ($cert) => $cert->getKeyPacket(), $certs))->encrypt($certs, $passwords);
+            // The certificates, not their key packets: the hash of the signature
+            // follows the preferences of the recipients (RFC 9580, section 5.2.3.16).
+            : $message->sign($signers, $certs)->encrypt($certs, $passwords);
     } catch (SopError $e) {
         throw $e;
     } catch (\Throwable $e) {
