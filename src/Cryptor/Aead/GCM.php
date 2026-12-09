@@ -34,7 +34,7 @@ final class GCM implements AeadCipher
      * @return self
      */
     public function __construct(
-        string $key,
+        #[\SensitiveParameter] string $key,
         SymmetricAlgorithm $symmetric = SymmetricAlgorithm::Aes256,
     ) {
         $this->cipher = $symmetric->cipherEngine(self::CIPHER_MODE);

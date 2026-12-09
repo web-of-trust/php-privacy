@@ -120,7 +120,7 @@ class PublicKey extends AbstractPacket implements PublicKeyPacketInterface
     /**
      * {@inheritdoc}
      */
-    public static function fromBytes(string $bytes): self
+    public static function fromBytes(#[\SensitiveParameter] string $bytes): self
     {
         $key = static::fromLeadingBytes($bytes);
         if (strlen($key->toBytes()) !== strlen($bytes)) {
@@ -140,7 +140,9 @@ class PublicKey extends AbstractPacket implements PublicKeyPacketInterface
      * @param string $bytes
      * @return static
      */
-    public static function fromLeadingBytes(string $bytes): static
+    public static function fromLeadingBytes(
+        #[\SensitiveParameter] string $bytes,
+    ): static
     {
         [$version, $creationTime, $keyAlgorithm, $keyMaterial] = self::decode(
             $bytes,
@@ -304,7 +306,7 @@ class PublicKey extends AbstractPacket implements PublicKeyPacketInterface
      * @param string $bytes
      * @return array
      */
-    protected static function decode(string $bytes): array
+    protected static function decode(#[\SensitiveParameter] string $bytes): array
     {
         $offset = 0;
 

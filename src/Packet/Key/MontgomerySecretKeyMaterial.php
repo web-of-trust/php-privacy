@@ -46,7 +46,7 @@ class MontgomerySecretKeyMaterial implements
      * @return self
      */
     public static function fromBytes(
-        string $bytes,
+        #[\SensitiveParameter] string $bytes,
         KeyMaterialInterface $publicMaterial,
     ): self {
         $privateKey = EC::loadPrivateKeyFormat(

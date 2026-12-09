@@ -45,7 +45,7 @@ class SecretSubkey extends SecretKey implements SubkeyPacketInterface
      */
     public function __construct(
         PublicSubkey $publicKey,
-        string $keyData = "",
+        #[\SensitiveParameter] string $keyData = "",
         ?KeyMaterialInterface $keyMaterial = null,
         S2kUsage $s2kUsage = S2kUsage::None,
         SymmetricAlgorithm $symmetric = SymmetricAlgorithm::Aes256,
@@ -68,7 +68,7 @@ class SecretSubkey extends SecretKey implements SubkeyPacketInterface
     /**
      * {@inheritdoc}
      */
-    public static function fromBytes(string $bytes): self
+    public static function fromBytes(#[\SensitiveParameter] string $bytes): self
     {
         $publicKey = PublicSubkey::fromLeadingBytes($bytes);
         [
@@ -128,7 +128,7 @@ class SecretSubkey extends SecretKey implements SubkeyPacketInterface
      * {@inheritdoc}
      */
     public function encrypt(
-        string $passphrase,
+        #[\SensitiveParameter] string $passphrase,
         SymmetricAlgorithm $symmetric = SymmetricAlgorithm::Aes256,
         ?AeadAlgorithm $aead = null,
     ): self {
@@ -158,7 +158,7 @@ class SecretSubkey extends SecretKey implements SubkeyPacketInterface
     /**
      * {@inheritdoc}
      */
-    public function decrypt(string $passphrase): self
+    public function decrypt(#[\SensitiveParameter] string $passphrase): self
     {
         if ($this->isDecrypted()) {
             return $this;

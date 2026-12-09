@@ -38,7 +38,7 @@ final class OpenPGP
      */
      public static function generateKey(
         array $userIDs,
-        string $passphrase,
+         #[\SensitiveParameter] string $passphrase,
         Enum\KeyType $type = Enum\KeyType::Curve25519,
         Enum\RsaKeySize $rsaKeySize = Enum\RsaKeySize::Normal,
         Enum\EcAlgorithm $curve = Enum\EcAlgorithm::Secp521r1,
@@ -68,7 +68,7 @@ final class OpenPGP
      * @return Type\PrivateKeyInterface
      */
     public static function readPrivateKey(
-        string $keyData, bool $armored = true
+        #[\SensitiveParameter] string $keyData, bool $armored = true
     ): Type\PrivateKeyInterface
     {
         return $armored ?
@@ -131,8 +131,8 @@ final class OpenPGP
      */
     public static function encryptPrivateKey(
         Type\PrivateKeyInterface $privateKey,
-        string $passphrase,
-        array $subkeyPassphrases = [],
+        #[\SensitiveParameter] string $passphrase,
+        #[\SensitiveParameter] array $subkeyPassphrases = [],
         ?Enum\SymmetricAlgorithm $symmetric = null
     ): Type\PrivateKeyInterface
     {
@@ -153,9 +153,9 @@ final class OpenPGP
      * @return Type\PrivateKeyInterface
      */
     public static function decryptPrivateKey(
-        string $keyData,
-        string $passphrase,
-        array $subkeyPassphrases = [],
+        #[\SensitiveParameter] string $keyData,
+        #[\SensitiveParameter] string $passphrase,
+        #[\SensitiveParameter] array $subkeyPassphrases = [],
         bool $armored = true
     ): Type\PrivateKeyInterface
     {
@@ -460,7 +460,7 @@ final class OpenPGP
     public static function encrypt(
         Type\LiteralMessageInterface $message,
         array $encryptionKeys = [],
-        array $passwords = [],
+        #[\SensitiveParameter] array $passwords = [],
         array $signingKeys = [],
         ?Enum\SymmetricAlgorithm $symmetric = null,
         ?Enum\CompressionAlgorithm $compression = null,
@@ -508,7 +508,7 @@ final class OpenPGP
     public static function decrypt(
         Type\EncryptedMessageInterface $message,
         array $decryptionKeys = [],
-        array $passwords = []
+        #[\SensitiveParameter] array $passwords = []
     ): Type\LiteralMessageInterface
     {
         return $message->decrypt($decryptionKeys, $passwords);
@@ -528,7 +528,7 @@ final class OpenPGP
     public static function decryptMessage(
         string $messageData,
         array $decryptionKeys = [],
-        array $passwords = [],
+        #[\SensitiveParameter] array $passwords = [],
         bool $armored = true
     ): Type\LiteralMessageInterface
     {
@@ -569,7 +569,7 @@ final class OpenPGP
     public static function encryptSessionKey(
         Type\SessionKeyInterface $sessionKey,
         array $encryptionKeys = [],
-        array $passwords = []
+        #[\SensitiveParameter] array $passwords = []
     ): Type\PacketListInterface
     {
         return Message\LiteralMessage::encryptSessionKey(
@@ -589,7 +589,7 @@ final class OpenPGP
     public static function decryptSessionKey(
         Type\PacketListInterface $packetList,
         array $decryptionKeys = [],
-        array $passwords = []
+        #[\SensitiveParameter] array $passwords = []
     ): Type\SessionKeyInterface
     {
         return Message\EncryptedMessage::decryptSessionKey(

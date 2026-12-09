@@ -68,7 +68,7 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
      * @param string $armored
      * @return self
      */
-    public static function fromArmored(string $armored): self
+    public static function fromArmored(#[\SensitiveParameter] string $armored): self
     {
         return self::fromBytes(
             Armor::decode($armored)->assert(ArmorType::PrivateKey)->getData(),
@@ -81,7 +81,7 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
      * @param string $bytes
      * @return self
      */
-    public static function fromBytes(string $bytes): self
+    public static function fromBytes(#[\SensitiveParameter] string $bytes): self
     {
         return new self(PacketList::decode($bytes));
     }
@@ -105,7 +105,7 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
      */
     public static function generate(
         array $userIDs,
-        string $passphrase,
+        #[\SensitiveParameter] string $passphrase,
         KeyType $type = KeyType::Curve25519,
         RsaKeySize $rsaKeySize = RsaKeySize::Normal,
         EcAlgorithm $curve = EcAlgorithm::Secp521r1,
@@ -327,8 +327,8 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
      * {@inheritdoc}
      */
     public function encrypt(
-        string $passphrase,
-        array $subkeyPassphrases = [],
+        #[\SensitiveParameter] string $passphrase,
+        #[\SensitiveParameter] array $subkeyPassphrases = [],
         SymmetricAlgorithm $symmetric = SymmetricAlgorithm::Aes256,
     ): self {
         if (empty($passphrase)) {
@@ -373,8 +373,8 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
      * {@inheritdoc}
      */
     public function decrypt(
-        string $passphrase,
-        array $subkeyPassphrases = [],
+        #[\SensitiveParameter] string $passphrase,
+        #[\SensitiveParameter] array $subkeyPassphrases = [],
     ): self {
         if (empty($passphrase)) {
             throw new \InvalidArgumentException(
@@ -439,7 +439,7 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
      * {@inheritdoc}
      */
     public function addSubkey(
-        string $passphrase,
+        #[\SensitiveParameter] string $passphrase,
         KeyAlgorithm $keyAlgorithm = KeyAlgorithm::RsaEncryptSign,
         RsaKeySize $rsaKeySize = RsaKeySize::Normal,
         EcAlgorithm $curve = EcAlgorithm::Secp521r1,

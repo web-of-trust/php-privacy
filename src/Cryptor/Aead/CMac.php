@@ -63,7 +63,7 @@ final class CMac
      * @param string $key - The key to generate the MAC
      * @return string The generated MAC of the appropriate size
      */
-    public function generate(string $data, string $key): string
+    public function generate(string $data, #[\SensitiveParameter] string $key): string
     {
         $this->cipher->setKey($key);
         $keys = $this->generateKeys();

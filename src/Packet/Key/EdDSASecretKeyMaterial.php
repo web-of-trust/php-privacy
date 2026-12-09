@@ -50,7 +50,7 @@ class EdDSASecretKeyMaterial implements
      * @return self
      */
     public static function fromBytes(
-        string $bytes,
+        #[\SensitiveParameter] string $bytes,
         KeyMaterialInterface $publicMaterial,
     ): self {
         $params = $publicMaterial->getParameters();

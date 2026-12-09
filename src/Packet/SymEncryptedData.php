@@ -61,11 +61,12 @@ class SymEncryptedData extends AbstractPacket implements
      * @return self
      */
     public static function encryptPackets(
-        string $key,
+        #[\SensitiveParameter] string $key,
         PacketListInterface $packetList,
         SymmetricAlgorithm $symmetric = SymmetricAlgorithm::Aes256,
     ): self {
         Helper::assertSymmetric($symmetric);
+        self::assertKeyLength($key, $symmetric);
         $cipher = $symmetric->cipherEngine(Config::CIPHER_MODE);
         $cipher->disablePadding();
         $cipher->setKey($key);
@@ -109,7 +110,7 @@ class SymEncryptedData extends AbstractPacket implements
      * {@inheritdoc}
      */
     public function decrypt(
-        string $key,
+        #[\SensitiveParameter] string $key,
         SymmetricAlgorithm $symmetric = SymmetricAlgorithm::Aes256,
     ): self {
         if (!Config::allowUnauthenticated()) {
@@ -118,6 +119,7 @@ class SymEncryptedData extends AbstractPacket implements
         if ($this->packetList instanceof PacketListInterface) {
             return $this;
         } else {
+            self::assertKeyLength($key, $symmetric);
             $blockSize = $symmetric->blockSize();
             $cipher = $symmetric->cipherEngine(Config::CIPHER_MODE);
             $cipher->disablePadding();

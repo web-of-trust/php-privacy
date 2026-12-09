@@ -62,7 +62,7 @@ class SecretKey extends AbstractPacket implements SecretKeyPacketInterface
      */
     public function __construct(
         private readonly PublicKeyPacketInterface $publicKey,
-        private readonly string $keyData = "",
+        #[\SensitiveParameter] private readonly string $keyData = "",
         private readonly ?KeyMaterialInterface $keyMaterial = null,
         private readonly S2kUsage $s2kUsage = S2kUsage::None,
         private readonly SymmetricAlgorithm $symmetric = SymmetricAlgorithm::Plaintext,
@@ -89,7 +89,7 @@ class SecretKey extends AbstractPacket implements SecretKeyPacketInterface
     /**
      * {@inheritdoc}
      */
-    public static function fromBytes(string $bytes): self
+    public static function fromBytes(#[\SensitiveParameter] string $bytes): self
     {
         $publicKey = PublicKey::fromLeadingBytes($bytes);
         [
@@ -320,7 +320,7 @@ class SecretKey extends AbstractPacket implements SecretKeyPacketInterface
      * {@inheritdoc}
      */
     public function encrypt(
-        string $passphrase,
+        #[\SensitiveParameter] string $passphrase,
         SymmetricAlgorithm $symmetric = SymmetricAlgorithm::Aes256,
         ?AeadAlgorithm $aead = null,
     ): self {
@@ -350,7 +350,7 @@ class SecretKey extends AbstractPacket implements SecretKeyPacketInterface
     /**
      * {@inheritdoc}
      */
-    public function decrypt(string $passphrase): self
+    public function decrypt(#[\SensitiveParameter] string $passphrase): self
     {
         if ($this->isDecrypted()) {
             return $this;
@@ -442,7 +442,7 @@ class SecretKey extends AbstractPacket implements SecretKeyPacketInterface
      * @return array
      */
     protected static function decode(
-        string $bytes,
+        #[\SensitiveParameter] string $bytes,
         PublicKeyPacketInterface $publicKey,
     ): array {
         $offset = strlen($publicKey->toBytes());
@@ -593,7 +593,7 @@ class SecretKey extends AbstractPacket implements SecretKeyPacketInterface
      * @return array
      */
     protected function encryptKeyMaterial(
-        string $passphrase,
+        #[\SensitiveParameter] string $passphrase,
         SymmetricAlgorithm $symmetric = SymmetricAlgorithm::Aes256,
         ?AeadAlgorithm $aead = null,
     ): array {
@@ -652,7 +652,7 @@ class SecretKey extends AbstractPacket implements SecretKeyPacketInterface
      * @param string $passphrase
      * @return KeyMaterialInterface
      */
-    protected function decryptKeyData(string $passphrase): KeyMaterialInterface
+    protected function decryptKeyData(#[\SensitiveParameter] string $passphrase): KeyMaterialInterface
     {
         $keyData = $this->keyData;
         if ($this->isEncrypted()) {
@@ -705,7 +705,7 @@ class SecretKey extends AbstractPacket implements SecretKeyPacketInterface
      * @return string
      */
     private static function produceEncryptionKey(
-        string $passphrase,
+        #[\SensitiveParameter] string $passphrase,
         SymmetricAlgorithm $symmetric,
         ?S2KInterface $s2k = null,
         ?AeadAlgorithm $aead = null,
@@ -737,99 +737,124 @@ class SecretKey extends AbstractPacket implements SecretKeyPacketInterface
     }
 
     private static function readKeyMaterial(
-        string $bytes,
+        #[\SensitiveParameter] string $bytes,
         PublicKey $publicKey,
     ): KeyMaterialInterface {
-        $keyMaterial = match ($publicKey->getKeyAlgorithm()) {
-            KeyAlgorithm::RsaEncryptSign,
-            KeyAlgorithm::RsaEncrypt,
-            KeyAlgorithm::RsaSign
-                => Key\RSASecretKeyMaterial::fromBytes(
-                $bytes,
-                $publicKey->getKeyMaterial(),
-            ),
-            KeyAlgorithm::ElGamal => Key\ElGamalSecretKeyMaterial::fromBytes(
-                $bytes,
-                $publicKey->getKeyMaterial(),
-            ),
-            KeyAlgorithm::Dsa => Key\DSASecretKeyMaterial::fromBytes(
-                $bytes,
-                $publicKey->getKeyMaterial(),
-            ),
-            KeyAlgorithm::Ecdh => Key\ECDHSecretKeyMaterial::fromBytes(
-                $bytes,
-                $publicKey->getKeyMaterial(),
-            ),
-            KeyAlgorithm::EcDsa => Key\ECDSASecretKeyMaterial::fromBytes(
-                $bytes,
-                $publicKey->getKeyMaterial(),
-            ),
-            KeyAlgorithm::EdDsaLegacy
-                => Key\EdDSALegacySecretKeyMaterial::fromBytes(
-                $bytes,
-                $publicKey->getKeyMaterial(),
-            ),
-            KeyAlgorithm::X25519 => Key\MontgomerySecretKeyMaterial::fromBytes(
-                substr($bytes, 0, MontgomeryCurve::Curve25519->payloadSize()),
-                $publicKey->getKeyMaterial(),
-            ),
-            KeyAlgorithm::X448 => Key\MontgomerySecretKeyMaterial::fromBytes(
-                substr($bytes, 0, MontgomeryCurve::Curve448->payloadSize()),
-                $publicKey->getKeyMaterial(),
-            ),
-            KeyAlgorithm::Ed25519 => Key\EdDSASecretKeyMaterial::fromBytes(
-                $bytes,
-                $publicKey->getKeyMaterial(),
-                EdDsaCurve::Ed25519,
-            ),
-            KeyAlgorithm::MlKem768X25519
-                => Key\MlKem768X25519SecretKeyMaterial::fromBytes(
-                $bytes,
-                $publicKey->getKeyMaterial(),
-            ),
-            KeyAlgorithm::Ed448 => Key\EdDSASecretKeyMaterial::fromBytes(
-                $bytes,
-                $publicKey->getKeyMaterial(),
-                EdDsaCurve::Ed448,
-            ),
-            KeyAlgorithm::MlDsa65Ed25519 => Key\MlDSASecretKeyMaterial::fromBytes(
-                $bytes,
-                $publicKey->getKeyMaterial(),
-            ),
-            KeyAlgorithm::MlDsa87Ed448 => Key\MlDSASecretKeyMaterial::fromBytes(
-                $bytes,
-                $publicKey->getKeyMaterial(),
-            ),
-            KeyAlgorithm::SlhDsaShake128s => Key\SlhDSASecretKeyMaterial::fromBytes(
-                $bytes,
-                SlhDsaAlgorithm::SlhDsaShake128s,
-                $publicKey->getKeyMaterial(),
-            ),
-            KeyAlgorithm::SlhDsaShake128f => Key\SlhDSASecretKeyMaterial::fromBytes(
-                $bytes,
-                SlhDsaAlgorithm::SlhDsaShake128f,
-                $publicKey->getKeyMaterial(),
-            ),
-            KeyAlgorithm::SlhDsaShake256s => Key\SlhDSASecretKeyMaterial::fromBytes(
-                $bytes,
-                SlhDsaAlgorithm::SlhDsaShake256s,
-                $publicKey->getKeyMaterial(),
-            ),
-            KeyAlgorithm::MlKem768X25519 => Key\MlKemSecretKeyMaterial::fromBytes(
-                $bytes,
-                $publicKey->getKeyMaterial(),
-            ),
-            KeyAlgorithm::MlKem1024X448 => Key\MlKemSecretKeyMaterial::fromBytes(
-                $bytes,
-                $publicKey->getKeyMaterial(),
-            ),
-            default => throw new \RuntimeException(
-                "Key algorithm {$publicKey->getKeyAlgorithm()->name} is unsupported.",
-            ),
-        };
-        if (!$keyMaterial->isValid()) {
-            throw new \RuntimeException("Key material is not consistent.");
+        try {
+            $keyMaterial = match ($publicKey->getKeyAlgorithm()) {
+                KeyAlgorithm::RsaEncryptSign,
+                KeyAlgorithm::RsaEncrypt,
+                KeyAlgorithm::RsaSign
+                    => Key\RSASecretKeyMaterial::fromBytes(
+                    $bytes,
+                    $publicKey->getKeyMaterial(),
+                ),
+                KeyAlgorithm::ElGamal => Key\ElGamalSecretKeyMaterial::fromBytes(
+                    $bytes,
+                    $publicKey->getKeyMaterial(),
+                ),
+                KeyAlgorithm::Dsa => Key\DSASecretKeyMaterial::fromBytes(
+                    $bytes,
+                    $publicKey->getKeyMaterial(),
+                ),
+                KeyAlgorithm::Ecdh => Key\ECDHSecretKeyMaterial::fromBytes(
+                    $bytes,
+                    $publicKey->getKeyMaterial(),
+                ),
+                KeyAlgorithm::EcDsa => Key\ECDSASecretKeyMaterial::fromBytes(
+                    $bytes,
+                    $publicKey->getKeyMaterial(),
+                ),
+                KeyAlgorithm::EdDsaLegacy
+                    => Key\EdDSALegacySecretKeyMaterial::fromBytes(
+                    $bytes,
+                    $publicKey->getKeyMaterial(),
+                ),
+                KeyAlgorithm::X25519 => Key\MontgomerySecretKeyMaterial::fromBytes(
+                    substr($bytes, 0, MontgomeryCurve::Curve25519->payloadSize()),
+                    $publicKey->getKeyMaterial(),
+                ),
+                KeyAlgorithm::X448 => Key\MontgomerySecretKeyMaterial::fromBytes(
+                    substr($bytes, 0, MontgomeryCurve::Curve448->payloadSize()),
+                    $publicKey->getKeyMaterial(),
+                ),
+                KeyAlgorithm::Ed25519 => Key\EdDSASecretKeyMaterial::fromBytes(
+                    $bytes,
+                    $publicKey->getKeyMaterial(),
+                    EdDsaCurve::Ed25519,
+                ),
+                KeyAlgorithm::MlKem768X25519
+                    => Key\MlKem768X25519SecretKeyMaterial::fromBytes(
+                    $bytes,
+                    $publicKey->getKeyMaterial(),
+                ),
+                KeyAlgorithm::Ed448 => Key\EdDSASecretKeyMaterial::fromBytes(
+                    $bytes,
+                    $publicKey->getKeyMaterial(),
+                    EdDsaCurve::Ed448,
+                ),
+                KeyAlgorithm::MlDsa65Ed25519 => Key\MlDSASecretKeyMaterial::fromBytes(
+                    $bytes,
+                    $publicKey->getKeyMaterial(),
+                ),
+                KeyAlgorithm::MlDsa87Ed448 => Key\MlDSASecretKeyMaterial::fromBytes(
+                    $bytes,
+                    $publicKey->getKeyMaterial(),
+                ),
+                KeyAlgorithm::SlhDsaShake128s => Key\SlhDSASecretKeyMaterial::fromBytes(
+                    $bytes,
+                    SlhDsaAlgorithm::SlhDsaShake128s,
+                    $publicKey->getKeyMaterial(),
+                ),
+                KeyAlgorithm::SlhDsaShake128f => Key\SlhDSASecretKeyMaterial::fromBytes(
+                    $bytes,
+                    SlhDsaAlgorithm::SlhDsaShake128f,
+                    $publicKey->getKeyMaterial(),
+                ),
+                KeyAlgorithm::SlhDsaShake256s => Key\SlhDSASecretKeyMaterial::fromBytes(
+                    $bytes,
+                    SlhDsaAlgorithm::SlhDsaShake256s,
+                    $publicKey->getKeyMaterial(),
+                ),
+                KeyAlgorithm::MlKem768X25519 => Key\MlKemSecretKeyMaterial::fromBytes(
+                    $bytes,
+                    $publicKey->getKeyMaterial(),
+                ),
+                KeyAlgorithm::MlKem1024X448 => Key\MlKemSecretKeyMaterial::fromBytes(
+                    $bytes,
+                    $publicKey->getKeyMaterial(),
+                ),
+                default => throw new \RuntimeException(
+                    "Key algorithm {$publicKey->getKeyAlgorithm()->name} is unsupported.",
+                ),
+            };
+            if (!$keyMaterial->isValid()) {
+                throw new \RuntimeException("Key material is not consistent.");
+            }
+        } catch (\Throwable $e) {
+            // The key material can stand in the arguments of the trace of
+            // an exception from below, also from a library that does not
+            // mark them. Give its class and message without that trace.
+            throw self::withoutTrace($e);
         }
         return $keyMaterial;
+    }
+
+    /**
+     * An exception of the same class and message, without the trace and the
+     * previous exception of the given one.
+     *
+     * @param \Throwable $e
+     * @return \Throwable
+     */
+    private static function withoutTrace(
+        #[\SensitiveParameter] \Throwable $e,
+    ): \Throwable
+    {
+        try {
+            return new ($e::class)($e->getMessage());
+        } catch (\Throwable) {
+            return new \RuntimeException($e->getMessage());
+        }
     }
 }

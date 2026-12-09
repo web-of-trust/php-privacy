@@ -49,7 +49,7 @@ class RSASecretKeyMaterial implements SecretKeyMaterialInterface
      * @return self
      */
     public static function fromBytes(
-        string $bytes,
+        #[\SensitiveParameter] string $bytes,
         KeyMaterialInterface $publicMaterial,
     ): self {
         $exponent = Helper::readMPI($bytes);

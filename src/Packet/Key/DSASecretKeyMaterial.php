@@ -49,7 +49,7 @@ class DSASecretKeyMaterial implements SecretKeyMaterialInterface
      * @return self
      */
     public static function fromBytes(
-        string $bytes,
+        #[\SensitiveParameter] string $bytes,
         KeyMaterialInterface $publicMaterial,
     ): self {
         $privateKey = DSA::loadPrivateKey([

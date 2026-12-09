@@ -303,7 +303,7 @@ class IDEA extends BlockCipher
      */
     private static function generateWorkingKey(
         bool $forEncryption,
-        string $key,
+        #[\SensitiveParameter] string $key,
     ): array {
         if ($forEncryption) {
             return self::expandKey($key);
