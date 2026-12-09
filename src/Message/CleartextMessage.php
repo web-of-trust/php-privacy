@@ -100,7 +100,7 @@ class CleartextMessage implements CleartextMessageInterface
             new PacketList(
                 array_map(
                     fn($key) => SignaturePacket::createLiteralData(
-                        $key->getSecretKeyPacket(),
+                        $key->getSigningKeyPacket(time: $time),
                         // The cleartext signature framework ignores
                         // trailing whitespace (RFC 9580, section 7).
                         LiteralData::fromText(
