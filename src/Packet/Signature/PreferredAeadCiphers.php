@@ -38,6 +38,28 @@ class PreferredAeadCiphers extends SignatureSubpacket
     }
 
     /**
+     * Get the preferred pairs of symmetric and AEAD algorithm, in order of
+     * preference; pairs with an algorithm that is not known are left out.
+     *
+     * @return array
+     */
+    public function getPreferredCiphers(): array
+    {
+        $ciphers = [];
+        foreach (str_split($this->getData(), 2) as $pair) {
+            if (strlen($pair) !== 2) {
+                continue;
+            }
+            $symmetric = SymmetricAlgorithm::tryFrom(ord($pair[0]));
+            $aead = AeadAlgorithm::tryFrom(ord($pair[1]));
+            if ($symmetric !== null && $aead !== null) {
+                $ciphers[] = [$symmetric, $aead];
+            }
+        }
+        return $ciphers;
+    }
+
+    /**
      * Get preferred aeads by given symmetric
      *
      * @param SymmetricAlgorithm $symmetric

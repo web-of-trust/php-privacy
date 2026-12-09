@@ -43,9 +43,14 @@ class PreferredHashAlgorithms extends SignatureSubpacket
      */
     public function getPreferences(): array
     {
-        return array_map(
-            static fn($pref) => HashAlgorithm::from(ord($pref)),
-            str_split($this->getData()),
+        // Algorithms that are not known are left out.
+        return array_values(
+            array_filter(
+                array_map(
+                    static fn($pref) => HashAlgorithm::tryFrom(ord($pref)),
+                    str_split($this->getData()),
+                ),
+            ),
         );
     }
 }

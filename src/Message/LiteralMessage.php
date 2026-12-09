@@ -9,7 +9,7 @@
 namespace OpenPGP\Message;
 
 use DateTimeInterface;
-use OpenPGP\Common\{Armor, Config};
+use OpenPGP\Common\{Armor, Config, Helper};
 use OpenPGP\Enum\{
     AeadAlgorithm,
     ArmorType,
@@ -147,6 +147,55 @@ class LiteralMessage extends AbstractMessage implements
         ) {
             // AES-256 with post-quantum keys (RFC 9980, section 7.1).
             $symmetric = SymmetricAlgorithm::Aes256;
+        }
+
+        // With version 2 SEIPD, the pair of symmetric and AEAD algorithm
+        // is chosen from the preferred pairs that every key lists
+        // (RFC 9580, section 5.2.3.15).
+        $aeadKeys = array_filter(
+            $encryptionKeys,
+            static fn($key) => $key->aeadSupported(),
+        );
+        if (
+            !empty($encryptionKeys) &&
+            count($aeadKeys) === count($encryptionKeys) &&
+            Config::getEncryptionKeySelection() !==
+                EncryptionKeySelection::PostQuantum
+        ) {
+            // Pairs this library cannot encrypt with (a cipher that is
+            // not supported for encryption, or not 16 octets per block)
+            // are left out before the choice.
+            $canEncrypt = static function (array $pair): bool {
+                try {
+                    Helper::assertSymmetric($pair[0]);
+                } catch (\RuntimeException) {
+                    return false;
+                }
+                return $pair[0]->blockSize() === 16;
+            };
+            $pairs = null;
+            foreach ($encryptionKeys as $key) {
+                $keyPairs = array_values(
+                    array_filter(
+                        method_exists($key, "getPreferredAeadCiphers")
+                            ? $key->getPreferredAeadCiphers()
+                            : [],
+                        $canEncrypt,
+                    ),
+                );
+                $pairs = $pairs === null
+                    ? $keyPairs
+                    : array_values(
+                        array_filter(
+                            $pairs,
+                            static fn($pair) => in_array($pair, $keyPairs, true),
+                        ),
+                    );
+            }
+            if (!empty($pairs)) {
+                [$pairSymmetric, $pairAead] = $pairs[0];
+                return SessionKey::produceKey($pairSymmetric, $pairAead);
+            }
         }
 
         $preferredAeads = [
