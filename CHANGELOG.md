@@ -343,7 +343,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - Raise an exception of the library for malformed packet data
 - Reject a packet that is shorter than its length header
 
-## 2.2.23 - released 2026-12-09
+## 2.2.22 - released 2026-12-09
+[Full Changelog](https://github.com/web-of-trust/php-privacy/compare/2.2.21...2.2.22)
 - Use a fixed message in testPasswordErrorIsUnchanged
 - CI: run the matrix on the PHP versions it names, add PHP 8.6
 - Add ML-KEM-768+X25519 encryption (RFC 9980, algorithm 35)
@@ -368,3 +369,4 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - Accept only a primary key binding signature as the embedded signature
 - Read the embedded signature also from the unhashed subpackets
 - Check the grammar of a signed message when it is read
+- Do not pass passphrases and secret key material as visible arguments
