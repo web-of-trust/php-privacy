@@ -9,6 +9,8 @@ digital signatures, compression, and key management.
 * PHP 8.1.x or later,
 * [phpseclib](https://github.com/phpseclib/phpseclib) library provides cryptography algorithms,
 * [Argon2](https://github.com/P-H-C/phc-winner-argon2) for Argon2 string-to-key,
+* (optional) the FFI extension and libargon2, for Argon2 string-to-key where
+  the `argon2` program cannot be used (see below),
 * (optional) for ML-KEM-768+X25519: PHP 8.6 or later with ext/sodium built
   against [libsodium](https://github.com/jedisct1/libsodium) 1.0.22 or later;
   without it, such subkeys are read but not used,
@@ -57,6 +59,27 @@ or just add it to your `composer.json` file directly.
     }
 }
 ```
+
+## Argon2 over FFI
+
+By default the Argon2 string-to-key runs the `argon2` program, or libsodium
+when the program is not found (libsodium supports only a parallelism of 1).
+The `argon2` program takes the salt as a command line argument, which cannot
+carry a zero octet. Keys and messages from others whose Argon2 salt contains a
+zero octet can therefore not be unlocked that way.
+
+`Config::setArgon2Ffi(true)` computes Argon2 with libargon2 over FFI instead:
+
+* install libargon2 (for example the package `libargon2-1` on Debian and
+  Ubuntu);
+* enable FFI in `php.ini` (`ffi.enable`), only where it is needed;
+* call `Config::setArgon2Ffi(true)`; set the library with
+  `Config::setArgon2FfiLibrary()` if it is not found as `libargon2.so.1`. The
+  library path should come from the configuration of the operator, never from
+  input.
+
+When the setting is on and FFI or the library is not available, an exception
+is thrown; there is no silent fallback.
 
 ## Configuration
 Settings such as the preferred algorithms, the RFC preset and the limits for
