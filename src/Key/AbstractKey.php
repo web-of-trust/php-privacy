@@ -258,20 +258,33 @@ abstract class AbstractKey implements KeyInterface
                 ) {
                     continue;
                 }
-                $signature = $subkey
-                    ->getLatestBindingSignature()
-                    ?->getEmbeddedSignature();
-                if ($signature instanceof EmbeddedSignature) {
+                $binding = $subkey->getLatestBindingSignature();
+                // A binding signature may carry more than one embedded
+                // signature; one primary key binding signature by the
+                // subkey is enough.
+                $embeddedSignatures = $binding instanceof Signature
+                    ? $binding->getEmbeddedSignatures()
+                    : array_filter([$binding?->getEmbeddedSignature()]);
+                if (empty($embeddedSignatures)) {
+                    if ($forSigning) {
+                        continue;
+                    }
+                    throw new \RuntimeException("Missing embedded signature.");
+                }
+                // The signature is verified with the public part of the
+                // subkey, also when it is read from a secret key.
+                $verifyKey = $subkey->getKeyPacket();
+                if ($verifyKey instanceof SecretKeyPacketInterface) {
+                    $verifyKey = $verifyKey->getPublicKey();
+                }
+                foreach ($embeddedSignatures as $signature) {
+                    if (!($signature instanceof EmbeddedSignature)) {
+                        continue;
+                    }
                     // verify embedded signature, which must be a primary key binding signature
                     $embedded = $signature->getSignature();
-                    // The signature is verified with the public part of the
-                    // subkey, also when it is read from a secret key.
-                    $verifyKey = $subkey->getKeyPacket();
-                    if ($verifyKey instanceof SecretKeyPacketInterface) {
-                        $verifyKey = $verifyKey->getPublicKey();
-                    }
                     try {
-                        $verified =
+                        if (
                             $embedded->getSignatureType() ===
                                 SignatureType::KeyBinding &&
                             $embedded->verify(
@@ -281,18 +294,13 @@ abstract class AbstractKey implements KeyInterface
                                     $subkey->getKeyPacket()->getSignBytes(),
                                 ]),
                                 $time,
-                            );
-                    } catch (\Throwable $e) {
-                        if (!$forSigning) {
-                            throw $e;
+                            )
+                        ) {
+                            return $subkey->getKeyPacket();
                         }
-                        $verified = false;
+                    } catch (\Throwable) {
+                        // Not a valid primary key binding signature; try the next.
                     }
-                    if ($verified) {
-                        return $subkey->getKeyPacket();
-                    }
-                } elseif (!$forSigning) {
-                    throw new \RuntimeException("Missing embedded signature.");
                 }
             }
         }

@@ -95,6 +95,36 @@ class Signature implements SignatureInterface
     }
 
     /**
+     * Whether the key packet carries the signature over the literal data.
+     *
+     * @param SignaturePacketInterface $packet
+     * @param KeyPacketInterface $keyPacket
+     * @param LiteralDataInterface $literalData
+     * @param DateTimeInterface $time
+     * @return bool
+     */
+    private static function carries(
+        SignaturePacketInterface $packet,
+        KeyPacketInterface $keyPacket,
+        LiteralDataInterface $literalData,
+        ?DateTimeInterface $time,
+    ): bool {
+        try {
+            return $packet->verify(
+                $keyPacket,
+                match ($packet->getSignatureType()) {
+                    SignatureType::Binary => $literalData->getData(),
+                    SignatureType::Text => $literalData->getSignBytes(),
+                    default => "",
+                },
+                $time,
+            );
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
+    /**
      * {@inheritdoc}
      */
     public function getVerificationErrors(): array
@@ -127,12 +157,42 @@ class Signature implements SignatureInterface
                 try {
                     // A signature made while the key was valid stays
                     // valid, so the key is chosen at signing time.
-                    $keyPacket = $key
-                        ->toPublic()
-                        ->getSigningKeyPacket(
-                            $packet->getIssuerKeyID(),
-                            $packet->getCreationTime() ?? $time,
-                        );
+                    // The signature may name more than one issuer
+                    // (RFC 9580, sections 5.2.3.12 and 5.2.3.35); the key
+                    // is looked up by each of them.
+                    $keyIDs =
+                        $packet instanceof \OpenPGP\Packet\Signature &&
+                        !empty($packet->getIssuerKeyIDs())
+                            ? $packet->getIssuerKeyIDs()
+                            : [$packet->getIssuerKeyID()];
+                    // If more than one of them names a signing key of
+                    // this certificate, the one that carries the
+                    // signature is taken.
+                    $lastError = null;
+                    foreach ($keyIDs as $keyID) {
+                        try {
+                            $candidate = $key
+                                ->toPublic()
+                                ->getSigningKeyPacket(
+                                    $keyID,
+                                    $packet->getCreationTime() ?? $time,
+                                );
+                        } catch (\Throwable $e) {
+                            $lastError = $e;
+                            continue;
+                        }
+                        $keyPacket ??= $candidate;
+                        if (
+                            count($keyIDs) > 1 &&
+                            self::carries($packet, $candidate, $literalData, $time)
+                        ) {
+                            $keyPacket = $candidate;
+                            break;
+                        }
+                    }
+                    if ($keyPacket === null && $lastError !== null) {
+                        throw $lastError;
+                    }
                 } catch (\Throwable $e) {
                     $this->verificationErrors[] = $e;
                 }
