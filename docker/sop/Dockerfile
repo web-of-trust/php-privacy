@@ -7,7 +7,8 @@
 # The SOP command line interface of PHP Privacy (bin/sop), built from this
 # tree. If the sodium extension of the base image lacks ML-KEM, it is rebuilt
 # against libsodium 1.0.22; once the base image provides ML-KEM, that step is
-# skipped.
+# skipped. The FFI extension is built as well, so that bin/sop can use
+# libargon2 for Argon2 S2K.
 # Build it from a git checkout, so that Composer can tell the version.
 #
 #   docker build -f docker/sop/Dockerfile -t php-privacy-sop .
@@ -20,7 +21,7 @@ ARG LIBSODIUM_SHA256=adbdd8f16149e81ac6078a03aca6fc03b592b89ef7b5ed83841c086191b
 
 RUN set -eux; \
     apt-get update; \
-    apt-get install -y --no-install-recommends $PHPIZE_DEPS argon2 git libgmp-dev libonig-dev unzip; \
+    apt-get install -y --no-install-recommends $PHPIZE_DEPS argon2 git libargon2-1 libffi-dev libffi8 libgmp-dev libonig-dev unzip; \
     if ! php -r 'exit(function_exists("sodium_crypto_kem_mlkem768_keypair") ? 0 : 1);'; then \
         curl -fsSL -o /tmp/libsodium.tar.gz "$LIBSODIUM_URL"; \
         echo "$LIBSODIUM_SHA256  /tmp/libsodium.tar.gz" | sha256sum -c -; \
@@ -35,9 +36,11 @@ RUN set -eux; \
         docker-php-ext-install -j"$(nproc)" sodium; \
         rm -rf /tmp/libsodium /tmp/libsodium.tar.gz; \
     fi; \
-    docker-php-ext-install -j"$(nproc)" gmp mbstring; \
+    docker-php-ext-configure ffi --with-ffi; \
+    docker-php-ext-install -j"$(nproc)" ffi gmp mbstring; \
     rm -rf /var/lib/apt/lists/*; \
-    php -r 'exit(function_exists("sodium_crypto_kem_mlkem768_keypair") ? 0 : 1);'
+    php -r 'exit(function_exists("sodium_crypto_kem_mlkem768_keypair") ? 0 : 1);'; \
+    php -r 'exit(class_exists("FFI") ? 0 : 1);'
 
 COPY --from=composer /usr/bin/composer /usr/bin/composer
 COPY . /opt/php-privacy
