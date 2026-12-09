@@ -29,7 +29,7 @@ class ArmorChecksumTest extends OpenPGPTestCase
     {
         Config::presetRFC4880();
         Config::setAeadProtect(false);
-        Config::setChecksumRequired(false);
+        Config::setChecksumRequired(true);
         parent::tearDown();
     }
 

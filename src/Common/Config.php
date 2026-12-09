@@ -68,7 +68,7 @@ final class Config
 
     private static bool $showComment = false;
 
-    private static bool $checksumRequired = false;
+    private static bool $checksumRequired = true;
 
     private static bool $checkMessageGrammar = true;
 
@@ -428,6 +428,9 @@ final class Config
 
     /**
      * Whether the CRC-24 checksum line is written into armored output.
+     * On by default, since some readers, for example GnuPG 2.4.4, do not
+     * read armored data without the line when the encoded data ends without
+     * padding (RFC 9580, section 6.1 allows the line for interoperability).
      * This setting only controls writing; up to 2.2.19 it also made reading
      * stricter. Armored input is never rejected because of the checksum line
      * (RFC 9580, section 6.1), and the line is never written for version 6
