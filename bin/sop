@@ -539,10 +539,12 @@ function signingKeys(array $files, array $passwordFiles): array
         foreach (readKeys(readInput($file)) as $key) {
             $key = unlock($key, $passwords);
             try {
-                $key->getSigningKeyPacket();
+                $signingKey = $key->getSigningKeyPacket();
             } catch (\Throwable) {
                 fail(KEY_CANNOT_SIGN, 'key cannot sign');
             }
+            warnIfWeakRsa($key);
+            warnIfWeakRsa($signingKey);
             $keys[] = $key;
         }
     }

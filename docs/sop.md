@@ -97,9 +97,9 @@ The exit codes follow section 8 of the draft. `bin/sop` uses these:
 
 ## Warnings
 
-`encrypt`, `verify`, `inline-verify` and `decrypt` write a warning to standard
-error when they use an RSA key of fewer than 3072 bits, or a key bound by such
-a primary key (RFC 9580, section 12.4):
+`sign`, `inline-sign`, `encrypt`, `verify`, `inline-verify` and `decrypt`
+write a warning to standard error when they use an RSA key of fewer than 3072
+bits, or a key bound by such a primary key (RFC 9580, section 12.4):
 
 ```
 sop: warning: RSA key 52305741FDBE9B85 has 2048 bits, fewer than 3072 (RFC 9580, section 12.4)

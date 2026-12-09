@@ -288,6 +288,24 @@ EOT;
         $this->assertSame('', $stderr);
     }
 
+    public function testWeakRsaSigningKeyGivesWarning()
+    {
+        $rsa = PrivateKey::generate(['Rsa <rsa@example.org>'], 'rsa-password', KeyType::Rsa, RSAKeySize::Normal);
+        $rsaKey = self::file('rsa-sign-key', $rsa->armor());
+        $password = self::file('rsa-sign-password', 'rsa-password');
+        [$code, $signature, $stderr] = self::sop(['sign', '--with-key-password', $password, $rsaKey], 'data');
+        $this->assertSame(0, $code);
+        $this->assertStringContainsString(strtoupper($rsa->getKeyID(true)), $stderr);
+
+        [$code, $signature, $stderr] = self::sop(['inline-sign', '--with-key-password', $password, $rsaKey], 'data');
+        $this->assertSame(0, $code);
+        $this->assertStringContainsString(strtoupper($rsa->getKeyID(true)), $stderr);
+
+        [$code, , $stderr] = self::sop(['sign', self::file('key', self::$key)], 'data');
+        $this->assertSame(0, $code);
+        $this->assertSame('', $stderr);
+    }
+
     public function testWeakRsaPrimaryKeyGivesWarning()
     {
         // A strong encryption subkey bound by a weak primary key.
