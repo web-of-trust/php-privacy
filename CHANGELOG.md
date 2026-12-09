@@ -370,3 +370,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - Read the embedded signature also from the unhashed subpackets
 - Check the grammar of a signed message when it is read
 - Do not pass passphrases and secret key material as visible arguments
+
+## 2.3.0 - released 2026-12-10
+[Full Changelog](https://github.com/web-of-trust/php-privacy/compare/2.2.22...2.2.23)
+- Write the armor checksum line by default
+- Add a setting to compute Argon2 with libargon2 over FFI
+- Compute the Curve25519 shared secret from the secret key as stored
+- Compute the X25519 shared secret from the secret key as stored
+- Try each decryption key for a hidden recipient
+- Do not sign or verify with DSA keys unless Config::setAllowDsa(true)
