@@ -250,6 +250,7 @@ EOT;
 
     public function testVerifyDsaSignature()
     {
+        $this->allowDsa();
         $signatureData = <<<EOT
 iHUEAREIAB0WIQQ+V5E9X2zL25Ai997jsR1kIkigkgUCZGHspQAKCRDjsR1kIkig
 kh7JAQCjdmK4wB/LZmUJef7oqpacflOg4IrvViKsB86veDD82AD/b4E2BgmJYQmP

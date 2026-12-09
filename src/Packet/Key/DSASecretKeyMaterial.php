@@ -8,7 +8,7 @@
 
 namespace OpenPGP\Packet\Key;
 
-use OpenPGP\Common\Helper;
+use OpenPGP\Common\{Config, Helper};
 use OpenPGP\Enum\HashAlgorithm;
 use OpenPGP\Type\{KeyMaterialInterface, SecretKeyMaterialInterface};
 use phpseclib4\Crypt\Common\{PrivateKey, PublicKey};
@@ -189,6 +189,14 @@ class DSASecretKeyMaterial implements SecretKeyMaterialInterface
      */
     public function sign(HashAlgorithm $hash, string $message): string
     {
+        // RFC 9580, section 12.5: "An implementation MUST NOT sign or
+        // verify using DSA keys."
+        if (!Config::allowDsa()) {
+            throw new \RuntimeException(
+                "DSA keys cannot sign (RFC 9580, section 12.5). " .
+                    "Config::setAllowDsa() turns this check off.",
+            );
+        }
         $signature = $this->privateKey
             ->withSignatureFormat("Raw")
             ->withHash(strtolower(str_replace("_", "-", $hash->name)))

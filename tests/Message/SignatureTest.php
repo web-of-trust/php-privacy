@@ -44,6 +44,7 @@ EOT;
 
     public function testVerifyDsaDetachedSignature()
     {
+        $this->allowDsa();
         $publicKey = OpenPGP::readPublicKey(
             file_get_contents("tests/Data/DsaPublicKey.asc")
         );

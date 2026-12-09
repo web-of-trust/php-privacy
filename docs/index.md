@@ -33,7 +33,9 @@ digital signatures, compression, and key management.
   [Ed25519, Ed448](https://www.rfc-editor.org/rfc/rfc8032).
 10. Support public-key algorithms, symmetric ciphers & hash algorithms
   for signature verification & message decryption (backward compatibility):
-  DSA, ElGamal, TripleDES, IDEA, CAST5, MD5, SHA-1, RIPEMD-160.
+  DSA (only with `Config::setAllowDsa(true)`, which an ElGamal subkey of
+  a DSA key needs as well), ElGamal, TripleDES, IDEA, CAST5, MD5, SHA-1,
+  RIPEMD-160.
   Signatures over MD5, SHA-1 and RIPEMD-160 are accepted only before the
   cutoff dates of the standard policy of Sequoia PGP (`Signature::verify()`).
 
@@ -48,5 +50,6 @@ Read the pages in this order:
 6. [Reading messages from others](reading-messages-from-others.md):
   the limits on compressed data and on the shape of a message,
   and how to catch the exception they throw.
+7. [SOP command line interface](sop.md): `bin/sop`, its subcommands and exit codes.
 
 Runnable scripts are in [examples](../examples/README.md).

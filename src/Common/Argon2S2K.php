@@ -72,7 +72,8 @@ class Argon2S2K implements S2KInterface
         private readonly int $memoryExponent = 16,
     ) {
         $finder = new ExecutableFinder();
-        if (empty(($this->argon2Path = $finder->find(self::ARGON2_COMMAND)))) {
+        $this->argon2Path = $finder->find(self::ARGON2_COMMAND);
+        if (!Config::argon2Ffi() && empty($this->argon2Path)) {
             if (!function_exists("sodium_crypto_pwhash")) {
                 throw new \RuntimeException(
                     "Argon2 string to key is unsupported.",
@@ -129,6 +130,9 @@ class Argon2S2K implements S2KInterface
                     ".",
             );
         }
+        if (Config::argon2Ffi()) {
+            return $this->produceKeyWithFfi($passphrase, $length);
+        }
         if (empty($this->argon2Path)) {
             return sodium_crypto_pwhash(
                 $length,
@@ -138,6 +142,13 @@ class Argon2S2K implements S2KInterface
                 1 << $this->memoryExponent + 10,
             );
         } else {
+            // A command line argument cannot carry a zero octet.
+            if (str_contains($this->salt, "\0")) {
+                throw new \RuntimeException(
+                    "The argon2 program cannot take an Argon2 salt with a zero octet. " .
+                        "Turn on Config::setArgon2Ffi() with libargon2 to use it.",
+                );
+            }
             $process = new Process([
                 $this->argon2Path,
                 $this->salt,
@@ -160,6 +171,52 @@ class Argon2S2K implements S2KInterface
                 throw $ex;
             }
         }
+    }
+
+    /**
+     * Argon2id with libargon2 over FFI (Config::argon2Ffi()).
+     *
+     * @param string $passphrase
+     * @param int $length
+     * @return string
+     */
+    private function produceKeyWithFfi(
+        #[\SensitiveParameter] string $passphrase,
+        int $length,
+    ): string {
+        if (!class_exists(\FFI::class)) {
+            throw new \RuntimeException(
+                "Argon2 over FFI is turned on, but the FFI extension is not available.",
+            );
+        }
+        try {
+            $ffi = \FFI::cdef(
+                "int argon2id_hash_raw(const uint32_t t_cost, const uint32_t m_cost, " .
+                    "const uint32_t parallelism, const void *pwd, const size_t pwdlen, " .
+                    "const void *salt, const size_t saltlen, void *hash, const size_t hashlen);",
+                Config::getArgon2FfiLibrary(),
+            );
+        } catch (\Throwable) {
+            throw new \RuntimeException(
+                "Argon2 over FFI is turned on, but libargon2 could not be loaded.",
+            );
+        }
+        $hash = $ffi->new("uint8_t[$length]");
+        $result = $ffi->argon2id_hash_raw(
+            $this->iteration,
+            1 << $this->memoryExponent,
+            $this->parallelism,
+            $passphrase,
+            strlen($passphrase),
+            $this->salt,
+            strlen($this->salt),
+            $hash,
+            $length,
+        );
+        if ($result !== 0) {
+            throw new \RuntimeException("Argon2 over FFI failed ($result).");
+        }
+        return \FFI::string($hash, $length);
     }
 
     /**

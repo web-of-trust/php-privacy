@@ -12,6 +12,8 @@ digital signatures, compression, and key management.
 * [Argon2](https://github.com/P-H-C/phc-winner-argon2) for Argon2 string-to-key,
 * [pqcrypto-compat](https://github.com/paragonie/pqcrypto_compat) for ML-DSA, ML-KEM Post-Quantum Cryptography,
 * (optional) [ext-pqcrypto](https://github.com/paragonie/ext-pqcrypto) for SLH-DSA Post-Quantum Cryptography (Stateless Hash-Based Signatures),
+* (optional) the FFI extension and libargon2, for Argon2 string-to-key where
+  the `argon2` program cannot be used (see below),
 * (optional) PHPUnit to run tests,
 
 ## Features
@@ -40,7 +42,9 @@ digital signatures, compression, and key management.
   [Ed25519, Ed448](https://www.rfc-editor.org/rfc/rfc8032).
 * Support public-key algorithms, symmetric ciphers & hash algorithms
   for signature verification & message decryption (backward compatibility):
-  DSA, ElGamal, TripleDES, IDEA, CAST5, MD5, SHA-1, RIPEMD-160.
+  DSA (only with `Config::setAllowDsa(true)`, which an ElGamal subkey of
+  a DSA key needs as well), ElGamal, TripleDES, IDEA, CAST5, MD5, SHA-1,
+  RIPEMD-160.
   Signatures over MD5, SHA-1 and RIPEMD-160 are accepted only before the
   cutoff dates of the standard policy of Sequoia PGP (`Signature::verify()`).
 
@@ -58,6 +62,27 @@ or just add it to your `composer.json` file directly.
 }
 ```
 
+## Argon2 over FFI
+
+By default the Argon2 string-to-key runs the `argon2` program, or libsodium
+when the program is not found (libsodium supports only a parallelism of 1).
+The `argon2` program takes the salt as a command line argument, which cannot
+carry a zero octet. Keys and messages from others whose Argon2 salt contains a
+zero octet can therefore not be unlocked that way.
+
+`Config::setArgon2Ffi(true)` computes Argon2 with libargon2 over FFI instead:
+
+* install libargon2 (for example the package `libargon2-1` on Debian and
+  Ubuntu);
+* enable FFI in `php.ini` (`ffi.enable`), only where it is needed;
+* call `Config::setArgon2Ffi(true)`; set the library with
+  `Config::setArgon2FfiLibrary()` if it is not found as `libargon2.so.1`. The
+  library path should come from the configuration of the operator, never from
+  input.
+
+When the setting is on and FFI or the library is not available, an exception
+is thrown; there is no silent fallback.
+
 ## Configuration
 Settings such as the preferred algorithms, the RFC preset and the limits for
 reading messages are static methods of `OpenPGP\Common\Config`. Set them once,
@@ -67,6 +92,18 @@ consider lowering the limit on decompressed data.
 See [docs/configuration.md](docs/configuration.md) for every setting and
 [docs/reading-messages-from-others.md](docs/reading-messages-from-others.md)
 for the limits.
+
+DSA keys are off by default: RFC 9580, section 12.5 says that an
+implementation must not sign or verify with them. This affects old keys
+with a DSA primary key, usually with an Elgamal subkey. Such a certificate
+is not usable by default, and a signature made with it is not verified.
+To check old DSA signatures, turn it on:
+
+```php
+use OpenPGP\Common\Config;
+
+Config::setAllowDsa(true);
+```
 
 ## Basic usage of PHP Privacy
 Sign and verify cleartext message

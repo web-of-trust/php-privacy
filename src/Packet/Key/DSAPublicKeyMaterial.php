@@ -8,7 +8,7 @@
 
 namespace OpenPGP\Packet\Key;
 
-use OpenPGP\Common\Helper;
+use OpenPGP\Common\{Config, Helper};
 use OpenPGP\Enum\HashAlgorithm;
 use OpenPGP\Type\{KeyMaterialInterface, PublicKeyMaterialInterface};
 use phpseclib4\Crypt\Common\PublicKey;
@@ -130,6 +130,11 @@ class DSAPublicKeyMaterial implements PublicKeyMaterialInterface
         string $message,
         string $signature,
     ): bool {
+        // RFC 9580, section 12.5: "An implementation MUST NOT sign or
+        // verify using DSA keys."
+        if (!Config::allowDsa()) {
+            return false;
+        }
         $r = Helper::readMPI($signature);
         $s = Helper::readMPI(substr($signature, $r->getLengthInBytes() + 2));
         return $this->publicKey

@@ -21,6 +21,9 @@
         "fakerphp/faker": "^1.23",
         "phpunit/phpunit": "^13.0"
     },
+    "bin": [
+        "bin/sop"
+    ],
     "autoload": {
         "psr-4": {
             "OpenPGP\\": "src/"

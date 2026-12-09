@@ -85,13 +85,21 @@ class PublicKeyEncryptedSessionKey extends AbstractPacket implements
 
         if ($version === self::VERSION_6) {
             $length = ord($bytes[$offset++]);
-            $keyVersion = ord($bytes[$offset++]);
-            $keyFingerprint = substr($bytes, $offset, $length - 1);
-            $offset += $length - 1;
-            $keyID =
-                $keyVersion === KeyVersion::V6->value
-                    ? substr($keyFingerprint, 0, PublicKey::KEY_ID_SIZE)
-                    : substr($keyFingerprint, 12, PublicKey::KEY_ID_SIZE);
+            if ($length === 0) {
+                // An anonymous recipient (RFC 9580, section 5.1.2): no key
+                // version and no fingerprint follow.
+                $keyVersion = 0;
+                $keyFingerprint = "";
+                $keyID = str_repeat("\x00", PublicKey::KEY_ID_SIZE);
+            } else {
+                $keyVersion = ord($bytes[$offset++]);
+                $keyFingerprint = substr($bytes, $offset, $length - 1);
+                $offset += $length - 1;
+                $keyID =
+                    $keyVersion === KeyVersion::V6->value
+                        ? substr($keyFingerprint, 0, PublicKey::KEY_ID_SIZE)
+                        : substr($keyFingerprint, 12, PublicKey::KEY_ID_SIZE);
+            }
         } else {
             $keyID = substr($bytes, $offset, PublicKey::KEY_ID_SIZE);
             $offset += PublicKey::KEY_ID_SIZE;
@@ -153,9 +161,14 @@ class PublicKeyEncryptedSessionKey extends AbstractPacket implements
     {
         $bytes = [chr($this->version)];
         if ($this->version === self::VERSION_6) {
-            $bytes[] = chr(strlen($this->keyFingerprint) + 1);
-            $bytes[] = chr($this->keyVersion);
-            $bytes[] = $this->keyFingerprint;
+            if ($this->keyVersion === 0 && $this->keyFingerprint === "") {
+                // An anonymous recipient, as read.
+                $bytes[] = chr(0);
+            } else {
+                $bytes[] = chr(strlen($this->keyFingerprint) + 1);
+                $bytes[] = chr($this->keyVersion);
+                $bytes[] = $this->keyFingerprint;
+            }
         } else {
             $bytes[] = $this->keyID;
         }

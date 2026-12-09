@@ -231,6 +231,29 @@ class ECDHSessionKeyCryptor implements SessionKeyCryptorInterface
     }
 
     /**
+     * Shared secret of Curve25519 (legacy ECDH) from the secret MPI.
+     * The MPI holds the scalar in reverse octet order (RFC 9580, section
+     * 5.5.5.6.1.1); it is padded to 32 octets and reversed here directly. A round
+     * trip through phpseclib's MontgomeryPrivate format moves a scalar whose
+     * first octet is zero by one octet, and the shared secret is wrong.
+     *
+     * @param BigInteger $d
+     * @param string $ephemeralKey
+     * @return string
+     */
+    private static function curve25519Secret(
+        #[\SensitiveParameter] BigInteger $d,
+        string $ephemeralKey,
+    ): string {
+        $scalar = strrev(str_pad($d->toBytes(), 32, "\x00", STR_PAD_LEFT));
+        try {
+            return sodium_crypto_scalarmult($scalar, $ephemeralKey);
+        } finally {
+            Helper::clearSecrets($scalar);
+        }
+    }
+
+    /**
      * Compute shared secret
      *
      * @return string

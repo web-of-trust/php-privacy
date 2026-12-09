@@ -258,7 +258,10 @@ class MontgomerySessionKeyCryptor implements SessionKeyCryptorInterface
                 try {
                     $sharedSecret = self::computeSecret(
                         $privateKey,
-                        EC::loadFormat("MontgomeryPublic", $this->ephemeralKey),
+                        EC::loadFormat(
+                            "MontgomeryPublic",
+                            $this->ephemeralKey,
+                        ),
                     );
                     $ikm = implode([
                         $this->ephemeralKey,

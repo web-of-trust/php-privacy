@@ -9,9 +9,9 @@
 namespace OpenPGP\Message;
 
 use DateTimeInterface;
-use OpenPGP\Common\{Armor, Helper};
+use OpenPGP\Common\{Armor, Config, Helper};
 use OpenPGP\Key\AbstractKey;
-use OpenPGP\Enum\{ArmorType, SignatureType};
+use OpenPGP\Enum\{ArmorType, KeyAlgorithm, SignatureType};
 use OpenPGP\Packet\{LiteralData, PacketList};
 use OpenPGP\Type\{
     CleartextMessageInterface,
@@ -193,6 +193,18 @@ class Signature implements SignatureInterface
                             $dataToVerify,
                             $time,
                         );
+                        // RFC 9580, section 12.5: "An implementation MUST NOT
+                        // sign or verify using DSA keys."
+                        if (
+                            !$isVerified &&
+                            $keyPacket->getKeyAlgorithm() === KeyAlgorithm::Dsa &&
+                            !Config::allowDsa()
+                        ) {
+                            throw new \RuntimeException(
+                                "DSA keys cannot verify (RFC 9580, section 12.5). " .
+                                    "Turn on Config::setAllowDsa() to check old DSA signatures.",
+                            );
+                        }
                     } catch (\Throwable $e) {
                         $this->verificationErrors[] = $e;
                         $verificationError = $e->getMessage();
