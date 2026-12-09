@@ -93,11 +93,12 @@ class AeadEncryptedData extends AbstractPacket implements
      * @return self
      */
     public static function encryptPackets(
-        string $key,
+        #[\SensitiveParameter] string $key,
         PacketListInterface $packetList,
         SymmetricAlgorithm $symmetric = SymmetricAlgorithm::Aes256,
     ): self {
         Helper::assertSymmetric($symmetric);
+        self::assertKeyLength($key, $symmetric);
 
         $aead = Config::getPreferredAead();
         $chunkSize = Config::getAeadChunkSize();
@@ -169,12 +170,13 @@ class AeadEncryptedData extends AbstractPacket implements
      * {@inheritdoc}
      */
     public function decrypt(
-        string $key,
+        #[\SensitiveParameter] string $key,
         SymmetricAlgorithm $symmetric = SymmetricAlgorithm::Aes256,
     ): self {
         if ($this->packetList instanceof PacketListInterface) {
             return $this;
         } else {
+            self::assertKeyLength($key, $this->symmetric);
             $length = strlen($this->encrypted);
             $data = substr(
                 $this->encrypted,
@@ -223,7 +225,7 @@ class AeadEncryptedData extends AbstractPacket implements
      */
     private static function crypt(
         string $fn,
-        string $key,
+        #[\SensitiveParameter] string $key,
         string $data,
         string $finalChunk = "",
         SymmetricAlgorithm $symmetric = SymmetricAlgorithm::Aes256,

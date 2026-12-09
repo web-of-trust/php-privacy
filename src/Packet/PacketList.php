@@ -49,7 +49,7 @@ class PacketList implements PacketListInterface
      * @param string $bytes
      * @return self
      */
-    public static function decode(string $bytes): self
+    public static function decode(#[\SensitiveParameter] string $bytes): self
     {
         if (self::$decoding === 0) {
             CompressedData::startDecompression();
@@ -86,7 +86,7 @@ class PacketList implements PacketListInterface
      */
     private static int $decoding = 0;
 
-    private static function decodePackets(string $bytes): self
+    private static function decodePackets(#[\SensitiveParameter] string $bytes): self
     {
         $packets = [];
         $offset = 0;

@@ -81,7 +81,7 @@ class EncryptedMessage extends AbstractMessage implements
     public static function decryptSessionKey(
         PacketListInterface $packetList,
         array $decryptionKeys,
-        array $passwords,
+        #[\SensitiveParameter] array $passwords,
     ): SessionKeyInterface {
         $eskPackets = $packetList->whereType(
             EncryptedSessionKeyInterface::class,
@@ -202,7 +202,7 @@ class EncryptedMessage extends AbstractMessage implements
      */
     public function decrypt(
         array $decryptionKeys = [],
-        array $passwords = [],
+        #[\SensitiveParameter] array $passwords = [],
     ): LiteralMessageInterface {
         $decryptionKeys = array_filter(
             $decryptionKeys,

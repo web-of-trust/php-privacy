@@ -119,7 +119,7 @@ class Argon2S2K implements S2KInterface
     /**
      * {@inheritdoc}
      */
-    public function produceKey(string $passphrase, int $length): string
+    public function produceKey(#[\SensitiveParameter] string $passphrase, int $length): string
     {
         if ($this->memoryExponent > Config::getMaxArgon2MemoryExponent()) {
             throw new \RuntimeException(

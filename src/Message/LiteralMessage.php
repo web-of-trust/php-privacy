@@ -228,7 +228,7 @@ class LiteralMessage extends AbstractMessage implements
     public static function encryptSessionKey(
         SessionKeyInterface $sessionKey,
         array $encryptionKeys = [],
-        array $passwords = [],
+        #[\SensitiveParameter] array $passwords = [],
     ): PacketListInterface {
         if (empty($encryptionKeys) && empty($passwords)) {
             throw new \InvalidArgumentException(
@@ -392,7 +392,7 @@ class LiteralMessage extends AbstractMessage implements
      */
     public function encrypt(
         array $encryptionKeys = [],
-        array $passwords = [],
+        #[\SensitiveParameter] array $passwords = [],
         SymmetricAlgorithm $symmetric = SymmetricAlgorithm::Aes256,
     ): EncryptedMessageInterface {
         $encryptionKeys = array_filter(

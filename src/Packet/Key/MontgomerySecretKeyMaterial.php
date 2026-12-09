@@ -39,7 +39,7 @@ class MontgomerySecretKeyMaterial implements
      * @return self
      */
     public function __construct(
-        private readonly string $secret,
+        #[\SensitiveParameter] private readonly string $secret,
         private readonly KeyMaterialInterface $publicMaterial,
     ) {
         $this->privateKey = EC::loadPrivateKeyFormat(
@@ -56,7 +56,7 @@ class MontgomerySecretKeyMaterial implements
      * @return self
      */
     public static function fromBytes(
-        string $bytes,
+        #[\SensitiveParameter] string $bytes,
         KeyMaterialInterface $publicMaterial,
         MontgomeryCurve $curve = MontgomeryCurve::Curve25519,
     ): self {

@@ -30,7 +30,7 @@ class PacketReader
      */
     public function __construct(
         private readonly ?PacketTag $tag,
-        private readonly string $data = "",
+        #[\SensitiveParameter] private readonly string $data = "",
         private readonly int $length = 0,
     ) {}
 
@@ -71,7 +71,7 @@ class PacketReader
      * @param int $offset
      * @return self
      */
-    public static function read(string $bytes, int $offset = 0): self
+    public static function read(#[\SensitiveParameter] string $bytes, int $offset = 0): self
     {
         $start = $offset;
         if (

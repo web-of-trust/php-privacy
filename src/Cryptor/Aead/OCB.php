@@ -59,7 +59,7 @@ final class OCB implements AeadCipher
      * @return self
      */
     public function __construct(
-        string $key,
+        #[\SensitiveParameter] string $key,
         SymmetricAlgorithm $symmetric = SymmetricAlgorithm::Aes256,
     ) {
         if ($symmetric->blockSize() !== self::BLOCK_LENGTH) {

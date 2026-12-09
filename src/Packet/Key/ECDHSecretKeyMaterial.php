@@ -31,7 +31,7 @@ class ECDHSecretKeyMaterial extends ECSecretKeyMaterial
      * @return self
      */
     public static function fromBytes(
-        string $bytes,
+        #[\SensitiveParameter] string $bytes,
         KeyMaterialInterface $publicMaterial,
     ): self {
         return new self(Helper::readMPI($bytes), $publicMaterial);

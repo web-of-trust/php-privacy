@@ -50,7 +50,7 @@ final class EAX implements AeadCipher
      * @return self
      */
     public function __construct(
-        private readonly string $key,
+        #[\SensitiveParameter] private readonly string $key,
         SymmetricAlgorithm $symmetric = SymmetricAlgorithm::Aes256,
     ) {
         $this->cipher = $symmetric->cipherEngine(self::CIPHER_MODE);

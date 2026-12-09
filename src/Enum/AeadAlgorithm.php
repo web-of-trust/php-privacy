@@ -80,7 +80,7 @@ enum AeadAlgorithm: int
      * @return AeadCipher
      */
     public function cipherEngine(
-        string $key,
+        #[\SensitiveParameter] string $key,
         SymmetricAlgorithm $symmetric = SymmetricAlgorithm::Aes128,
     ): AeadCipher {
         return match ($this) {
