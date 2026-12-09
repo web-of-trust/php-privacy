@@ -1,0 +1,124 @@
+# SOP command line interface
+
+`bin/sop` implements the Stateless OpenPGP command line interface
+([draft-dkg-openpgp-stateless-cli-16](https://datatracker.ietf.org/doc/draft-dkg-openpgp-stateless-cli/))
+on top of PHP Privacy. Installed with Composer, it is available as
+`vendor/bin/sop`. It needs the mbstring extension; without it, `sop` stops
+with exit code 1 and says so.
+
+A Docker image with all extensions is described in
+[docker/sop/README.md](../docker/sop/README.md).
+
+## Invocation
+
+```sh
+vendor/bin/sop generate-key "Alice <alice@example.org>" > alice.key
+vendor/bin/sop extract-cert < alice.key > alice.cert
+echo "Hello" | vendor/bin/sop sign alice.key > hello.sig
+echo "Hello" | vendor/bin/sop verify hello.sig alice.cert
+echo "Hello" | vendor/bin/sop encrypt alice.cert > hello.asc
+vendor/bin/sop decrypt alice.key < hello.asc
+```
+
+Data is read from standard input and written to standard output. Keys,
+certificates, signatures and passwords are given as file names. Instead of a
+file name, `@ENV:NAME` reads an environment variable and `@FD:n` reads a file
+descriptor (section 7.1 of the draft). An output given by name (for example
+`--verifications-out`) must not exist yet; `@FD:n` is allowed there too.
+
+## Subcommands
+
+| subcommand | options |
+|---|---|
+| `version` | `--backend`, `--extended`, `--sop-spec`, `--sopv` |
+| `list-profiles` | the subcommand, for example `list-profiles generate-key` |
+| `generate-key` | `--profile`, `--with-key-password`, `--signing-only`, `--no-armor`, one or more user IDs |
+| `extract-cert` | `--no-armor` |
+| `sign` | `--as=binary\|text`, `--with-key-password`, `--micalg-out`, `--no-armor` |
+| `verify` | `--not-before`, `--not-after` |
+| `encrypt` | `--as=binary\|text`, `--with-password`, `--sign-with`, `--with-key-password`, `--profile`, `--no-armor` |
+| `decrypt` | `--with-password`, `--with-key-password`, `--with-session-key`, `--session-key-out`, `--verify-with`, `--verifications-out`, `--verify-not-before`, `--verify-not-after` |
+| `inline-sign` | `--as=binary\|text\|clearsigned`, `--with-key-password`, `--no-armor` |
+| `inline-verify` | `--not-before`, `--not-after`, `--verifications-out` |
+| `armor` | `--label` (accepted, the label comes from the data) |
+| `dearmor` | |
+
+Any other subcommand exits with UNSUPPORTED_SUBCOMMAND (69), an unknown option
+with UNSUPPORTED_OPTION (37).
+
+Notes on the subcommands:
+
+- `version` shows the version of PHP Privacy as recorded by Composer.
+  `--extended` adds the versions of PHP, libsodium and OpenSSL.
+- `generate-key` offers two profiles: `rfc4880` (the default; EdDSA and ECDH
+  over Curve25519, v4 key) and `rfc9580` (Ed25519 and X25519, v6 key). A key
+  without a user ID is not supported. User IDs must be UTF-8 text.
+- A KEYS or CERTS input may hold several keys, also as several armored blocks.
+- `verify` checks each signature packet on its own: a text signature over the
+  data with line endings converted to CR LF, a binary signature over the bytes
+  as given. Without `--not-after`, signatures made after the current time do
+  not count.
+- Passwords for `encrypt` are used without trailing whitespace (section 5.4.3).
+  `decrypt` tries each password on its own, as given and without trailing
+  whitespace (section 5.4.4); the same holds for key passwords (section 11.8.2).
+- `encrypt --session-key-out` is not supported.
+- `decrypt --verifications-out` and `--verify-with` go together; one without
+  the other exits with INCOMPLETE_VERIFICATION (23).
+- `armor` and `dearmor` read the packet frame only, packet header and length
+  (sections 5.5.1 and 5.5.2). They also work on packets that PHP Privacy itself
+  cannot read. The kind of armor comes from the first packet; signature packets
+  followed by another packet are armored as a message.
+
+## Exit codes
+
+The exit codes follow section 8 of the draft. `bin/sop` uses these:
+
+| code | name | when |
+|---|---|---|
+| 0 | OK | success |
+| 1 | UNSPECIFIED_FAILURE | mbstring or the Composer autoloader missing, encryption failed |
+| 3 | NO_SIGNATURE | no valid signature (`verify`, `inline-verify`) |
+| 17 | CERT_CANNOT_ENCRYPT | a certificate has no usable encryption key |
+| 19 | MISSING_ARG | a required argument is missing |
+| 23 | INCOMPLETE_VERIFICATION | `--verifications-out` without `--verify-with`, or the other way round |
+| 29 | CANNOT_DECRYPT | no key, password or session key decrypts the message |
+| 31 | PASSWORD_NOT_HUMAN_READABLE | a password is not UTF-8 |
+| 37 | UNSUPPORTED_OPTION | unknown option or unsupported value |
+| 41 | BAD_DATA | input is not what the subcommand expects |
+| 53 | EXPECTED_TEXT | text input or a user ID is not UTF-8 |
+| 59 | OUTPUT_EXISTS | an output file exists already |
+| 61 | MISSING_INPUT | an input file or environment variable is missing |
+| 67 | KEY_IS_PROTECTED | a key is locked and no password unlocks it |
+| 69 | UNSUPPORTED_SUBCOMMAND | unknown subcommand |
+| 71 | UNSUPPORTED_SPECIAL_PREFIX | unknown `@` prefix, or `@ENV:` used for an output |
+| 79 | KEY_CANNOT_SIGN | a key cannot sign |
+| 83 | INCOMPATIBLE_OPTIONS | `inline-sign --as=clearsigned` with `--no-armor` |
+| 89 | UNSUPPORTED_PROFILE | unknown profile |
+
+## Warnings
+
+`encrypt`, `verify`, `inline-verify` and `decrypt` write a warning to standard
+error when they use an RSA key of fewer than 3072 bits, or a key bound by such
+a primary key (RFC 9580, section 12.4):
+
+```
+sop: warning: RSA key 52305741FDBE9B85 has 2048 bits, fewer than 3072 (RFC 9580, section 12.4)
+```
+
+The operation itself goes ahead, and each key is named once.
+
+## The OpenPGP interoperability test suite
+
+The [OpenPGP interoperability test suite](https://gitlab.com/sequoia-pgp/openpgp-interoperability-test-suite)
+runs SOP implementations against each other. `bin/sop` implements the
+subcommands the suite uses. To include PHP Privacy in a local run, add a
+driver with the path to an executable `bin/sop` to the configuration of the
+suite:
+
+```json
+{ "drivers": [ { "path": "/path/to/php-privacy/bin/sop" } ] }
+```
+
+The suite passes inputs as file names, often from a process substitution
+(`/dev/fd/...`). A driver that runs the Docker image must therefore make these
+inputs visible inside the container; running `bin/sop` directly avoids that.
