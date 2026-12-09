@@ -463,6 +463,26 @@ function selectProfile(?string $profile, array $profiles): string
     return $profile;
 }
 
+/**
+ * Turns on Argon2 over FFI with libargon2 (Config::setArgon2Ffi()) when the FFI
+ * extension can load the library. Only that path takes every Argon2 salt,
+ * including one with a zero octet, and a parallelism above one; without it the
+ * library falls back to libsodium or the argon2 program.
+ */
+function useArgon2Ffi(): bool
+{
+    if (!class_exists(\FFI::class)) {
+        return false;
+    }
+    try {
+        \FFI::cdef('', Config::getArgon2FfiLibrary());
+    } catch (\Throwable) {
+        return false;
+    }
+    Config::setArgon2Ffi(true);
+    return true;
+}
+
 /** The installed version of PHP Privacy, as recorded by Composer. */
 function installedVersion(): string
 {
@@ -493,7 +513,8 @@ function cmdVersion(array $args): string
         return $head
             . 'PHP ' . PHP_VERSION . "\n"
             . 'libsodium ' . (defined('SODIUM_LIBRARY_VERSION') ? SODIUM_LIBRARY_VERSION : '-') . "\n"
-            . OPENSSL_VERSION_TEXT . "\n";
+            . OPENSSL_VERSION_TEXT . "\n"
+            . 'Argon2 over FFI: ' . (Config::argon2Ffi() ? 'yes' : 'no') . "\n";
     }
     return $head;
 }
@@ -992,6 +1013,7 @@ $args = array_slice($argv, 1);
 $subcommand = array_shift($args) ?? '';
 try {
     Config::setShowVersion(false);
+    useArgon2Ffi();
     $out = match ($subcommand) {
         'version' => cmdVersion($args),
         'list-profiles' => cmdListProfiles($args),

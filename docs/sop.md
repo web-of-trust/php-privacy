@@ -49,7 +49,12 @@ with UNSUPPORTED_OPTION (37).
 Notes on the subcommands:
 
 - `version` shows the version of PHP Privacy as recorded by Composer.
-  `--extended` adds the versions of PHP, libsodium and OpenSSL.
+  `--extended` adds the versions of PHP, libsodium and OpenSSL, and whether
+  Argon2 runs over FFI.
+- If the FFI extension can load libargon2 (`Config::getArgon2FfiLibrary()`),
+  `bin/sop` computes Argon2 with it (`Config::setArgon2Ffi()`). Only that way
+  takes every Argon2 salt, also one with a zero octet, with a parallelism
+  above one.
 - `generate-key` offers two profiles: `rfc4880` (the default; EdDSA and ECDH
   over Curve25519, v4 key) and `rfc9580` (Ed25519 and X25519, v6 key). A key
   without a user ID is not supported. User IDs must be UTF-8 text.
