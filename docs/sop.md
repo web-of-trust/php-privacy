@@ -53,6 +53,9 @@ Notes on the subcommands:
 - `generate-key` offers two profiles: `rfc4880` (the default; EdDSA and ECDH
   over Curve25519, v4 key) and `rfc9580` (Ed25519 and X25519, v6 key). A key
   without a user ID is not supported. User IDs must be UTF-8 text.
+- `encrypt` offers two profiles: `rfc4880` (the default; SEIPD v2 only if
+  every certificate supports it, SKESK v4 for passwords) and `rfc9580` (also
+  SKESK v6 and SEIPD v2 for data encrypted only with a password).
 - A KEYS or CERTS input may hold several keys, also as several armored blocks.
 - `verify` checks each signature packet on its own: a text signature over the
   data with line endings converted to CR LF, a binary signature over the bytes

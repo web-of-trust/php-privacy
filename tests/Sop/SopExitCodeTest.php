@@ -98,7 +98,7 @@ EOT;
     {
         $this->assertExit(89, ['generate-key', '--profile', 'unknown', 'Bob <bob@example.org>']);
         $this->assertExit(0, ['list-profiles', 'generate-key']);
-        $this->assertExit(89, ['list-profiles', 'encrypt']);
+        $this->assertExit(89, ['list-profiles', 'sign']);
         $this->assertExit(0, ['generate-key', '--profile', 'rfc9580', 'Bob <bob@example.org>']);
     }
 

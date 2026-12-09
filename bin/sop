@@ -445,6 +445,13 @@ const KEY_PROFILES = [
     'rfc9580' => 'Ed25519 and X25519, v6 key (RFC 9580)',
 ];
 
+// The default follows the recipients: SEIPD v2 only if every certificate supports it.
+// rfc9580 also protects data encrypted only with a password with SKESK v6 and SEIPD v2.
+const ENCRYPT_PROFILES = [
+    'rfc4880' => 'SEIPD v1 unless every certificate supports v2; SKESK v4 for passwords',
+    'rfc9580' => 'SEIPD v2 (AEAD) where the certificates allow it; SKESK v6 for passwords (RFC 9580)',
+];
+
 function selectProfile(?string $profile, array $profiles): string
 {
     if ($profile === null || $profile === 'default') {
@@ -496,8 +503,8 @@ function cmdListProfiles(array $args): string
     [, $positional] = parseArgs($args, [], []);
     $profiles = match ($positional[0] ?? '') {
         'generate-key' => KEY_PROFILES,
+        'encrypt' => ENCRYPT_PROFILES,
         '' => fail(MISSING_ARG, 'list-profiles needs a subcommand'),
-        // encrypt chooses SEIPD v1 or v2 from the recipients' features, there is nothing to select
         default => fail(UNSUPPORTED_PROFILE, 'no profiles for ' . $positional[0]),
     };
     $out = '';
@@ -721,9 +728,9 @@ function cmdEncrypt(array $args): string
     if (!in_array($as, ['binary', 'text'], true)) {
         fail(UNSUPPORTED_OPTION, "--as=$as");
     }
-    $profile = last($options, 'profile');
-    if ($profile !== null && $profile !== 'default') {
-        fail(UNSUPPORTED_PROFILE, "unknown profile: $profile");
+    if (selectProfile(last($options, 'profile'), ENCRYPT_PROFILES) === 'rfc9580') {
+        Config::presetRFC9580();
+        Config::setAeadProtect(true);
     }
     // Trailing whitespace is stripped from passwords used for encryption (section 5.4.3 of the draft).
     $passwords = array_map(static fn (string $file) => rtrim(readPassword($file)), $options['with-password'] ?? []);
