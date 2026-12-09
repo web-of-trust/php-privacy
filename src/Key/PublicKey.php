@@ -9,8 +9,8 @@
 namespace OpenPGP\Key;
 
 use OpenPGP\Common\Armor;
-use OpenPGP\Enum\{ArmorType, PacketTag};
-use OpenPGP\Packet\PacketList;
+use OpenPGP\Enum\{ArmorType, KeyVersion, PacketTag};
+use OpenPGP\Packet\{PacketList, PacketReader};
 use OpenPGP\Type\{
     KeyInterface,
     PacketListInterface,
@@ -68,7 +68,7 @@ class PublicKey extends AbstractKey implements PublicKeyInterface
         }
 
         $publicKeys = [];
-        $packetList = PacketList::decode($data);
+        $packetList = PacketList::decode(self::withoutUnknownCertificates($data));
         $indexes = $packetList->indexOfTags(PacketTag::PublicKey);
         for ($i = 0, $count = count($indexes); $i < $count; $i++) {
             if (!empty($indexes[$i + 1])) {
@@ -81,6 +81,65 @@ class PublicKey extends AbstractKey implements PublicKeyInterface
             }
         }
         return $publicKeys;
+    }
+
+    /**
+     * Leave out every certificate whose primary key cannot be read (an
+     * unknown version or public-key algorithm), so that the other
+     * certificates of a bundle stay usable. The version is checked before
+     * anything behind it is read. A bundle of only such certificates is
+     * not changed, and reading it fails as before.
+     *
+     * @param string $data
+     * @return string
+     */
+    private static function withoutUnknownCertificates(string $data): string
+    {
+        $certificates = [];
+        $offset = 0;
+        $length = strlen($data);
+        while ($offset < $length) {
+            $reader = PacketReader::read($data, $offset);
+            $packet = substr($data, $offset, $reader->getLength());
+            $offset += $reader->getLength();
+            if ($reader->getTag() === PacketTag::PublicKey || empty($certificates)) {
+                $certificates[] = [
+                    $reader->getTag(),
+                    $packet,
+                    "",
+                    ord($reader->getData()[0] ?? "\x00"),
+                ];
+            } else {
+                $certificates[array_key_last($certificates)][2] .= $packet;
+            }
+        }
+        $known = array_filter(
+            $certificates,
+            static function (array $certificate): bool {
+                [$tag, $primary, , $version] = $certificate;
+                if ($tag !== PacketTag::PublicKey) {
+                    return true;
+                }
+                if (KeyVersion::tryFrom($version) === null) {
+                    return false;
+                }
+                try {
+                    PacketList::decode($primary);
+                    return true;
+                } catch (\Throwable) {
+                    return false;
+                }
+            },
+        );
+        if (empty($known)) {
+            return $data;
+        }
+        return implode(
+            array_map(
+                static fn(array $certificate) => $certificate[1] . $certificate[2],
+                $known,
+            ),
+        );
     }
 
     /**
