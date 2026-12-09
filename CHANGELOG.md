@@ -379,3 +379,5 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - Compute the X25519 shared secret from the secret key as stored
 - Try each decryption key for a hidden recipient
 - Do not sign or verify with DSA keys unless Config::setAllowDsa(true)
+- Give a clear exception for an Argon2 salt with a zero octet
+- Add a SOP command line interface (bin/sop)
