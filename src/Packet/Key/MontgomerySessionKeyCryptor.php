@@ -216,17 +216,24 @@ class MontgomerySessionKeyCryptor implements SessionKeyCryptorInterface
                     "packet is not AES-128, AES-192 or AES-256.",
             );
         }
-        return $this->decrypt($secretKey->getECKeyMaterial()->getECKey());
+        $keyMaterial = $secretKey->getECKeyMaterial();
+        return $this->decrypt(
+            $keyMaterial->getECKey(),
+            $keyMaterial->toBytes(),
+        );
     }
 
     /**
      * Decrypt session key by using private key
      *
      * @param EC $privateKey
+     * @param string $secret - the secret key as stored, if known
      * @return string
      */
-    private function decrypt(EC $privateKey): string
-    {
+    private function decrypt(
+        EC $privateKey,
+        #[\SensitiveParameter] string $secret = "",
+    ): string {
         $curve = $privateKey->getCurve();
         switch ($curve) {
             case MontgomeryCurve::Curve25519->name:
@@ -238,10 +245,25 @@ class MontgomerySessionKeyCryptor implements SessionKeyCryptorInterface
                 }
                 $sharedSecret = $ikm = $kek = "";
                 try {
-                    $sharedSecret = self::computeSecret(
-                        $privateKey,
-                        EC::loadFormat("MontgomeryPublic", $this->ephemeralKey),
-                    );
+                    // X25519 with the secret key as stored (RFC 7748, RFC 9580
+                    // section 5.5.5.7). A round trip through phpseclib's
+                    // MontgomeryPrivate format moves a secret key whose first
+                    // octet is zero by one octet, and the shared secret is wrong.
+                    $sharedSecret =
+                        $this->curve === MontgomeryCurve::Curve25519 &&
+                        $secret !== "" &&
+                        extension_loaded("sodium")
+                            ? sodium_crypto_scalarmult(
+                                $secret,
+                                $this->ephemeralKey,
+                            )
+                            : self::computeSecret(
+                                $privateKey,
+                                EC::loadFormat(
+                                    "MontgomeryPublic",
+                                    $this->ephemeralKey,
+                                ),
+                            );
                     $ikm = implode([
                         $this->ephemeralKey,
                         MontgomerySecretKeyMaterial::encodedPublicKey(
