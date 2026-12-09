@@ -11,7 +11,7 @@ namespace OpenPGP\Message;
 use DateTimeInterface;
 use OpenPGP\Common\{Armor, Config, Helper};
 use OpenPGP\Key\AbstractKey;
-use OpenPGP\Enum\{ArmorType, KeyAlgorithm, SignatureType};
+use OpenPGP\Enum\{ArmorType, KeyAlgorithm, RevocationReasonTag, SignatureType};
 use OpenPGP\Packet\{LiteralData, PacketList};
 use OpenPGP\Type\{
     CleartextMessageInterface,
@@ -21,6 +21,7 @@ use OpenPGP\Type\{
     PacketListInterface,
     SignatureInterface,
     SignaturePacketInterface,
+    UserInterface,
 };
 
 /**
@@ -143,13 +144,14 @@ class Signature implements SignatureInterface
                         // A signature cannot be older than the key that
                         // made it, nor dated after the time of verification.
                         self::assertCreationTime($packet, $keyPacket, $time);
-                        // A revoked key is not to be used
-                        // (RFC 9580, section 5.2.3.31).
-                        if ($key->toPublic()->isRevoked(time: $time)) {
-                            throw new \RuntimeException(
-                                "Verification key is revoked.",
-                            );
-                        }
+                        // RFC 9580, section 5.2.3.31: after a compromise all
+                        // signatures of the key are suspect; a key that was
+                        // superseded or retired keeps its older signatures.
+                        self::assertNotRevoked(
+                            $key,
+                            $packet->getCreationTime() ?? $time ?? new \DateTime(),
+                            $time,
+                        );
                         // An expired key is not to be used
                         // (RFC 9580, section 5.2.3.13).
                         if (
@@ -317,13 +319,6 @@ class Signature implements SignatureInterface
                 return false;
             }
         };
-        foreach ($key->getRevocationSignatures() as $signature) {
-            if ($holds($signature, $keyBytes)) {
-                throw new \RuntimeException(
-                    "Verification key was revoked when the signature was made.",
-                );
-            }
-        }
         if (!empty($key->getDirectSignatures()) || empty($key->getUsers())) {
             return;
         }
@@ -336,13 +331,123 @@ class Signature implements SignatureInterface
                     break;
                 }
             }
-            if (!$revoked) {
+            if (!$revoked && self::isBoundAt($user, $time)) {
                 return;
             }
         }
         throw new \RuntimeException(
-            "All user IDs of the verification key were revoked when the signature was made.",
+            "No user ID of the verification key was valid when the signature was made.",
         );
+    }
+
+    /**
+     * Whether the user ID was bound at the given time: the latest
+     * self-certification made at or before that time had not expired then
+     * (RFC 9580, section 5.2.3.18). If no self-certification is that old,
+     * the user ID counts as bound, as it did before.
+     *
+     * @param UserInterface $user
+     * @param DateTimeInterface $time
+     * @return bool
+     */
+    private static function isBoundAt(
+        UserInterface $user,
+        DateTimeInterface $time,
+    ): bool {
+        $certifications = array_filter(
+            [
+                ...$user->getSelfCertifications(),
+                ...(method_exists($user, "getExpiredSelfCertifications")
+                    ? $user->getExpiredSelfCertifications()
+                    : []),
+            ],
+            static fn($signature) => ($signature->getCreationTime()?->getTimestamp() ?? 0) <=
+                $time->getTimestamp(),
+        );
+        if (empty($certifications)) {
+            return true;
+        }
+        usort(
+            $certifications,
+            static fn($a, $b) => $a->getCreationTime()->getTimestamp() -
+                $b->getCreationTime()->getTimestamp(),
+        );
+        return !array_pop($certifications)->isExpired($time);
+    }
+
+    /**
+     * Check the revocations of the primary key. A hard revocation (any
+     * reason but superseded or retired, also no reason) that is in force rejects every signature of the key; any
+     * revocation rejects the signatures made while it was in force, from
+     * its creation until it expires (RFC 9580, section 5.2.3.31: a key
+     * that was superseded or retired keeps its older signatures).
+     *
+     * @param KeyInterface $key
+     * @param DateTimeInterface $signatureTime
+     * @param ?DateTimeInterface $time
+     * @return void
+     */
+    private static function assertNotRevoked(
+        KeyInterface $key,
+        DateTimeInterface $signatureTime,
+        ?DateTimeInterface $time,
+    ): void {
+        $key = $key->toPublic();
+        $keyPacket = $key->getKeyPacket();
+        foreach ($key->getRevocationSignatures() as $signature) {
+            try {
+                // verified as of its own creation, so that a revocation
+                // that has expired since still counts for its period
+                if (
+                    !$signature->verify(
+                        $keyPacket,
+                        $keyPacket->getSignBytes(),
+                        $signature->getCreationTime(),
+                    )
+                ) {
+                    continue;
+                }
+            } catch (\Throwable) {
+                // Not a valid revocation by this key (RFC 9580, section 10.1.5).
+                continue;
+            }
+            // RFC 9580, section 5.2.3.31: old signatures stay valid only
+            // if the key was superseded or retired; any other code,
+            // including no reason and codes not meant for a key, is hard.
+            $reason = $signature->getRevocationReason()?->getData() ?? "";
+            $soft = in_array(
+                ord($reason[0] ?? "\x00"),
+                [
+                    RevocationReasonTag::KeySuperseded->value,
+                    RevocationReasonTag::KeyRetired->value,
+                ],
+                true,
+            );
+            // A hard revocation counts until it expires, whatever the time
+            // of verification: it is not passed over because it was made
+            // after that time.
+            $expiration = $signature->getExpirationTime();
+            $timeOfVerification = $time ?? new \DateTime();
+            if (
+                !$soft &&
+                !(
+                    $expiration instanceof DateTimeInterface &&
+                    $expiration < $timeOfVerification
+                )
+            ) {
+                throw new \RuntimeException("Verification key is revoked.");
+            }
+            $revoked = $signature->getCreationTime();
+            if (
+                !$signature->isExpired($signatureTime) &&
+                $revoked instanceof DateTimeInterface &&
+                $revoked <= $signatureTime
+            ) {
+                throw new \RuntimeException(
+                    "Verification key was revoked when the signature was made.",
+                );
+            }
+        }
     }
 
     /**
