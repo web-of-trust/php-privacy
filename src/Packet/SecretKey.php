@@ -362,6 +362,13 @@ class SecretKey extends AbstractPacket implements SecretKeyPacketInterface
                 $this->s2k instanceof GenericS2K
             ) {
                 Helper::assertHash($this->s2k->getHashAlgorithm());
+                // RFC 9580, section 3.7.2: Simple S2K is not generated; a
+                // version 6 key never needs it for backward compatibility.
+                if ($this->s2k->getType() === S2kType::Simple) {
+                    throw new \RuntimeException(
+                        "A secret in a version 6 packet is not decrypted with Simple S2K.",
+                    );
+                }
             }
             return new self(
                 $this->getPublicKey(),

@@ -122,6 +122,18 @@ class PacketReader
                 $data = substr($bytes, $offset, $dataLength);
             } elseif ($dataLength < 255) {
                 $partialLen = 1 << ($dataLength & 0x1f);
+                if ($offset + $partialLen > strlen($bytes)) {
+                    throw new \UnexpectedValueException(
+                        "Packet is shorter than its length header says.",
+                    );
+                }
+                if ($partialLen < AbstractPacket::PARTIAL_MIN_SIZE) {
+                    // RFC 9580, section 4.2.1.4: the first partial length
+                    // MUST be at least 512 octets long.
+                    throw new \UnexpectedValueException(
+                        "The first partial body length is shorter than 512 octets.",
+                    );
+                }
                 $partialData = [substr($bytes, $offset, $partialLen)];
                 $partialPos = $offset + $partialLen;
                 while (true) {

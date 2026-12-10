@@ -107,6 +107,26 @@ class RSASessionKeyCryptor implements SessionKeyCryptorInterface
     {
         return $privateKey
             ->withPadding(RSA::ENCRYPTION_PKCS1)
-            ->decrypt($this->encrypted->toBytes());
+            ->decrypt($this->ciphertext($privateKey));
+    }
+
+    /**
+     * The encrypted value as an octet string of the length of the
+     * modulus. An MPI carries no leading zero octets (RFC 9580, section
+     * 3.2), but RSA decryption expects the full length (RFC 8017,
+     * section 7.2.2); without it about one message in 256 fails to
+     * decrypt when the openssl extension is not loaded.
+     *
+     * @param PrivateKey $privateKey
+     * @return string
+     */
+    private function ciphertext(PrivateKey $privateKey): string
+    {
+        return str_pad(
+            $this->encrypted->toBytes(),
+            ($privateKey->getLength() + 7) >> 3,
+            "\x00",
+            STR_PAD_LEFT,
+        );
     }
 }

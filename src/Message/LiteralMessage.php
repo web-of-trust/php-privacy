@@ -346,7 +346,7 @@ class LiteralMessage extends AbstractMessage implements
             new PacketList(
                 array_map(
                     fn($key) => SignaturePacket::createLiteralData(
-                        $key->getSecretKeyPacket(),
+                        $key->getSigningKeyPacket(time: $time),
                         $this->getLiteralData(),
                         $recipients,
                         $notationData,
@@ -483,7 +483,11 @@ class LiteralMessage extends AbstractMessage implements
             $packets,
             static fn($packet) => $packet instanceof CompressedData,
         );
-        return array_pop($compressedPackets)?->getPacketList()?->getPackets() ??
-            $packets;
+        $compressed = array_pop($compressedPackets);
+        // A compressed data packet may contain another one; the depth is
+        // limited when the packets are read (Config::getMaxCompressionNesting()).
+        return $compressed instanceof CompressedData
+            ? self::unwrapCompressed($compressed->getPacketList()->getPackets())
+            : $packets;
     }
 }

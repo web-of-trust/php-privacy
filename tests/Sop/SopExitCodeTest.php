@@ -98,7 +98,7 @@ EOT;
     {
         $this->assertExit(89, ['generate-key', '--profile', 'unknown', 'Bob <bob@example.org>']);
         $this->assertExit(0, ['list-profiles', 'generate-key']);
-        $this->assertExit(89, ['list-profiles', 'encrypt']);
+        $this->assertExit(89, ['list-profiles', 'sign']);
         $this->assertExit(0, ['generate-key', '--profile', 'rfc9580', 'Bob <bob@example.org>']);
     }
 
@@ -284,6 +284,24 @@ EOT;
         $this->assertSame('', $stderr);
         $signature = self::file('sig', $this->assertExit(0, ['sign', $key], 'data'));
         [$code, , $stderr] = self::sop(['verify', $signature, $cert], 'data');
+        $this->assertSame(0, $code);
+        $this->assertSame('', $stderr);
+    }
+
+    public function testWeakRsaSigningKeyGivesWarning()
+    {
+        $rsa = PrivateKey::generate(['Rsa <rsa@example.org>'], 'rsa-password', KeyType::Rsa, RSAKeySize::Normal);
+        $rsaKey = self::file('rsa-sign-key', $rsa->armor());
+        $password = self::file('rsa-sign-password', 'rsa-password');
+        [$code, $signature, $stderr] = self::sop(['sign', '--with-key-password', $password, $rsaKey], 'data');
+        $this->assertSame(0, $code);
+        $this->assertStringContainsString(strtoupper($rsa->getKeyID(true)), $stderr);
+
+        [$code, $signature, $stderr] = self::sop(['inline-sign', '--with-key-password', $password, $rsaKey], 'data');
+        $this->assertSame(0, $code);
+        $this->assertStringContainsString(strtoupper($rsa->getKeyID(true)), $stderr);
+
+        [$code, , $stderr] = self::sop(['sign', self::file('key', self::$key)], 'data');
         $this->assertSame(0, $code);
         $this->assertSame('', $stderr);
     }

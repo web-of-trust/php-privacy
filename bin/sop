@@ -283,6 +283,24 @@ function warnIfWeakRsa(KeyInterface|SubkeyInterface|KeyPacketInterface $key): vo
 }
 
 /**
+ * Warns on stderr when the decrypted data is encrypted with IDEA, TripleDES or
+ * CAST5. RFC 9580 (section 9.3) keeps them only for reading old data; the
+ * decryption itself goes ahead.
+ */
+function warnIfLegacyCipher(SymmetricAlgorithm $symmetric): void
+{
+    $names = [
+        SymmetricAlgorithm::Idea->value => 'IDEA',
+        SymmetricAlgorithm::TripleDes->value => 'TripleDES',
+        SymmetricAlgorithm::Cast5->value => 'CAST5',
+    ];
+    if (isset($names[$symmetric->value])) {
+        fwrite(STDERR, sprintf("sop: warning: the message is encrypted with %s, a legacy algorithm (RFC 9580, section 9.3)\n",
+            $names[$symmetric->value]));
+    }
+}
+
+/**
  * Warns about the RSA secret (sub)keys a message is addressed to, and their primary
  * keys: decrypting with an RSA key of fewer than 3072 bits calls for a warning
  * (RFC 9580, section 12.4). An all-zero key ID addresses every key.
@@ -427,6 +445,13 @@ const KEY_PROFILES = [
     'rfc9580' => 'Ed25519 and X25519, v6 key (RFC 9580)',
 ];
 
+// The default follows the recipients: SEIPD v2 only if every certificate supports it.
+// rfc9580 also protects data encrypted only with a password with SKESK v6 and SEIPD v2.
+const ENCRYPT_PROFILES = [
+    'rfc4880' => 'SEIPD v1 unless every certificate supports v2; SKESK v4 for passwords',
+    'rfc9580' => 'SEIPD v2 (AEAD) where the certificates allow it; SKESK v6 for passwords (RFC 9580)',
+];
+
 function selectProfile(?string $profile, array $profiles): string
 {
     if ($profile === null || $profile === 'default') {
@@ -436,6 +461,26 @@ function selectProfile(?string $profile, array $profiles): string
         fail(UNSUPPORTED_PROFILE, "unknown profile: $profile");
     }
     return $profile;
+}
+
+/**
+ * Turns on Argon2 over FFI with libargon2 (Config::setArgon2Ffi()) when the FFI
+ * extension can load the library. Only that path takes every Argon2 salt,
+ * including one with a zero octet, and a parallelism above one; without it the
+ * library falls back to libsodium or the argon2 program.
+ */
+function useArgon2Ffi(): bool
+{
+    if (!class_exists(\FFI::class)) {
+        return false;
+    }
+    try {
+        \FFI::cdef('', Config::getArgon2FfiLibrary());
+    } catch (\Throwable) {
+        return false;
+    }
+    Config::setArgon2Ffi(true);
+    return true;
 }
 
 /** The installed version of PHP Privacy, as recorded by Composer. */
@@ -468,7 +513,8 @@ function cmdVersion(array $args): string
         return $head
             . 'PHP ' . PHP_VERSION . "\n"
             . 'libsodium ' . (defined('SODIUM_LIBRARY_VERSION') ? SODIUM_LIBRARY_VERSION : '-') . "\n"
-            . OPENSSL_VERSION_TEXT . "\n";
+            . OPENSSL_VERSION_TEXT . "\n"
+            . 'Argon2 over FFI: ' . (Config::argon2Ffi() ? 'yes' : 'no') . "\n";
     }
     return $head;
 }
@@ -478,8 +524,8 @@ function cmdListProfiles(array $args): string
     [, $positional] = parseArgs($args, [], []);
     $profiles = match ($positional[0] ?? '') {
         'generate-key' => KEY_PROFILES,
+        'encrypt' => ENCRYPT_PROFILES,
         '' => fail(MISSING_ARG, 'list-profiles needs a subcommand'),
-        // encrypt chooses SEIPD v1 or v2 from the recipients' features, there is nothing to select
         default => fail(UNSUPPORTED_PROFILE, 'no profiles for ' . $positional[0]),
     };
     $out = '';
@@ -539,10 +585,12 @@ function signingKeys(array $files, array $passwordFiles): array
         foreach (readKeys(readInput($file)) as $key) {
             $key = unlock($key, $passwords);
             try {
-                $key->getSigningKeyPacket();
+                $signingKey = $key->getSigningKeyPacket();
             } catch (\Throwable) {
                 fail(KEY_CANNOT_SIGN, 'key cannot sign');
             }
+            warnIfWeakRsa($key);
+            warnIfWeakRsa($signingKey);
             $keys[] = $key;
         }
     }
@@ -701,9 +749,9 @@ function cmdEncrypt(array $args): string
     if (!in_array($as, ['binary', 'text'], true)) {
         fail(UNSUPPORTED_OPTION, "--as=$as");
     }
-    $profile = last($options, 'profile');
-    if ($profile !== null && $profile !== 'default') {
-        fail(UNSUPPORTED_PROFILE, "unknown profile: $profile");
+    if (selectProfile(last($options, 'profile'), ENCRYPT_PROFILES) === 'rfc9580') {
+        Config::presetRFC9580();
+        Config::setAeadProtect(true);
     }
     // Trailing whitespace is stripped from passwords used for encryption (section 5.4.3 of the draft).
     $passwords = array_map(static fn (string $file) => rtrim(readPassword($file)), $options['with-password'] ?? []);
@@ -817,6 +865,9 @@ function cmdDecrypt(array $args): string
     }
     if ($literal === null) {
         fail(CANNOT_DECRYPT, 'decryption failed');
+    }
+    if ($sessionKey !== null) {
+        warnIfLegacyCipher($sessionKey->getSymmetric());
     }
     if ($sessionKeyTarget !== null && $sessionKey !== null) {
         writeOutput($sessionKeyTarget,
@@ -962,6 +1013,7 @@ $args = array_slice($argv, 1);
 $subcommand = array_shift($args) ?? '';
 try {
     Config::setShowVersion(false);
+    useArgon2Ffi();
     $out = match ($subcommand) {
         'version' => cmdVersion($args),
         'list-profiles' => cmdListProfiles($args),

@@ -30,6 +30,7 @@ use OpenPGP\Type\{
     KeyPacketInterface,
     PacketListInterface,
     PrivateKeyInterface,
+    SecretKeyMaterialInterface,
     SecretKeyPacketInterface,
     SignaturePacketInterface,
     UserInterface,
@@ -222,6 +223,25 @@ abstract class AbstractKey implements KeyInterface
         string $keyID = "",
         ?DateTimeInterface $time = null,
     ): KeyPacketInterface {
+        return $this->findSigningKeyPacket($keyID, $time, false);
+    }
+
+    /**
+     * Find the key packet to sign with or to verify a signature with.
+     * For signing, a subkey is used only if its secret key material is
+     * available and its primary key binding signature is present and
+     * verifies; any other subkey is passed over, as an expired one is.
+     *
+     * @param string $keyID
+     * @param DateTimeInterface $time
+     * @param bool $forSigning
+     * @return KeyPacketInterface
+     */
+    protected function findSigningKeyPacket(
+        string $keyID,
+        ?DateTimeInterface $time,
+        bool $forSigning,
+    ): KeyPacketInterface {
         $subkeys = $this->subkeys;
         usort(
             $subkeys,
@@ -233,7 +253,8 @@ abstract class AbstractKey implements KeyInterface
                 if (
                     !$subkey->isSigningKey() ||
                     $subkey->isRevoked(time: $time) ||
-                    self::isExpiredAt($subkey->getExpirationTime(), $time)
+                    self::isExpiredAt($subkey->getExpirationTime(), $time) ||
+                    ($forSigning && !self::canSign($subkey->getKeyPacket()))
                 ) {
                     continue;
                 }
@@ -243,21 +264,34 @@ abstract class AbstractKey implements KeyInterface
                 if ($signature instanceof EmbeddedSignature) {
                     // verify embedded signature, which must be a primary key binding signature
                     $embedded = $signature->getSignature();
-                    if (
-                        $embedded->getSignatureType() === SignatureType::KeyBinding &&
-                        $embedded
-                            ->verify(
-                                $subkey->getKeyPacket(),
+                    // The signature is verified with the public part of the
+                    // subkey, also when it is read from a secret key.
+                    $verifyKey = $subkey->getKeyPacket();
+                    if ($verifyKey instanceof SecretKeyPacketInterface) {
+                        $verifyKey = $verifyKey->getPublicKey();
+                    }
+                    try {
+                        $verified =
+                            $embedded->getSignatureType() ===
+                                SignatureType::KeyBinding &&
+                            $embedded->verify(
+                                $verifyKey,
                                 implode([
                                     $this->getKeyPacket()->getSignBytes(),
                                     $subkey->getKeyPacket()->getSignBytes(),
                                 ]),
                                 $time,
-                            )
-                    ) {
+                            );
+                    } catch (\Throwable $e) {
+                        if (!$forSigning) {
+                            throw $e;
+                        }
+                        $verified = false;
+                    }
+                    if ($verified) {
                         return $subkey->getKeyPacket();
                     }
-                } else {
+                } elseif (!$forSigning) {
                     throw new \RuntimeException("Missing embedded signature.");
                 }
             }
@@ -273,6 +307,19 @@ abstract class AbstractKey implements KeyInterface
         }
 
         return $this->keyPacket;
+    }
+
+    /**
+     * Whether the key packet holds secret key material to sign with.
+     *
+     * @param KeyPacketInterface $keyPacket
+     * @return bool
+     */
+    private static function canSign(KeyPacketInterface $keyPacket): bool
+    {
+        return $keyPacket instanceof SecretKeyPacketInterface &&
+            $keyPacket->getSecretKeyMaterial() instanceof
+                SecretKeyMaterialInterface;
     }
 
     /**

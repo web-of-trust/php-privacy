@@ -23,6 +23,7 @@ use OpenPGP\Enum\{
 use OpenPGP\Packet\{PacketList, SecretKey, SecretSubkey, Signature, UserID};
 use OpenPGP\Type\{
     KeyInterface,
+    KeyPacketInterface,
     PacketListInterface,
     PrivateKeyInterface,
     SecretKeyPacketInterface,
@@ -287,6 +288,20 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
     public function getSecretKeyPacket(): SecretKeyPacketInterface
     {
         return $this->secretKeyPacket;
+    }
+
+    /**
+     * {@inheritdoc}
+     *
+     * A signing subkey is used only if its secret key material is
+     * available and its primary key binding signature is present and
+     * verifies; otherwise the primary key is used if it may sign.
+     */
+    public function getSigningKeyPacket(
+        string $keyID = "",
+        ?DateTimeInterface $time = null,
+    ): KeyPacketInterface {
+        return $this->findSigningKeyPacket($keyID, $time, true);
     }
 
     /**

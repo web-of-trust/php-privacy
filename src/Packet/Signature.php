@@ -263,10 +263,14 @@ class Signature extends AbstractPacket implements SignaturePacketInterface
         $hashAlgorithm = $signKey->getPreferredHash($hashAlgorithm);
         Helper::assertHash($hashAlgorithm);
 
+        // RFC 9580, section 5.2.3.12: the issuer key ID subpacket
+        // MUST NOT be included for a key of a version greater than 4.
         $hashedSubpackets = [
             Signature\SignatureCreationTime::fromTime($time ?? new \DateTime()),
             Signature\IssuerFingerprint::fromKeyPacket($signKey),
-            Signature\IssuerKeyID::fromKeyID($signKey->getKeyID()),
+            ...($version > KeyVersion::V4->value
+                ? []
+                : [Signature\IssuerKeyID::fromKeyID($signKey->getKeyID())]),
             ...$subpackets,
         ];
 
