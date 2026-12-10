@@ -107,9 +107,10 @@ class RSASessionKeyCryptor extends SessionKeyCryptor
     protected function decrypt(AsymmetricKey $privateKey): string
     {
         if ($privateKey instanceof PrivateKey) {
+            $ciphertext = $this->ciphertext($privateKey);
             if (extension_loaded("openssl")) {
                 openssl_private_decrypt(
-                    $this->encrypted->toBytes(),
+                    $ciphertext,
                     $decrypted,
                     openssl_pkey_get_private($privateKey->toString("PKCS8")),
                     OPENSSL_PKCS1_PADDING,
@@ -118,9 +119,29 @@ class RSASessionKeyCryptor extends SessionKeyCryptor
             }
             return $privateKey
                 ->withPadding(RSA::ENCRYPTION_PKCS1)
-                ->decrypt($this->encrypted->toBytes());
+                ->decrypt($ciphertext);
         } else {
             throw new \RuntimeException("Private key is not RSA key.");
         }
+    }
+
+    /**
+     * The encrypted value as an octet string of the length of the
+     * modulus. An MPI carries no leading zero octets (RFC 9580, section
+     * 3.2), but RSA decryption expects the full length (RFC 8017,
+     * section 7.2.2); without it about one message in 256 fails to
+     * decrypt when the openssl extension is not loaded.
+     *
+     * @param PrivateKey $privateKey
+     * @return string
+     */
+    private function ciphertext(PrivateKey $privateKey): string
+    {
+        return str_pad(
+            $this->encrypted->toBytes(),
+            ($privateKey->getLength() + 7) >> 3,
+            "\x00",
+            STR_PAD_LEFT,
+        );
     }
 }
