@@ -381,3 +381,13 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - Do not sign or verify with DSA keys unless Config::setAllowDsa(true)
 - Give a clear exception for an Argon2 salt with a zero octet
 - Add a SOP command line interface (bin/sop)
+- Do not write the issuer key ID subpacket in version 6 signatures
+- Read an ECDH session key padded to 40 octets
+- Sign with the signing subkey of a key
+- Read literal data inside nested compressed data packets
+- Reject a first partial body length shorter than 512 octets
+- bin/sop: two warnings, encrypt profiles and Argon2 over FFI
+- Do not decrypt a version 6 secret protected with Simple S2K
+- Leave out a certificate of an unknown version when reading several
+- Give one error for every failed PKESK in decryptSessionKey()
+- Pad the RSA ciphertext to the length of the modulus
