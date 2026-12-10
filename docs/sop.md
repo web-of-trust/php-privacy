@@ -49,10 +49,18 @@ with UNSUPPORTED_OPTION (37).
 Notes on the subcommands:
 
 - `version` shows the version of PHP Privacy as recorded by Composer.
-  `--extended` adds the versions of PHP, libsodium and OpenSSL.
+  `--extended` adds the versions of PHP, libsodium and OpenSSL, and whether
+  Argon2 runs over FFI.
+- If the FFI extension can load libargon2 (`Config::getArgon2FfiLibrary()`),
+  `bin/sop` computes Argon2 with it (`Config::setArgon2Ffi()`). Only that way
+  takes every Argon2 salt, also one with a zero octet, with a parallelism
+  above one.
 - `generate-key` offers two profiles: `rfc4880` (the default; EdDSA and ECDH
   over Curve25519, v4 key) and `rfc9580` (Ed25519 and X25519, v6 key). A key
   without a user ID is not supported. User IDs must be UTF-8 text.
+- `encrypt` offers two profiles: `rfc4880` (the default; SEIPD v2 only if
+  every certificate supports it, SKESK v4 for passwords) and `rfc9580` (also
+  SKESK v6 and SEIPD v2 for data encrypted only with a password).
 - A KEYS or CERTS input may hold several keys, also as several armored blocks.
 - `verify` checks each signature packet on its own: a text signature over the
   data with line endings converted to CR LF, a binary signature over the bytes
@@ -97,15 +105,22 @@ The exit codes follow section 8 of the draft. `bin/sop` uses these:
 
 ## Warnings
 
-`encrypt`, `verify`, `inline-verify` and `decrypt` write a warning to standard
-error when they use an RSA key of fewer than 3072 bits, or a key bound by such
-a primary key (RFC 9580, section 12.4):
+`sign`, `inline-sign`, `encrypt`, `verify`, `inline-verify` and `decrypt`
+write a warning to standard error when they use an RSA key of fewer than 3072
+bits, or a key bound by such a primary key (RFC 9580, section 12.4):
 
 ```
 sop: warning: RSA key 52305741FDBE9B85 has 2048 bits, fewer than 3072 (RFC 9580, section 12.4)
 ```
 
 The operation itself goes ahead, and each key is named once.
+
+`decrypt` also warns when the data is encrypted with IDEA, TripleDES or CAST5,
+which RFC 9580 (section 9.3) keeps only for reading old data:
+
+```
+sop: warning: the message is encrypted with CAST5, a legacy algorithm (RFC 9580, section 9.3)
+```
 
 ## The OpenPGP interoperability test suite
 
