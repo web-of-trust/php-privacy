@@ -20,10 +20,12 @@ class RsaShortCiphertextTest extends OpenPGPTestCase
             ->getPublicKey()
             ->withPadding(RSA::ENCRYPTION_PKCS1);
         $block = "\x09" . str_repeat("\x41", 32) . "\x08\x20";
-        // About one ciphertext in 256 starts with a zero octet.
+        // About one ciphertext in 256 starts with a zero octet. One that
+        // starts with two of them (about one in 65536) is passed over, so
+        // that the MPI is exactly one octet shorter than the modulus.
         do {
             $encrypted = $publicKey->encrypt($block);
-        } while ($encrypted[0] !== "\x00");
+        } while ($encrypted[0] !== "\x00" || $encrypted[1] === "\x00");
         $cryptor = new RSASessionKeyCryptor(new BigInteger($encrypted, 256));
         $this->assertSame(255, strlen($cryptor->getEncrypted()->toBytes()));
 
