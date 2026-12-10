@@ -346,7 +346,7 @@ class LiteralMessage extends AbstractMessage implements
             new PacketList(
                 array_map(
                     fn($key) => SignaturePacket::createLiteralData(
-                        $key->getSecretKeyPacket(),
+                        $key->getSigningKeyPacket(time: $time),
                         $this->getLiteralData(),
                         $recipients,
                         $notationData,
