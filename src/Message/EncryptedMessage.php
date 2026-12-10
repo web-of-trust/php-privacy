@@ -168,8 +168,11 @@ class EncryptedMessage extends AbstractMessage implements
                                     ->decrypt($keyPacket)
                                     ->getSessionKey();
                                 break 2;
-                            } catch (\Throwable $e) {
-                                $errors[] = $e->getMessage();
+                            } catch (\Throwable) {
+                                // RFC 9580, section 13.5: the cause of a
+                                // failed PKESK is not passed on, so that a
+                                // padding, cipher, length or checksum
+                                // failure cannot be told apart.
                             }
                         }
                     }

@@ -33,6 +33,7 @@ class DecryptionErrorTest extends OpenPGPTestCase
         PrivateKeyInterface $key,
         string $payload,
         string $seipd,
+        bool $sessionKeyOnly = false,
     ): string {
         $subkey = $key->toPublic()->getEncryptionKeyPacket();
         $size = $subkey->getKeyMaterial()->getModulus()->getLengthInBytes();
@@ -54,10 +55,16 @@ class DecryptionErrorTest extends OpenPGPTestCase
                 pack("n", strlen($encrypted) * 8) . $encrypted,
             ),
         );
+        $bytes = (new PacketList([$pkesk]))->encode() . $seipd;
         try {
-            EncryptedMessage::fromBytes(
-                (new PacketList([$pkesk]))->encode() . $seipd,
-            )->decrypt([$key]);
+            if ($sessionKeyOnly) {
+                OpenPGP::decryptSessionKey(
+                    EncryptedMessage::fromBytes($bytes)->getPacketList(),
+                    [$key],
+                );
+            } else {
+                EncryptedMessage::fromBytes($bytes)->decrypt([$key]);
+            }
             return "no error";
         } catch (\Throwable $e) {
             return get_class($e) . ": " . $e->getMessage();
@@ -105,6 +112,61 @@ class DecryptionErrorTest extends OpenPGPTestCase
         );
     }
 
+    public function testSessionKeyFailuresCannotBeToldApart(): void
+    {
+        $key = OpenPGP::generateKey(
+            ["Alice <alice@example.com>"],
+            "password",
+        )->decrypt("password");
+        $seipd = SEIPD::encryptPackets(
+            random_bytes(32),
+            new PacketList([new LiteralData("hello")]),
+        )->encode();
+        $sessionKey = random_bytes(32);
+        $checksum = pack("n", array_sum(unpack("C*", $sessionKey)) & 0xffff);
+
+        $errors = [
+            "unknown cipher" => self::errorFor(
+                $key,
+                "\x63" . $sessionKey . $checksum,
+                $seipd,
+                true,
+            ),
+            "bad checksum" => self::errorFor(
+                $key,
+                "\x09" . $sessionKey . "\x00\x00",
+                $seipd,
+                true,
+            ),
+            "short session key" => self::errorFor(
+                $key,
+                "\x09AAAAA" . pack("n", 5 * 65),
+                $seipd,
+                true,
+            ),
+            "wrong key length" => self::errorFor(
+                $key,
+                "\x07" . $sessionKey . $checksum,
+                $seipd,
+                true,
+            ),
+        ];
+        $this->assertSame(
+            ["RuntimeException: Session key decryption failed."],
+            array_values(array_unique($errors)),
+        );
+        // A valid session key is still returned.
+        $this->assertSame(
+            "no error",
+            self::errorFor(
+                $key,
+                "\x09" . $sessionKey . $checksum,
+                $seipd,
+                true,
+            ),
+        );
+    }
+
     public function testRightKeyStillDecrypts(): void
     {
         $key = OpenPGP::generateKey(
@@ -143,8 +205,14 @@ EOT;
                 ->getLiteralData()
                 ->getData(),
         );
-        $this->expectException(\RuntimeException::class);
-        $this->expectExceptionMessage("Session key decryption failed.");
-        OpenPGP::decryptMessage($armored, passwords: ["wrong"]);
+        try {
+            OpenPGP::decryptMessage($armored, passwords: ["wrong"]);
+            $this->fail("A wrong password decrypted the message.");
+        } catch (\RuntimeException $e) {
+            // The cause stays in the message after the first line.
+            $lines = explode(PHP_EOL, $e->getMessage());
+            $this->assertSame("Session key decryption failed.", $lines[0]);
+            $this->assertNotEmpty($lines[1] ?? "");
+        }
     }
 }
