@@ -9,7 +9,7 @@
 namespace OpenPGP\Common;
 
 use OpenPGP\Enum\{HashAlgorithm, S2kType, SymmetricAlgorithm};
-use OpenPGP\Type\S2KInterface;
+use OpenPGP\Contracts\Common\S2k;
 use phpseclib4\Math\BigInteger;
 
 /**
@@ -115,11 +115,11 @@ final class Helper
      * Create string 2 key instance
      *
      * @param S2kType $type
-     * @return S2KInterface
+     * @return S2k
      */
     public static function stringToKey(
         S2kType $type = S2kType::Iterated,
-    ): S2KInterface {
+    ): S2k {
         if ($type === S2kType::Simple) {
             throw new \RuntimeException(
                 "S2k type {$type->name} is unsupported.",

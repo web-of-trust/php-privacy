@@ -9,7 +9,7 @@
 namespace OpenPGP\Common;
 
 use OpenPGP\Enum\S2kType;
-use OpenPGP\Type\S2KInterface;
+use OpenPGP\Contracts\Common\S2k;
 use Symfony\Component\Process\{ExecutableFinder, Process};
 use Symfony\Component\Process\Exception\ProcessFailedException;
 use phpseclib4\Common\Functions\Strings;
@@ -27,7 +27,7 @@ use phpseclib4\Common\Functions\Strings;
  * @category Common
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
-class Argon2S2K implements S2KInterface
+class Argon2S2K implements S2k
 {
     use S2KTrait;
 
