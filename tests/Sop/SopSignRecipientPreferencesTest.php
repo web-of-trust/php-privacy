@@ -8,7 +8,7 @@ use OpenPGP\Packet\Signature;
 use PHPUnit\Framework\TestCase;
 
 /**
- * bin/sop encrypt --sign-with hands the certificates of the recipients to
+ * bin/php-privacy-sop encrypt --sign-with hands the certificates of the recipients to
  * the signature, so that its hash follows their preferences (RFC 9580,
  * section 5.2.3.16). Keys from GnuPG 2.4.4: the signer is an RSA key, the
  * recipient prefers SHA384 (setpref AES256 SHA384 Uncompressed).
@@ -101,7 +101,7 @@ EOT;
         file_put_contents($signer, self::SIGNER);
         file_put_contents($cert, self::RECIPIENT_CERT);
         try {
-            $command = [PHP_BINARY, __DIR__ . '/../../bin/sop', 'encrypt', '--sign-with', $signer, $cert];
+            $command = [PHP_BINARY, __DIR__ . '/../../bin/php-privacy-sop', 'encrypt', '--sign-with', $signer, $cert];
             $process = proc_open($command, [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
             fwrite($pipes[0], 'Hello, world!');
             fclose($pipes[0]);

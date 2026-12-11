@@ -4,10 +4,10 @@
 # For the full copyright and license information, please view the LICENSE
 # file that was distributed with this source code.
 #
-# The SOP command line interface of PHP Privacy (bin/sop), built from this
+# The SOP command line interface of PHP Privacy (bin/php-privacy-sop), built from this
 # tree. If the sodium extension of the base image lacks ML-KEM, it is rebuilt
 # against libsodium 1.0.22; once the base image provides ML-KEM, that step is
-# skipped. The FFI extension is built as well, so that bin/sop can use
+# skipped. The FFI extension is built as well, so that bin/php-privacy-sop can use
 # libargon2 for Argon2 S2K.
 # Build it from a git checkout, so that Composer can tell the version.
 #
@@ -46,4 +46,4 @@ COPY --from=composer /usr/bin/composer /usr/bin/composer
 COPY . /opt/php-privacy
 RUN cd /opt/php-privacy && composer install --no-dev --no-interaction --no-progress --classmap-authoritative
 
-ENTRYPOINT ["php", "-d", "memory_limit=1G", "/opt/php-privacy/bin/sop"]
+ENTRYPOINT ["php", "-d", "memory_limit=1G", "/opt/php-privacy/bin/php-privacy-sop"]

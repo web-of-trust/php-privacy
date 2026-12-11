@@ -1,6 +1,6 @@
-# Docker image for `bin/sop`
+# Docker image for `bin/php-privacy-sop`
 
-The image runs `bin/sop`, the SOP command line interface of PHP Privacy, with
+The image runs `bin/php-privacy-sop`, the SOP command line interface of PHP Privacy, with
 all extensions it uses. Subcommands, options, exit codes and warnings are
 described in [docs/sop.md](../../docs/sop.md).
 
