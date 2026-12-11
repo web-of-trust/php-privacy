@@ -109,6 +109,7 @@ abstract class AbstractKey implements KeyInterface
                 $user["revocationSignatures"],
                 $user["selfCertifications"],
                 $user["otherCertifications"],
+                $user["expiredSelfCertifications"] ?? [],
             ),
             $users,
         );
@@ -1046,12 +1047,33 @@ abstract class AbstractKey implements KeyInterface
             );
         };
         foreach ($users as $i => $user) {
-            $users[$i]["selfCertifications"] = $verified(
-                $user["selfCertifications"],
-                implode([
-                    $verifyKey->getSignBytes(),
-                    $user["userIDPacket"]->getSignBytes(),
-                ]),
+            $data = implode([
+                $verifyKey->getSignBytes(),
+                $user["userIDPacket"]->getSignBytes(),
+            ]);
+            $current = $verified($user["selfCertifications"], $data);
+            $users[$i]["selfCertifications"] = $current;
+            // Self-certifications that verify at the time they were made
+            // but have expired since are kept apart, to tell whether the
+            // user ID was bound when a signature was made.
+            $users[$i]["expiredSelfCertifications"] = array_values(
+                array_filter(
+                    $user["selfCertifications"],
+                    static function ($signature) use ($verifyKey, $data, $current) {
+                        if (in_array($signature, $current, true)) {
+                            return false;
+                        }
+                        try {
+                            return $signature->verify(
+                                $verifyKey,
+                                $data,
+                                $signature->getCreationTime(),
+                            );
+                        } catch (\Throwable) {
+                            return false;
+                        }
+                    },
+                ),
             );
         }
         foreach ($subkeys as $i => $subkey) {
