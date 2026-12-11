@@ -643,7 +643,13 @@ class Signature extends AbstractPacket implements SignaturePacketInterface
         string $dataToVerify,
         ?DateTimeInterface $time = null,
     ): bool {
-        if (!hash_equals($this->getIssuerKeyID(), $verifyKey->getKeyID())) {
+        // A primary key binding signature is made by the subkey it is
+        // embedded for (RFC 9580, section 5.2.1), so its issuer subpackets
+        // are not needed to find the key and are not checked.
+        if (
+            $this->signatureType !== SignatureType::KeyBinding &&
+            !$this->isIssuedBy($verifyKey)
+        ) {
             throw new \RuntimeException(
                 "Signature was not issued by the given public key.",
             );
@@ -913,6 +919,67 @@ class Signature extends AbstractPacket implements SignaturePacketInterface
         return self::getSubpacket(
             $this->hashedSubpackets,
             SignatureSubpacketType::RevocationKey,
+        );
+    }
+
+    /**
+     * Get the key IDs this signature names as its issuer: from every issuer
+     * key ID subpacket and every issuer fingerprint subpacket, in either
+     * area (RFC 9580, sections 5.2.3.12 and 5.2.3.35). They are hints; a
+     * signature may name more than one key, and not all of them need to
+     * be right.
+     *
+     * @param bool $toHex
+     * @return array
+     */
+    public function getIssuerKeyIDs(bool $toHex = false): array
+    {
+        $keyIDs = [];
+        foreach ([...$this->hashedSubpackets, ...$this->unhashedSubpackets] as $subpacket) {
+            if ($subpacket instanceof Signature\IssuerKeyID) {
+                $keyIDs[] = $subpacket->getKeyID();
+            } elseif ($subpacket instanceof Signature\IssuerFingerprint) {
+                $fingerprint = $subpacket->getKeyFingerprint();
+                $keyIDs[] = match (strlen($fingerprint)) {
+                    32 => substr($fingerprint, 0, PublicKey::KEY_ID_SIZE),
+                    20 => substr($fingerprint, 12, PublicKey::KEY_ID_SIZE),
+                    default => "",
+                };
+            }
+        }
+        $keyIDs = array_values(
+            array_unique(array_filter($keyIDs, static fn($keyID) => $keyID !== "")),
+        );
+        return $toHex ? array_map(Strings::bin2hex(...), $keyIDs) : $keyIDs;
+    }
+
+    /**
+     * Whether this signature may have been issued by the given key: one of
+     * its issuer subpackets names the key, or it has none.
+     *
+     * @param KeyPacketInterface $keyPacket
+     * @return bool
+     */
+    public function isIssuedBy(KeyPacketInterface $keyPacket): bool
+    {
+        $keyIDs = $this->getIssuerKeyIDs();
+        return empty($keyIDs) ||
+            in_array($keyPacket->getKeyID(), $keyIDs, true);
+    }
+
+    /**
+     * Get every embedded signature subpacket, from either area.
+     *
+     * @return array
+     */
+    public function getEmbeddedSignatures(): array
+    {
+        return array_values(
+            array_filter(
+                [...$this->hashedSubpackets, ...$this->unhashedSubpackets],
+                static fn($subpacket) => $subpacket instanceof
+                    Signature\EmbeddedSignature,
+            ),
         );
     }
 
