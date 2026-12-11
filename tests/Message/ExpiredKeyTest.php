@@ -3,7 +3,10 @@
 namespace OpenPGP\Tests\Message;
 
 use OpenPGP\Enum\KeyType;
+use OpenPGP\Message\Signature;
 use OpenPGP\OpenPGP;
+use OpenPGP\Packet\PacketList;
+use OpenPGP\Packet\Signature as SignaturePacket;
 use OpenPGP\Tests\OpenPGPTestCase;
 
 /**
@@ -44,11 +47,16 @@ class ExpiredKeyTest extends OpenPGPTestCase
         $this->assertNotEmpty($before);
         $this->assertTrue($before[0]->isVerified());
 
-        // Made after the key expired: not verified.
-        $after = OpenPGP::signDetached($message, [$key])->verify(
-            [$public],
-            $message->getLiteralData()
-        );
+        // Made after the key expired: not verified. The message API refuses
+        // to make such a signature, so it is made on the packet level.
+        $after = (new Signature(
+            new PacketList([
+                SignaturePacket::createLiteralData(
+                    $key->getSigningKeyPacket(),
+                    $message->getLiteralData()
+                ),
+            ])
+        ))->verify([$public], $message->getLiteralData());
         $this->assertNotEmpty($after);
         foreach ($after as $verification) {
             $this->assertFalse(
