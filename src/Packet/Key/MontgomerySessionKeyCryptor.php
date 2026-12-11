@@ -123,7 +123,10 @@ class MontgomerySessionKeyCryptor implements SessionKeyCryptorInterface
                         $sharedSecret = self::computeSecret($privateKey, $publicKey);
                         $ikm = implode([
                             $ephemeralKey,
-                            $publicKey->getEncodedCoordinates(),
+                            MontgomerySecretKeyMaterial::encodedPublicKey(
+                                $publicKey,
+                                $curve->payloadSize(),
+                            ),
                             $sharedSecret,
                         ]);
                         $kek = hash_hkdf(

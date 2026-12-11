@@ -11,6 +11,7 @@ namespace OpenPGP\Key;
 use DateTimeInterface;
 use OpenPGP\Common\Config;
 use OpenPGP\Enum\{
+    AeadAlgorithm,
     EncryptionKeySelection,
     KeyAlgorithm,
     PacketTag,
@@ -24,6 +25,7 @@ use OpenPGP\Packet\Signature\{
     Features,
     KeyExpirationTime,
     KeyFlags,
+    PreferredAeadCiphers,
 };
 use OpenPGP\Type\{
     KeyInterface,
@@ -107,6 +109,7 @@ abstract class AbstractKey implements KeyInterface
                 $user["revocationSignatures"],
                 $user["selfCertifications"],
                 $user["otherCertifications"],
+                $user["expiredSelfCertifications"] ?? [],
             ),
             $users,
         );
@@ -258,20 +261,33 @@ abstract class AbstractKey implements KeyInterface
                 ) {
                     continue;
                 }
-                $signature = $subkey
-                    ->getLatestBindingSignature()
-                    ?->getEmbeddedSignature();
-                if ($signature instanceof EmbeddedSignature) {
+                $binding = $subkey->getLatestBindingSignature();
+                // A binding signature may carry more than one embedded
+                // signature; one primary key binding signature by the
+                // subkey is enough.
+                $embeddedSignatures = $binding instanceof Signature
+                    ? $binding->getEmbeddedSignatures()
+                    : array_filter([$binding?->getEmbeddedSignature()]);
+                if (empty($embeddedSignatures)) {
+                    if ($forSigning) {
+                        continue;
+                    }
+                    throw new \RuntimeException("Missing embedded signature.");
+                }
+                // The signature is verified with the public part of the
+                // subkey, also when it is read from a secret key.
+                $verifyKey = $subkey->getKeyPacket();
+                if ($verifyKey instanceof SecretKeyPacketInterface) {
+                    $verifyKey = $verifyKey->getPublicKey();
+                }
+                foreach ($embeddedSignatures as $signature) {
+                    if (!($signature instanceof EmbeddedSignature)) {
+                        continue;
+                    }
                     // verify embedded signature, which must be a primary key binding signature
                     $embedded = $signature->getSignature();
-                    // The signature is verified with the public part of the
-                    // subkey, also when it is read from a secret key.
-                    $verifyKey = $subkey->getKeyPacket();
-                    if ($verifyKey instanceof SecretKeyPacketInterface) {
-                        $verifyKey = $verifyKey->getPublicKey();
-                    }
                     try {
-                        $verified =
+                        if (
                             $embedded->getSignatureType() ===
                                 SignatureType::KeyBinding &&
                             $embedded->verify(
@@ -281,18 +297,13 @@ abstract class AbstractKey implements KeyInterface
                                     $subkey->getKeyPacket()->getSignBytes(),
                                 ]),
                                 $time,
-                            );
-                    } catch (\Throwable $e) {
-                        if (!$forSigning) {
-                            throw $e;
+                            )
+                        ) {
+                            return $subkey->getKeyPacket();
                         }
-                        $verified = false;
+                    } catch (\Throwable) {
+                        // Not a valid primary key binding signature; try the next.
                     }
-                    if ($verified) {
-                        return $subkey->getKeyPacket();
-                    }
-                } elseif (!$forSigning) {
-                    throw new \RuntimeException("Missing embedded signature.");
                 }
             }
         }
@@ -514,8 +525,42 @@ abstract class AbstractKey implements KeyInterface
      */
     public function getPreferredAeads(SymmetricAlgorithm $symmetric): array
     {
-        $preferred = $this->getLatestDirectSignature()?->getPreferredAeadCiphers();
-        return $preferred?->getPreferredAeads($symmetric) ?? [];
+        return array_values(
+            array_map(
+                static fn(array $pair) => $pair[1],
+                array_filter(
+                    $this->getPreferredAeadCiphers(),
+                    static fn(array $pair) => $pair[0] === $symmetric,
+                ),
+            ),
+        );
+    }
+
+    /**
+     * Get the preferred pairs of symmetric and AEAD algorithm
+     * (RFC 9580, section 5.2.3.15), from the direct key signature or else
+     * the self-signature of the primary user.
+     *
+     * @return array
+     */
+    public function getPreferredAeadCiphers(): array
+    {
+        $preferred =
+            $this->getLatestDirectSignature()?->getPreferredAeadCiphers() ??
+            $this->getPrimaryUser()
+                ?->getLatestSelfCertification()
+                ?->getPreferredAeadCiphers();
+        if (!($preferred instanceof PreferredAeadCiphers)) {
+            return [];
+        }
+        // RFC 9580, section 5.2.3.15: AES-128 with OCB is implicitly
+        // listed at the end if it is not found in the subpacket.
+        $ciphers = $preferred->getPreferredCiphers();
+        $mandatory = [SymmetricAlgorithm::Aes128, AeadAlgorithm::Ocb];
+        if (!in_array($mandatory, $ciphers, true)) {
+            $ciphers[] = $mandatory;
+        }
+        return $ciphers;
     }
 
     /**
@@ -1002,12 +1047,33 @@ abstract class AbstractKey implements KeyInterface
             );
         };
         foreach ($users as $i => $user) {
-            $users[$i]["selfCertifications"] = $verified(
-                $user["selfCertifications"],
-                implode([
-                    $verifyKey->getSignBytes(),
-                    $user["userIDPacket"]->getSignBytes(),
-                ]),
+            $data = implode([
+                $verifyKey->getSignBytes(),
+                $user["userIDPacket"]->getSignBytes(),
+            ]);
+            $current = $verified($user["selfCertifications"], $data);
+            $users[$i]["selfCertifications"] = $current;
+            // Self-certifications that verify at the time they were made
+            // but have expired since are kept apart, to tell whether the
+            // user ID was bound when a signature was made.
+            $users[$i]["expiredSelfCertifications"] = array_values(
+                array_filter(
+                    $user["selfCertifications"],
+                    static function ($signature) use ($verifyKey, $data, $current) {
+                        if (in_array($signature, $current, true)) {
+                            return false;
+                        }
+                        try {
+                            return $signature->verify(
+                                $verifyKey,
+                                $data,
+                                $signature->getCreationTime(),
+                            );
+                        } catch (\Throwable) {
+                            return false;
+                        }
+                    },
+                ),
             );
         }
         foreach ($subkeys as $i => $subkey) {

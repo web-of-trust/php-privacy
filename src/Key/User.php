@@ -51,6 +51,13 @@ class User implements UserInterface
     private readonly array $otherCertifications;
 
     /**
+     * Expired self-certifications
+     *
+     * @var array
+     */
+    private readonly array $expiredSelfCertifications;
+
+    /**
      * Constructor
      *
      * @param KeyInterface $mainKey
@@ -66,7 +73,15 @@ class User implements UserInterface
         array $revocationSignatures = [],
         array $selfCertifications = [],
         array $otherCertifications = [],
+        array $expiredSelfCertifications = [],
     ) {
+        $this->expiredSelfCertifications = array_values(
+            array_filter(
+                $expiredSelfCertifications,
+                static fn($signature) => $signature instanceof
+                    SignaturePacketInterface && $signature->isCertification(),
+            ),
+        );
         $this->revocationSignatures = array_values(
             array_filter(
                 $revocationSignatures,
@@ -120,6 +135,18 @@ class User implements UserInterface
     public function getSelfCertifications(): array
     {
         return $this->selfCertifications;
+    }
+
+    /**
+     * Self-certifications that verify but have expired. They no longer
+     * bind the user ID now, but tell whether it was bound at an earlier
+     * time.
+     *
+     * @return array
+     */
+    public function getExpiredSelfCertifications(): array
+    {
+        return $this->expiredSelfCertifications;
     }
 
     /**

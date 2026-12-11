@@ -26,6 +26,7 @@ use OpenPGP\Enum\{
     SymmetricAlgorithm,
 };
 use OpenPGP\Type\{
+    KeyInterface,
     KeyPacketInterface,
     LiteralDataInterface,
     NotationDataInterface,
@@ -568,6 +569,7 @@ class Signature extends AbstractPacket implements SignaturePacketInterface
      * @param array $recipients
      * @param NotationDataInterface $notationData
      * @param DateTimeInterface $time
+     * @param HashAlgorithm $hashAlgorithm
      * @return self
      */
     public static function createLiteralData(
@@ -576,6 +578,7 @@ class Signature extends AbstractPacket implements SignaturePacketInterface
         array $recipients = [],
         ?NotationDataInterface $notationData = null,
         ?DateTimeInterface $time = null,
+        ?HashAlgorithm $hashAlgorithm = null,
     ): self {
         $signatureType = match ($literalData->getFormat()) {
             LiteralFormat::Text, LiteralFormat::Utf8 => SignatureType::Text,
@@ -584,6 +587,9 @@ class Signature extends AbstractPacket implements SignaturePacketInterface
         $subpackets = [];
         if ($signKey->getVersion() === KeyVersion::V6->value) {
             foreach ($recipients as $recipient) {
+                if ($recipient instanceof KeyInterface) {
+                    $recipient = $recipient->getKeyPacket();
+                }
                 if ($recipient instanceof KeyPacketInterface) {
                     $subpackets[] = Signature\IntendedRecipientFingerprint::fromKeyPacket(
                         $recipient,
@@ -607,10 +613,52 @@ class Signature extends AbstractPacket implements SignaturePacketInterface
             $signKey,
             $signatureType,
             $literalData->getSignBytes(),
-            Config::getPreferredHash(),
+            $hashAlgorithm ??
+                self::hashPreferredBy($recipients) ??
+                Config::getPreferredHash(),
             $subpackets,
             $time,
         );
+    }
+
+    /**
+     * The first hash algorithm that every recipient key prefers (RFC 9580,
+     * section 5.2.3.16: the algorithms the key holder prefers to receive),
+     * leaving out the ones that are not used for signing; null if the
+     * recipients are not keys or have no such algorithm in common.
+     *
+     * @param array $recipients
+     * @return HashAlgorithm
+     */
+    private static function hashPreferredBy(array $recipients): ?HashAlgorithm
+    {
+        $common = null;
+        foreach ($recipients as $recipient) {
+            if (!($recipient instanceof KeyInterface)) {
+                continue;
+            }
+            $preferences = (
+                $recipient->getLatestDirectSignature()?->getPreferredHashAlgorithms() ??
+                $recipient->getPrimaryUser()?->getLatestSelfCertification()?->getPreferredHashAlgorithms()
+            )?->getPreferences() ?? [];
+            $common = $common === null
+                ? $preferences
+                : array_values(
+                    array_filter(
+                        $common,
+                        static fn($hash) => in_array($hash, $preferences, true),
+                    ),
+                );
+        }
+        foreach ($common ?? [] as $hash) {
+            try {
+                Helper::assertHash($hash);
+                return $hash;
+            } catch (\RuntimeException) {
+                // not used for signing
+            }
+        }
+        return null;
     }
 
     /**
@@ -642,7 +690,13 @@ class Signature extends AbstractPacket implements SignaturePacketInterface
         string $dataToVerify,
         ?DateTimeInterface $time = null,
     ): bool {
-        if (!hash_equals($this->getIssuerKeyID(), $verifyKey->getKeyID())) {
+        // A primary key binding signature is made by the subkey it is
+        // embedded for (RFC 9580, section 5.2.1), so its issuer subpackets
+        // are not needed to find the key and are not checked.
+        if (
+            $this->signatureType !== SignatureType::KeyBinding &&
+            !$this->isIssuedBy($verifyKey)
+        ) {
             throw new \RuntimeException(
                 "Signature was not issued by the given public key.",
             );
@@ -912,6 +966,67 @@ class Signature extends AbstractPacket implements SignaturePacketInterface
         return self::getSubpacket(
             $this->hashedSubpackets,
             SignatureSubpacketType::RevocationKey,
+        );
+    }
+
+    /**
+     * Get the key IDs this signature names as its issuer: from every issuer
+     * key ID subpacket and every issuer fingerprint subpacket, in either
+     * area (RFC 9580, sections 5.2.3.12 and 5.2.3.35). They are hints; a
+     * signature may name more than one key, and not all of them need to
+     * be right.
+     *
+     * @param bool $toHex
+     * @return array
+     */
+    public function getIssuerKeyIDs(bool $toHex = false): array
+    {
+        $keyIDs = [];
+        foreach ([...$this->hashedSubpackets, ...$this->unhashedSubpackets] as $subpacket) {
+            if ($subpacket instanceof Signature\IssuerKeyID) {
+                $keyIDs[] = $subpacket->getKeyID();
+            } elseif ($subpacket instanceof Signature\IssuerFingerprint) {
+                $fingerprint = $subpacket->getKeyFingerprint();
+                $keyIDs[] = match (strlen($fingerprint)) {
+                    32 => substr($fingerprint, 0, PublicKey::KEY_ID_SIZE),
+                    20 => substr($fingerprint, 12, PublicKey::KEY_ID_SIZE),
+                    default => "",
+                };
+            }
+        }
+        $keyIDs = array_values(
+            array_unique(array_filter($keyIDs, static fn($keyID) => $keyID !== "")),
+        );
+        return $toHex ? array_map(Strings::bin2hex(...), $keyIDs) : $keyIDs;
+    }
+
+    /**
+     * Whether this signature may have been issued by the given key: one of
+     * its issuer subpackets names the key, or it has none.
+     *
+     * @param KeyPacketInterface $keyPacket
+     * @return bool
+     */
+    public function isIssuedBy(KeyPacketInterface $keyPacket): bool
+    {
+        $keyIDs = $this->getIssuerKeyIDs();
+        return empty($keyIDs) ||
+            in_array($keyPacket->getKeyID(), $keyIDs, true);
+    }
+
+    /**
+     * Get every embedded signature subpacket, from either area.
+     *
+     * @return array
+     */
+    public function getEmbeddedSignatures(): array
+    {
+        return array_values(
+            array_filter(
+                [...$this->hashedSubpackets, ...$this->unhashedSubpackets],
+                static fn($subpacket) => $subpacket instanceof
+                    Signature\EmbeddedSignature,
+            ),
         );
     }
 
