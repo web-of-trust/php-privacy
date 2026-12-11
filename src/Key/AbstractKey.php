@@ -11,6 +11,7 @@ namespace OpenPGP\Key;
 use DateTimeInterface;
 use OpenPGP\Common\Config;
 use OpenPGP\Enum\{
+    AeadAlgorithm,
     EncryptionKeySelection,
     KeyAlgorithm,
     PacketTag,
@@ -24,6 +25,7 @@ use OpenPGP\Packet\Signature\{
     Features,
     KeyExpirationTime,
     KeyFlags,
+    PreferredAeadCiphers,
 };
 use OpenPGP\Type\{
     KeyInterface,
@@ -522,8 +524,42 @@ abstract class AbstractKey implements KeyInterface
      */
     public function getPreferredAeads(SymmetricAlgorithm $symmetric): array
     {
-        $preferred = $this->getLatestDirectSignature()?->getPreferredAeadCiphers();
-        return $preferred?->getPreferredAeads($symmetric) ?? [];
+        return array_values(
+            array_map(
+                static fn(array $pair) => $pair[1],
+                array_filter(
+                    $this->getPreferredAeadCiphers(),
+                    static fn(array $pair) => $pair[0] === $symmetric,
+                ),
+            ),
+        );
+    }
+
+    /**
+     * Get the preferred pairs of symmetric and AEAD algorithm
+     * (RFC 9580, section 5.2.3.15), from the direct key signature or else
+     * the self-signature of the primary user.
+     *
+     * @return array
+     */
+    public function getPreferredAeadCiphers(): array
+    {
+        $preferred =
+            $this->getLatestDirectSignature()?->getPreferredAeadCiphers() ??
+            $this->getPrimaryUser()
+                ?->getLatestSelfCertification()
+                ?->getPreferredAeadCiphers();
+        if (!($preferred instanceof PreferredAeadCiphers)) {
+            return [];
+        }
+        // RFC 9580, section 5.2.3.15: AES-128 with OCB is implicitly
+        // listed at the end if it is not found in the subpacket.
+        $ciphers = $preferred->getPreferredCiphers();
+        $mandatory = [SymmetricAlgorithm::Aes128, AeadAlgorithm::Ocb];
+        if (!in_array($mandatory, $ciphers, true)) {
+            $ciphers[] = $mandatory;
+        }
+        return $ciphers;
     }
 
     /**

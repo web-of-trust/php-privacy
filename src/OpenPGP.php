@@ -476,12 +476,9 @@ final class OpenPGP
             ) :
             $message->sign(
                 $signingKeys,
-                array_map(
-                    static fn ($key) => $key->getKeyPacket(),
-                    array_filter(
-                        $encryptionKeys,
-                        static fn ($key) => $key instanceof Type\KeyInterface
-                    )
+                array_filter(
+                    $encryptionKeys,
+                    static fn ($key) => $key instanceof Type\KeyInterface
                 ),
                 $notationData,
                 $time

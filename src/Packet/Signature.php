@@ -26,6 +26,7 @@ use OpenPGP\Enum\{
     SymmetricAlgorithm,
 };
 use OpenPGP\Type\{
+    KeyInterface,
     KeyPacketInterface,
     LiteralDataInterface,
     NotationDataInterface,
@@ -569,6 +570,7 @@ class Signature extends AbstractPacket implements SignaturePacketInterface
      * @param array $recipients
      * @param NotationDataInterface $notationData
      * @param DateTimeInterface $time
+     * @param HashAlgorithm $hashAlgorithm
      * @return self
      */
     public static function createLiteralData(
@@ -577,6 +579,7 @@ class Signature extends AbstractPacket implements SignaturePacketInterface
         array $recipients = [],
         ?NotationDataInterface $notationData = null,
         ?DateTimeInterface $time = null,
+        ?HashAlgorithm $hashAlgorithm = null,
     ): self {
         $signatureType = match ($literalData->getFormat()) {
             LiteralFormat::Text, LiteralFormat::Utf8 => SignatureType::Text,
@@ -585,6 +588,9 @@ class Signature extends AbstractPacket implements SignaturePacketInterface
         $subpackets = [];
         if ($signKey->getVersion() === KeyVersion::V6->value) {
             foreach ($recipients as $recipient) {
+                if ($recipient instanceof KeyInterface) {
+                    $recipient = $recipient->getKeyPacket();
+                }
                 if ($recipient instanceof KeyPacketInterface) {
                     $subpackets[] = Signature\IntendedRecipientFingerprint::fromKeyPacket(
                         $recipient,
@@ -608,10 +614,52 @@ class Signature extends AbstractPacket implements SignaturePacketInterface
             $signKey,
             $signatureType,
             $literalData->getSignBytes(),
-            Config::getPreferredHash(),
+            $hashAlgorithm ??
+                self::hashPreferredBy($recipients) ??
+                Config::getPreferredHash(),
             $subpackets,
             $time,
         );
+    }
+
+    /**
+     * The first hash algorithm that every recipient key prefers (RFC 9580,
+     * section 5.2.3.16: the algorithms the key holder prefers to receive),
+     * leaving out the ones that are not used for signing; null if the
+     * recipients are not keys or have no such algorithm in common.
+     *
+     * @param array $recipients
+     * @return HashAlgorithm
+     */
+    private static function hashPreferredBy(array $recipients): ?HashAlgorithm
+    {
+        $common = null;
+        foreach ($recipients as $recipient) {
+            if (!($recipient instanceof KeyInterface)) {
+                continue;
+            }
+            $preferences = (
+                $recipient->getLatestDirectSignature()?->getPreferredHashAlgorithms() ??
+                $recipient->getPrimaryUser()?->getLatestSelfCertification()?->getPreferredHashAlgorithms()
+            )?->getPreferences() ?? [];
+            $common = $common === null
+                ? $preferences
+                : array_values(
+                    array_filter(
+                        $common,
+                        static fn($hash) => in_array($hash, $preferences, true),
+                    ),
+                );
+        }
+        foreach ($common ?? [] as $hash) {
+            try {
+                Helper::assertHash($hash);
+                return $hash;
+            } catch (\RuntimeException) {
+                // not used for signing
+            }
+        }
+        return null;
     }
 
     /**
