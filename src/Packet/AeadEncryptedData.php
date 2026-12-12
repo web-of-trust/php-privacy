@@ -10,13 +10,12 @@ namespace OpenPGP\Packet;
 
 use OpenPGP\Common\Config;
 use OpenPGP\Common\Helper;
-use OpenPGP\Enum\AeadAlgorithm;
-use OpenPGP\Enum\PacketTag;
-use OpenPGP\Enum\SymmetricAlgorithm;
-
 use OpenPGP\Contracts\Packet\AeadEncryptedDataPacket;
 use OpenPGP\Contracts\Packet\PacketList;
 use OpenPGP\Contracts\SessionKey\SessionKey;
+use OpenPGP\Enum\AeadAlgorithm;
+use OpenPGP\Enum\PacketTag;
+use OpenPGP\Enum\SymmetricAlgorithm;
 
 /**
  * AEAD Protected Data Packet class
