@@ -9,8 +9,8 @@
 namespace OpenPGP\Packet;
 
 use OpenPGP\Common\Helper;
-use OpenPGP\Enum\PacketTag;
 use OpenPGP\Contracts\Packet\Packet;
+use OpenPGP\Enum\PacketTag;
 
 /**
  * Abstract packet class
