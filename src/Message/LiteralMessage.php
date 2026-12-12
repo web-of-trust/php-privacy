@@ -138,9 +138,26 @@ class LiteralMessage extends AbstractMessage implements
                 );
             }
         }
-        $symmetric = empty($preferredSymmetrics)
-            ? $defaultSymmetric
-            : reset($preferredSymmetrics);
+        // A cipher that must not be used for encryption (RFC 9580, section
+        // 9.3) is passed over. AES-128 is tacitly at the end of every
+        // preference list (RFC 9580, section 12.2), so it is taken if no
+        // listed cipher is left.
+        $usableSymmetrics = array_filter(
+            $preferredSymmetrics,
+            static function (SymmetricAlgorithm $symmetric): bool {
+                try {
+                    Helper::assertSymmetric($symmetric);
+                } catch (\RuntimeException) {
+                    return false;
+                }
+                return true;
+            },
+        );
+        $symmetric = match (true) {
+            empty($preferredSymmetrics) => $defaultSymmetric,
+            empty($usableSymmetrics) => SymmetricAlgorithm::Aes128,
+            default => reset($usableSymmetrics),
+        };
         if (
             Config::getEncryptionKeySelection() ===
             EncryptionKeySelection::PostQuantum
