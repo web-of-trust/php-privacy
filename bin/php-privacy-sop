@@ -56,6 +56,21 @@ function fail(int $exitCode, string $message): never
     throw new SopError($exitCode, $message);
 }
 
+/**
+ * Fail on input that cannot be read: with UNSUPPORTED_ASYMMETRIC_ALGO if it
+ * names a public key algorithm that PHP Privacy does not know, with BAD_DATA
+ * otherwise.
+ */
+function failToRead(string $what, \Throwable $e): never
+{
+    for ($cause = $e; $cause !== null; $cause = $cause->getPrevious()) {
+        if ($cause instanceof \ValueError && str_contains($cause->getMessage(), KeyAlgorithm::class)) {
+            fail(UNSUPPORTED_ASYMMETRIC_ALGO, "cannot read $what: unsupported public key algorithm");
+        }
+    }
+    fail(BAD_DATA, "cannot read $what: " . $e->getMessage());
+}
+
 // Autoloading: inside the PHP Privacy repository, or installed as a
 // dependency (vendor/php-privacy/openpgp/bin/sop).
 foreach ([__DIR__ . '/../vendor/autoload.php', __DIR__ . '/../../../autoload.php'] as $autoload) {
@@ -65,17 +80,17 @@ foreach ([__DIR__ . '/../vendor/autoload.php', __DIR__ . '/../../../autoload.php
     }
 }
 if (!extension_loaded('mbstring')) {
-    fwrite(STDERR, "sop: the mbstring extension of PHP is required\n");
+    fwrite(STDERR, "php-privacy-sop: the mbstring extension of PHP is required\n");
     exit(UNSPECIFIED_FAILURE);
 }
 if (!class_exists(\OpenPGP\OpenPGP::class)) {
-    fwrite(STDERR, "sop: cannot find the PHP Privacy autoloader, run \"composer install\"\n");
+    fwrite(STDERR, "php-privacy-sop: cannot find the PHP Privacy autoloader, run \"composer install\"\n");
     exit(UNSPECIFIED_FAILURE);
 }
 
 use OpenPGP\Common\{Armor, Config};
 use OpenPGP\Enum\{ArmorType, Ecc, KeyAlgorithm, KeyType, LiteralFormat, PacketTag, S2kUsage, SignatureType, SymmetricAlgorithm};
-use OpenPGP\Key\{PrivateKey, PublicKey};
+use OpenPGP\Key\{AbstractKey, PrivateKey, PublicKey};
 use OpenPGP\Message\{CleartextMessage, EncryptedMessage, LiteralMessage, Signature, SignedMessage};
 use OpenPGP\Packet\{LiteralData, PacketList, SecretKey, SecretSubkey};
 use OpenPGP\Packet\Key\SessionKey;
@@ -208,7 +223,7 @@ function readKeys(string $data): array
     } catch (SopError $e) {
         throw $e;
     } catch (\Throwable $e) {
-        fail(BAD_DATA, 'cannot read key: ' . $e->getMessage());
+        failToRead('key', $e);
     }
 }
 
@@ -224,7 +239,7 @@ function readCerts(string $data): array
     } catch (SopError $e) {
         throw $e;
     } catch (\Throwable $e) {
-        fail(BAD_DATA, 'cannot read certificate: ' . $e->getMessage());
+        failToRead('certificate', $e);
     }
 }
 
@@ -277,7 +292,7 @@ function warnIfWeakRsa(KeyInterface|SubkeyInterface|KeyPacketInterface $key): vo
     $keyId = strtoupper($key->getKeyID(true));
     if ($rsa && $key->getKeyStrength() < 3072 && !isset($warned[$keyId])) {
         $warned[$keyId] = true;
-        fwrite(STDERR, sprintf("sop: warning: RSA key %s has %d bits, fewer than 3072 (RFC 9580, section 12.4)\n",
+        fwrite(STDERR, sprintf("php-privacy-sop: warning: RSA key %s has %d bits, fewer than 3072 (RFC 9580, section 12.4)\n",
             $keyId, $key->getKeyStrength()));
     }
 }
@@ -295,7 +310,7 @@ function warnIfLegacyCipher(SymmetricAlgorithm $symmetric): void
         SymmetricAlgorithm::Cast5->value => 'CAST5',
     ];
     if (isset($names[$symmetric->value])) {
-        fwrite(STDERR, sprintf("sop: warning: the message is encrypted with %s, a legacy algorithm (RFC 9580, section 9.3)\n",
+        fwrite(STDERR, sprintf("php-privacy-sop: warning: the message is encrypted with %s, a legacy algorithm (RFC 9580, section 9.3)\n",
             $names[$symmetric->value]));
     }
 }
@@ -589,6 +604,14 @@ function signingKeys(array $files, array $passwordFiles): array
             } catch (\Throwable) {
                 fail(KEY_CANNOT_SIGN, 'key cannot sign');
             }
+            // A key may have a signing key packet and still not sign, for
+            // instance a short RSA key or a DSA key; that shows only when
+            // signing.
+            try {
+                LiteralMessage::fromLiteralData('')->signDetached([$key]);
+            } catch (\Throwable $e) {
+                fail(KEY_CANNOT_SIGN, 'key cannot sign: ' . $e::class . ': ' . $e->getMessage());
+            }
             warnIfWeakRsa($key);
             warnIfWeakRsa($signingKey);
             $keys[] = $key;
@@ -631,7 +654,7 @@ function readSignature(string $data): Signature
     try {
         return isArmored($data) ? Signature::fromArmored($data) : Signature::fromBytes($data);
     } catch (\Throwable $e) {
-        fail(BAD_DATA, 'cannot read signature: ' . $e->getMessage());
+        failToRead('signature', $e);
     }
 }
 
@@ -725,7 +748,7 @@ function cmdInlineVerify(array $args): string
             $text = $message->getLiteralData()->getData();
         }
     } catch (\Throwable $e) {
-        fail(BAD_DATA, 'cannot read message: ' . $e->getMessage());
+        failToRead('message', $e);
     }
     $lines = verificationLines($verifications, $certs, $notBefore, $notAfter);
     if ($lines === []) {
@@ -761,6 +784,12 @@ function cmdEncrypt(array $args): string
     $certs = [];
     foreach ($positional as $file) {
         foreach (readCerts(readInput($file)) as $cert) {
+            if ($cert->isRevoked()) {
+                fail(CERT_CANNOT_ENCRYPT, 'certificate is revoked');
+            }
+            if (AbstractKey::isExpiredAt($cert->getExpirationTime())) {
+                fail(CERT_CANNOT_ENCRYPT, 'certificate is expired');
+            }
             try {
                 $encryptionKey = $cert->getEncryptionKeyPacket();
             } catch (\Throwable) {
@@ -782,7 +811,7 @@ function cmdEncrypt(array $args): string
     } catch (SopError $e) {
         throw $e;
     } catch (\Throwable $e) {
-        fail(UNSPECIFIED_FAILURE, 'encryption failed: ' . $e->getMessage());
+        fail(UNSPECIFIED_FAILURE, 'encryption failed: ' . $e::class . ': ' . $e->getMessage());
     }
     return isset($options['no-armor']) ? $encrypted->getPacketList()->encode() : $encrypted->armor();
 }
@@ -821,7 +850,7 @@ function cmdDecrypt(array $args): string
     try {
         $encrypted = isArmored($data) ? EncryptedMessage::fromArmored($data) : EncryptedMessage::fromBytes($data);
     } catch (\Throwable $e) {
-        fail(BAD_DATA, 'cannot read encrypted message: ' . $e->getMessage());
+        failToRead('encrypted message', $e);
     }
     $literal = null;
     $sessionKey = null;
@@ -1035,10 +1064,10 @@ try {
     fwrite(STDOUT, $out);
     exit(OK);
 } catch (SopError $e) {
-    fwrite(STDERR, 'sop: ' . $e->getMessage() . "\n");
+    fwrite(STDERR, 'php-privacy-sop: ' . $e->getMessage() . "\n");
     exit($e->exitCode);
 } catch (\Throwable $e) {
     // Class and message only; a stack trace may carry arguments.
-    fwrite(STDERR, 'sop: ' . $e::class . ': ' . $e->getMessage() . "\n");
+    fwrite(STDERR, 'php-privacy-sop: ' . $e::class . ': ' . $e->getMessage() . "\n");
     exit(UNSPECIFIED_FAILURE);
 }

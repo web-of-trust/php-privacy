@@ -404,3 +404,4 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - Pass over ciphers that must not be used for encryption
 - Refuse to sign with a revoked or expired key
 - Treat a signature as malformed if a hashed issuer fingerprint has the wrong version
+- Give bin/php-privacy-sop the exit codes for unknown algorithms and unusable keys
