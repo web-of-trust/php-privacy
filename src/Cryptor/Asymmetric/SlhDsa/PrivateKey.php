@@ -6,23 +6,23 @@
  * file that was distributed with this source code.
  */
 
-namespace OpenPGP\Cryptor\Asymmetric\SlhDSA;
+namespace OpenPGP\Cryptor\Asymmetric\SlhDsa;
 
 use OpenPGP\Enum\SlhDsaAlgorithm;
-use OpenPGP\Cryptor\Asymmetric\SlhDSA;
+use OpenPGP\Cryptor\Asymmetric\SlhDsa;
 use phpseclib4\Crypt\Common\PrivateKey as PrivateKeyInterface;
 use phpseclib4\Crypt\Common\PublicKey as PublicKeyInterface;
 use phpseclib4\File\Common\Signable;
 use PQCrypto\SLHDSA\SigningKey;
 
 /**
- * SlhDSA private key class
+ * SLH-DSA private key class
  *
  * @package  OpenPGP
  * @category Cryptor
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
-class PrivateKey extends SlhDSA implements PrivateKeyInterface
+class PrivateKey extends SlhDsa implements PrivateKeyInterface
 {
     private readonly SigningKey $signingKey;
 

@@ -17,7 +17,7 @@ use OpenPGP\Enum\SlhDsaAlgorithm;
  * @category Cryptor
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
-abstract class SlhDSA
+abstract class SlhDsa
 {
     /**
      * Algorithm Name

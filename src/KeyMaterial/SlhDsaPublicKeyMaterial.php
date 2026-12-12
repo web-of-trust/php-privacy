@@ -10,7 +10,7 @@ namespace OpenPGP\KeyMaterial;
 
 use OpenPGP\Contracts\KeyMaterial\KeyMaterial;
 use OpenPGP\Contracts\KeyMaterial\PublicKeyMaterial;
-use OpenPGP\Cryptor\Asymmetric\SlhDSA\PublicKey as SlhDsaPublicKey;
+use OpenPGP\Cryptor\Asymmetric\SlhDsa\PublicKey as SlhDsaPublicKey;
 use OpenPGP\Enum\HashAlgorithm;
 use OpenPGP\Enum\SlhDsaAlgorithm;
 use phpseclib4\Crypt\Common\PublicKey;

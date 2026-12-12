@@ -6,21 +6,21 @@
  * file that was distributed with this source code.
  */
 
-namespace OpenPGP\Cryptor\Asymmetric\SlhDSA;
+namespace OpenPGP\Cryptor\Asymmetric\SlhDsa;
 
 use OpenPGP\Enum\SlhDsaAlgorithm;
-use OpenPGP\Cryptor\Asymmetric\SlhDSA;
+use OpenPGP\Cryptor\Asymmetric\SlhDsa;
 use phpseclib4\Crypt\Common\PublicKey as PublicKeyInterface;
 use PQCrypto\SLHDSA\VerifyingKey;
 
 /**
- * SlhDSA public key class
+ * SLH-DSA public key class
  *
  * @package  OpenPGP
  * @category Cryptor
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
-class PublicKey extends SlhDSA implements PublicKeyInterface
+class PublicKey extends SlhDsa implements PublicKeyInterface
 {
     private readonly VerifyingKey $verifyingKey;
 
