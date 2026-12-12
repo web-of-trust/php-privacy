@@ -1,0 +1,157 @@
+<?php declare(strict_types=1);
+/**
+ * This file is part of the PHP Privacy project.
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
+namespace OpenPGP\KeyMaterial;
+
+use OpenPGP\Enum\EcAlgorithm;
+use OpenPGP\Contracts\KeyMaterial\HasEcPublicKey;
+use OpenPGP\Contracts\KeyMaterial\KeyMaterial;
+use phpseclib4\Crypt\Common\PublicKey;
+use phpseclib4\Crypt\EC;
+use phpseclib4\Crypt\EC\PublicKey as EcPublicKey;
+use phpseclib4\Crypt\EC\Formats\Keys\MontgomeryPublic;
+use phpseclib4\Crypt\EC\Formats\Keys\PKCS8;
+use phpseclib4\Math\BigInteger;
+
+/**
+ * EC public key material class
+ *
+ * @package  OpenPGP
+ * @category KeyMaterial
+ * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
+ */
+abstract class EcPublicKeyMaterial implements
+    HasEcPublicKey, KeyMaterial
+{
+    private readonly EcAlgorithm $ecc;
+
+    /**
+     * phpseclib4 EC public key
+     */
+    protected readonly EcPublicKey $publicKey;
+
+    /**
+     * Constructor
+     *
+     * @param string $oid
+     * @param BigInteger $q
+     * @return self
+     */
+    public function __construct(
+        private readonly string $oid,
+        private readonly BigInteger $q,
+    ) {
+        $format = "PKCS8";
+        $this->ecc = EcAlgorithm::from($oid);
+        switch ($this->ecc) {
+            case EcAlgorithm::Curve25519:
+                $key = substr($q->toBytes(), 1);
+                $format = "MontgomeryPublic";
+                break;
+            default:
+                $curve = $this->ecc->getCurve();
+                $point =
+                    $this->ecc === EcAlgorithm::Ed25519
+                        ? substr($q->toBytes(), 1)
+                        : "\x00" . $q->toBytes();
+                $key = PKCS8::savePublicKey(
+                    $curve,
+                    PKCS8::extractPoint($point, $curve),
+                );
+                break;
+        }
+        $this->publicKey = EC::loadPublicKeyFormat($format, $key);
+    }
+
+    /**
+     * Get ecc enum
+     *
+     * @return EcAlgorithm
+     */
+    public function getEcAlgorithm(): EcAlgorithm
+    {
+        return $this->ecc;
+    }
+
+    /**
+     * Get public key coordinates
+     *
+     * @return BigInteger
+     */
+    public function getQ(): BigInteger
+    {
+        return $this->q;
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function getEcPublicKey(): EcPublicKey
+    {
+        return $this->publicKey;
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function getKeyLength(): int
+    {
+        return $this->publicKey->getLength();
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function getPublicKey(): PublicKey
+    {
+        return $this->publicKey;
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function getPublicMaterial(): KeyMaterial
+    {
+        return $this;
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function getParameters(): array
+    {
+        if ($this->ecc === EcAlgorithm::Curve25519) {
+            return MontgomeryPublic::load(
+                $this->publicKey->toString("MontgomeryPublic"),
+            );
+        } else {
+            return PKCS8::load($this->publicKey->toString("PKCS8"));
+        }
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function isValid(): bool
+    {
+        return true;
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function toBytes(): string
+    {
+        return implode([
+            chr(strlen($this->oid)),
+            $this->oid,
+            pack("n", $this->q->getLength()),
+            $this->q->toBytes(),
+        ]);
+    }
+}
