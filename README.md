@@ -5,6 +5,11 @@ It implements [RFC 9580](https://www.rfc-editor.org/rfc/rfc9580) and
 provides encryption with public key or symmetric cryptographic algorithms,
 digital signatures, compression, and key management.
 
+> [!NOTE]
+> **Interoperability**
+>
+> PHP Privacy is part of the [OpenPGP interoperability test suite](https://tests.sequoia-pgp.org/). Through its Stateless OpenPGP command line tool, it is tested there against other OpenPGP implementations.
+
 ## Requirement
 * PHP 8.1.x or later,
 * [phpseclib](https://github.com/phpseclib/phpseclib) library provides cryptography algorithms,
