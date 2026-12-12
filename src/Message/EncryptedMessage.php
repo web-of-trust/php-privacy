@@ -93,7 +93,9 @@ class EncryptedMessage extends AbstractMessage implements
             // RFC 9580, sections 5.1 and 5.3: a version 3 PKESK or a
             // version 4 SKESK precedes a version 1 SEIPD packet, a version 6
             // PKESK or SKESK a version 2 SEIPD packet. Other combinations
-            // are not used.
+            // are not used, except a version 3 PKESK with a version 2
+            // SEIPD packet if Config::allowV3PkeskWithV2Seipd() is set:
+            // php-privacy 2.1.0 to 2.2.14 wrote that combination.
             $v2 =
                 array_pop($encryptedPackets)->getVersion() ===
                 SymEncryptedIntegrityProtectedData::VERSION_2;
@@ -101,7 +103,10 @@ class EncryptedMessage extends AbstractMessage implements
                 array_filter(
                     $eskPackets->getPackets(),
                     static fn($esk) => $v2
-                        ? $esk->getVersion() === 6
+                        ? $esk->getVersion() === 6 ||
+                            (Config::allowV3PkeskWithV2Seipd() &&
+                                $esk instanceof PublicKeyEncryptedSessionKey &&
+                                $esk->getVersion() === 3)
                         : in_array(
                             [$esk::class, $esk->getVersion()],
                             [

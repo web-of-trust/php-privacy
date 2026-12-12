@@ -138,9 +138,26 @@ class LiteralMessage extends AbstractMessage implements
                 );
             }
         }
-        $symmetric = empty($preferredSymmetrics)
-            ? $defaultSymmetric
-            : reset($preferredSymmetrics);
+        // A cipher that must not be used for encryption (RFC 9580, section
+        // 9.3) is passed over. AES-128 is tacitly at the end of every
+        // preference list (RFC 9580, section 12.2), so it is taken if no
+        // listed cipher is left.
+        $usableSymmetrics = array_filter(
+            $preferredSymmetrics,
+            static function (SymmetricAlgorithm $symmetric): bool {
+                try {
+                    Helper::assertSymmetric($symmetric);
+                } catch (\RuntimeException) {
+                    return false;
+                }
+                return true;
+            },
+        );
+        $symmetric = match (true) {
+            empty($preferredSymmetrics) => $defaultSymmetric,
+            empty($usableSymmetrics) => SymmetricAlgorithm::Aes128,
+            default => reset($usableSymmetrics),
+        };
         if (
             Config::getEncryptionKeySelection() ===
             EncryptionKeySelection::PostQuantum
@@ -390,6 +407,26 @@ class LiteralMessage extends AbstractMessage implements
         );
         if (empty($signingKeys)) {
             throw new \InvalidArgumentException("No signing keys provided.");
+        }
+        foreach ($signingKeys as $key) {
+            // A revoked or expired key is not to be used (RFC 9580,
+            // sections 5.2.3.31 and 5.2.3.13): a signature made with it
+            // would not verify.
+            if ($key->toPublic()->isRevoked(time: $time)) {
+                throw new \InvalidArgumentException(
+                    "Signing key {$key->getKeyID(true)} is revoked.",
+                );
+            }
+            if (
+                AbstractKey::isExpiredAt(
+                    $key->toPublic()->getExpirationTime(),
+                    $time,
+                )
+            ) {
+                throw new \InvalidArgumentException(
+                    "Signing key {$key->getKeyID(true)} is expired.",
+                );
+            }
         }
         return new Signature(
             new PacketList(

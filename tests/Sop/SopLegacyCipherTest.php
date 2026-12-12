@@ -5,7 +5,7 @@ namespace OpenPGP\Tests\Sop;
 use PHPUnit\Framework\TestCase;
 
 /**
- * bin/sop decrypt warns on standard error when the data is encrypted with a
+ * bin/php-privacy-sop decrypt warns on standard error when the data is encrypted with a
  * legacy cipher (RFC 9580, section 9.3). The messages were made with
  * GnuPG 2.4.4 (--symmetric --allow-old-cipher-algos, password "password").
  */
@@ -42,7 +42,7 @@ EOT;
     {
         $password = tempnam(sys_get_temp_dir(), 'sop');
         file_put_contents($password, 'password');
-        $command = [PHP_BINARY, __DIR__ . '/../../bin/sop', 'decrypt', '--with-password', $password];
+        $command = [PHP_BINARY, __DIR__ . '/../../bin/php-privacy-sop', 'decrypt', '--with-password', $password];
         $process = proc_open($command, [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
         fwrite($pipes[0], $message);
         fclose($pipes[0]);

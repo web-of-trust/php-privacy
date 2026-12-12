@@ -6,7 +6,7 @@ use OpenPGP\Common\Config;
 use PHPUnit\Framework\TestCase;
 
 /**
- * bin/sop turns on Argon2 over FFI when the FFI extension can load libargon2.
+ * bin/php-privacy-sop turns on Argon2 over FFI when the FFI extension can load libargon2.
  * The message is protected with a password ("password") through an Argon2
  * S2K whose salt has a zero octet (aa621e7c9d4d4c554a009adfe6946d4c,
  * t=1, p=4, m=2^12); OpenPGP.js 6.2.2, PGPainless 2.0.5 and PGPy 0.6.0
@@ -38,7 +38,7 @@ EOT;
 
     private static function sop(array $args, string $stdin = ""): array
     {
-        $command = [PHP_BINARY, __DIR__ . "/../../bin/sop", ...$args];
+        $command = [PHP_BINARY, __DIR__ . "/../../bin/php-privacy-sop", ...$args];
         $process = proc_open($command, [0 => ["pipe", "r"], 1 => ["pipe", "w"], 2 => ["pipe", "w"]], $pipes);
         fwrite($pipes[0], $stdin);
         fclose($pipes[0]);
