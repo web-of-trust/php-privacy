@@ -64,6 +64,8 @@ final class Config
 
     private static bool $allowUnauthenticated = false;
 
+    private static bool $allowV3PkeskWithV2Seipd = false;
+
     private static bool $showVersion = true;
 
     private static bool $showComment = false;
@@ -435,6 +437,30 @@ final class Config
     public static function setAllowUnauthenticated(bool $allow): void
     {
         self::$allowUnauthenticated = $allow;
+    }
+
+    /**
+     * Get allow a version 3 PKESK with a version 2 SEIPD packet.
+     *
+     * @return bool
+     */
+    public static function allowV3PkeskWithV2Seipd(): bool
+    {
+        return self::$allowV3PkeskWithV2Seipd;
+    }
+
+    /**
+     * Set allow a version 3 PKESK with a version 2 SEIPD packet.
+     * RFC 9580 pairs a version 2 SEIPD packet with a version 6 PKESK only,
+     * but php-privacy 2.1.0 to 2.2.14 wrote a version 3 PKESK with it by
+     * default (2.0.5 with AEAD protection on). Turn this on to decrypt
+     * such messages. Off by default.
+     *
+     * @param bool $allow
+     */
+    public static function setAllowV3PkeskWithV2Seipd(bool $allow): void
+    {
+        self::$allowV3PkeskWithV2Seipd = $allow;
     }
 
     /**

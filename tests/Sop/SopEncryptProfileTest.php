@@ -7,14 +7,14 @@ use OpenPGP\Packet\{SymEncryptedIntegrityProtectedData, SymmetricKeyEncryptedSes
 use PHPUnit\Framework\TestCase;
 
 /**
- * bin/sop encrypt has the profiles rfc4880 (default) and rfc9580; with
+ * bin/php-privacy-sop encrypt has the profiles rfc4880 (default) and rfc9580; with
  * rfc9580, data encrypted with a password gets SKESK v6 and SEIPD v2.
  */
 class SopEncryptProfileTest extends TestCase
 {
     private static function sop(array $args, string $stdin = ''): array
     {
-        $command = [PHP_BINARY, __DIR__ . '/../../bin/sop', ...$args];
+        $command = [PHP_BINARY, __DIR__ . '/../../bin/php-privacy-sop', ...$args];
         $process = proc_open($command, [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
         fwrite($pipes[0], $stdin);
         fclose($pipes[0]);

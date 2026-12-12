@@ -1,0 +1,1044 @@
+#!/usr/bin/env php
+<?php declare(strict_types=1);
+/**
+ * This file is part of the PHP Privacy project.
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
+/**
+ * php-privacy-sop - Stateless OpenPGP Command Line Interface for PHP Privacy.
+ *
+ * Implements the subset of draft-dkg-openpgp-stateless-cli-16 that the
+ * OpenPGP interoperability test suite uses: version, list-profiles,
+ * generate-key, extract-cert, sign, verify, encrypt, decrypt, inline-sign,
+ * inline-verify, armor and dearmor. Any other subcommand exits with
+ * UNSUPPORTED_SUBCOMMAND (69).
+ *
+ * Exit codes follow section 8 of the draft.
+ */
+
+const SOP_SPEC = 'draft-dkg-openpgp-stateless-cli-16';
+
+const OK = 0;
+const UNSPECIFIED_FAILURE = 1;
+const NO_SIGNATURE = 3;
+const UNSUPPORTED_ASYMMETRIC_ALGO = 13;
+const CERT_CANNOT_ENCRYPT = 17;
+const MISSING_ARG = 19;
+const INCOMPLETE_VERIFICATION = 23;
+const CANNOT_DECRYPT = 29;
+const PASSWORD_NOT_HUMAN_READABLE = 31;
+const UNSUPPORTED_OPTION = 37;
+const BAD_DATA = 41;
+const EXPECTED_TEXT = 53;
+const OUTPUT_EXISTS = 59;
+const MISSING_INPUT = 61;
+const KEY_IS_PROTECTED = 67;
+const UNSUPPORTED_SUBCOMMAND = 69;
+const UNSUPPORTED_SPECIAL_PREFIX = 71;
+const AMBIGUOUS_INPUT = 73;
+const KEY_CANNOT_SIGN = 79;
+const INCOMPATIBLE_OPTIONS = 83;
+const UNSUPPORTED_PROFILE = 89;
+
+final class SopError extends \RuntimeException
+{
+    public function __construct(public readonly int $exitCode, string $message)
+    {
+        parent::__construct($message);
+    }
+}
+
+function fail(int $exitCode, string $message): never
+{
+    throw new SopError($exitCode, $message);
+}
+
+// Autoloading: inside the PHP Privacy repository, or installed as a
+// dependency (vendor/php-privacy/openpgp/bin/sop).
+foreach ([__DIR__ . '/../vendor/autoload.php', __DIR__ . '/../../../autoload.php'] as $autoload) {
+    if (is_file($autoload)) {
+        require $autoload;
+        break;
+    }
+}
+if (!extension_loaded('mbstring')) {
+    fwrite(STDERR, "sop: the mbstring extension of PHP is required\n");
+    exit(UNSPECIFIED_FAILURE);
+}
+if (!class_exists(\OpenPGP\OpenPGP::class)) {
+    fwrite(STDERR, "sop: cannot find the PHP Privacy autoloader, run \"composer install\"\n");
+    exit(UNSPECIFIED_FAILURE);
+}
+
+use OpenPGP\Common\{Armor, Config};
+use OpenPGP\Enum\{ArmorType, Ecc, KeyAlgorithm, KeyType, LiteralFormat, PacketTag, S2kUsage, SignatureType, SymmetricAlgorithm};
+use OpenPGP\Key\{PrivateKey, PublicKey};
+use OpenPGP\Message\{CleartextMessage, EncryptedMessage, LiteralMessage, Signature, SignedMessage};
+use OpenPGP\Packet\{LiteralData, PacketList, SecretKey, SecretSubkey};
+use OpenPGP\Packet\Key\SessionKey;
+use OpenPGP\Type\{KeyInterface, KeyPacketInterface, PrivateKeyInterface, SubkeyInterface, VerificationInterface};
+
+// Input and output
+
+function readStdin(): string
+{
+    $data = stream_get_contents(STDIN);
+    return $data === false ? '' : $data;
+}
+
+/** Reads an input: a file name, @ENV:NAME or @FD:n (section 7.1 of the draft). */
+function readInput(string $name): string
+{
+    if (str_starts_with($name, '@ENV:')) {
+        $value = getenv(substr($name, 5));
+        if ($value === false) {
+            fail(MISSING_INPUT, "environment variable not set: $name");
+        }
+        return $value;
+    }
+    if (str_starts_with($name, '@FD:')) {
+        $fd = substr($name, 4);
+        if (!ctype_digit($fd)) {
+            fail(UNSUPPORTED_SPECIAL_PREFIX, "invalid file descriptor: $name");
+        }
+        $data = @file_get_contents('php://fd/' . $fd);
+        if ($data === false) {
+            fail(MISSING_INPUT, "cannot read file descriptor: $name");
+        }
+        return $data;
+    }
+    if (str_starts_with($name, '@')) {
+        fail(UNSUPPORTED_SPECIAL_PREFIX, "unknown special prefix: $name");
+    }
+    if (!is_file($name) || !is_readable($name)) {
+        fail(MISSING_INPUT, "input not found: $name");
+    }
+    return (string) file_get_contents($name);
+}
+
+/** Checks an output target before any work is done. */
+function outputTarget(string $name): string
+{
+    if (str_starts_with($name, '@ENV:')) {
+        fail(UNSUPPORTED_SPECIAL_PREFIX, "cannot write to an environment variable: $name");
+    }
+    if (str_starts_with($name, '@FD:')) {
+        return $name;
+    }
+    if (str_starts_with($name, '@')) {
+        fail(UNSUPPORTED_SPECIAL_PREFIX, "unknown special prefix: $name");
+    }
+    if (file_exists($name)) {
+        fail(OUTPUT_EXISTS, "output already exists: $name");
+    }
+    return $name;
+}
+
+function writeOutput(string $target, string $data): void
+{
+    if (str_starts_with($target, '@FD:')) {
+        $handle = fopen('php://fd/' . substr($target, 4), 'wb');
+        fwrite($handle, $data);
+        fclose($handle);
+        return;
+    }
+    file_put_contents($target, $data);
+}
+
+function readPassword(string $name): string
+{
+    $password = readInput($name);
+    if (!mb_check_encoding($password, 'UTF-8')) {
+        fail(PASSWORD_NOT_HUMAN_READABLE, 'password is not valid UTF-8');
+    }
+    return $password;
+}
+
+function isArmored(string $data): bool
+{
+    return str_starts_with(ltrim($data), '-----BEGIN PGP');
+}
+
+// Keys and certificates
+
+/**
+ * Reads one or more secret keys. A KEYS input may hold several keys, also
+ * as several armored blocks.
+ *
+ * @return list<PrivateKeyInterface>
+ */
+function readKeys(string $data): array
+{
+    try {
+        $blocks = [];
+        if (isArmored($data)) {
+            preg_match_all('/-----BEGIN PGP PRIVATE KEY BLOCK-----.*?-----END PGP PRIVATE KEY BLOCK-----/s', $data, $m);
+            if ($m[0] === []) {
+                fail(BAD_DATA, 'no armored secret key');
+            }
+            foreach ($m[0] as $block) {
+                $blocks[] = Armor::decode($block)->getData();
+            }
+        } else {
+            $blocks[] = $data;
+        }
+        $keys = [];
+        foreach ($blocks as $bytes) {
+            $parts = [];
+            foreach (PacketList::decode($bytes)->getPackets() as $packet) {
+                if ($packet instanceof SecretKey && !$packet instanceof SecretSubkey) {
+                    $parts[] = [];
+                }
+                if ($parts === []) {
+                    fail(BAD_DATA, 'key block does not start with a secret key packet');
+                }
+                $parts[array_key_last($parts)][] = $packet;
+            }
+            foreach ($parts as $packets) {
+                $keys[] = PrivateKey::fromBytes((new PacketList($packets))->encode());
+            }
+        }
+        if ($keys === []) {
+            fail(BAD_DATA, 'no secret key in input');
+        }
+        return $keys;
+    } catch (SopError $e) {
+        throw $e;
+    } catch (\Throwable $e) {
+        fail(BAD_DATA, 'cannot read key: ' . $e->getMessage());
+    }
+}
+
+/** @return list<KeyInterface> */
+function readCerts(string $data): array
+{
+    try {
+        $certs = PublicKey::readPublicKeys($data, isArmored($data));
+        if ($certs === []) {
+            fail(BAD_DATA, 'no certificate in input');
+        }
+        return array_values($certs);
+    } catch (SopError $e) {
+        throw $e;
+    } catch (\Throwable $e) {
+        fail(BAD_DATA, 'cannot read certificate: ' . $e->getMessage());
+    }
+}
+
+/** Unlocks a key with one of the passwords, also trying it without trailing whitespace (section 11.8.2 of the draft). */
+function unlock(PrivateKeyInterface $key, array $passwords): PrivateKeyInterface
+{
+    if (!$key->isEncrypted() || $key->isDecrypted()) {
+        return $key;
+    }
+    foreach ($passwords as $password) {
+        foreach (array_unique([$password, rtrim($password)]) as $candidate) {
+            try {
+                return $key->decrypt($candidate);
+            } catch (\Throwable) {
+            }
+        }
+    }
+    fail(KEY_IS_PROTECTED, 'key is locked and no password unlocks it');
+}
+
+/**
+ * Serializes an unlocked key without protection. PrivateKey::decrypt() keeps
+ * the protected serialization (SecretKey::toBytes() follows the S2K usage),
+ * so the secret key packets are rebuilt with S2K usage "none".
+ */
+function unprotectedBytes(PrivateKeyInterface $key): string
+{
+    $packets = [];
+    foreach ($key->getPacketList()->getPackets() as $packet) {
+        if ($packet instanceof SecretKey && $packet->isDecrypted()) {
+            $material = $packet->getKeyMaterial();
+            $packet = $packet instanceof SecretSubkey
+                ? new SecretSubkey($packet->getPublicKey(), $material->toBytes(), $material, S2kUsage::None, SymmetricAlgorithm::Plaintext)
+                : new SecretKey($packet->getPublicKey(), $material->toBytes(), $material);
+        }
+        $packets[] = $packet;
+    }
+    return (new PacketList($packets))->encode();
+}
+
+/**
+ * Warns on stderr about an RSA key of fewer than 3072 bits (RFC 9580, section 12.4).
+ * Called for the key that is used and for its primary key, whose signatures bind it.
+ * The operation itself goes ahead; each key is named once.
+ */
+function warnIfWeakRsa(KeyInterface|SubkeyInterface|KeyPacketInterface $key): void
+{
+    static $warned = [];
+    $rsa = in_array($key->getKeyAlgorithm(), [KeyAlgorithm::RsaEncryptSign, KeyAlgorithm::RsaEncrypt, KeyAlgorithm::RsaSign], true);
+    $keyId = strtoupper($key->getKeyID(true));
+    if ($rsa && $key->getKeyStrength() < 3072 && !isset($warned[$keyId])) {
+        $warned[$keyId] = true;
+        fwrite(STDERR, sprintf("sop: warning: RSA key %s has %d bits, fewer than 3072 (RFC 9580, section 12.4)\n",
+            $keyId, $key->getKeyStrength()));
+    }
+}
+
+/**
+ * Warns on stderr when the decrypted data is encrypted with IDEA, TripleDES or
+ * CAST5. RFC 9580 (section 9.3) keeps them only for reading old data; the
+ * decryption itself goes ahead.
+ */
+function warnIfLegacyCipher(SymmetricAlgorithm $symmetric): void
+{
+    $names = [
+        SymmetricAlgorithm::Idea->value => 'IDEA',
+        SymmetricAlgorithm::TripleDes->value => 'TripleDES',
+        SymmetricAlgorithm::Cast5->value => 'CAST5',
+    ];
+    if (isset($names[$symmetric->value])) {
+        fwrite(STDERR, sprintf("sop: warning: the message is encrypted with %s, a legacy algorithm (RFC 9580, section 9.3)\n",
+            $names[$symmetric->value]));
+    }
+}
+
+/**
+ * Warns about the RSA secret (sub)keys a message is addressed to, and their primary
+ * keys: decrypting with an RSA key of fewer than 3072 bits calls for a warning
+ * (RFC 9580, section 12.4). An all-zero key ID addresses every key.
+ */
+function warnDecryptionKeys(array $keys, EncryptedMessage $encrypted): void
+{
+    $recipients = [];
+    foreach ($encrypted->getPacketList()->whereTag(PacketTag::PublicKeyEncryptedSessionKey) as $packet) {
+        $recipients[] = $packet->getKeyID();
+    }
+    $wildcard = in_array(str_repeat("\0", 8), $recipients, true);
+    foreach ($keys as $key) {
+        foreach ([$key, ...$key->getSubkeys()] as $part) {
+            if ($wildcard || in_array($part->getKeyID(), $recipients, true)) {
+                warnIfWeakRsa($key);
+                warnIfWeakRsa($part);
+            }
+        }
+    }
+}
+
+/** Upper case fingerprints of the signing (sub)key and of its primary key, the signing (sub)key and the primary key. */
+function fingerprints(array $certs, string $keyId): ?array
+{
+    foreach ($certs as $cert) {
+        $public = $cert->toPublic();
+        $primary = strtoupper($public->getFingerprint(true));
+        if ($public->getKeyID() === $keyId) {
+            return [$primary, $primary, $public, $public];
+        }
+        foreach ($public->getSubkeys() as $subkey) {
+            if ($subkey->getKeyID() === $keyId) {
+                return [strtoupper($subkey->getFingerprint(true)), $primary, $subkey, $public];
+            }
+        }
+    }
+    return null;
+}
+
+/** VERIFICATIONS lines (section 7.10 of the draft). */
+function verificationLines(array $verifications, array $certs, ?\DateTimeInterface $notBefore, ?\DateTimeInterface $notAfter): array
+{
+    $lines = [];
+    foreach ($verifications as $verification) {
+        /** @var VerificationInterface $verification */
+        if (!$verification->isVerified()) {
+            continue;
+        }
+        $signature = $verification->getSignaturePacket();
+        $created = $signature->getCreationTime();
+        if ($created === null) {
+            continue;
+        }
+        if ($notBefore !== null && $created < $notBefore) {
+            continue;
+        }
+        if ($notAfter !== null && $created > $notAfter) {
+            continue;
+        }
+        $fps = fingerprints($certs, $verification->getKeyID());
+        if ($fps === null) {
+            continue;
+        }
+        warnIfWeakRsa($fps[3]);
+        warnIfWeakRsa($fps[2]);
+        $mode = $signature->getSignatureType()->name === 'Text' ? 'text' : 'binary';
+        $lines[] = gmdate('Y-m-d\TH:i:s\Z', $created->getTimestamp()) . ' ' . $fps[0] . ' ' . $fps[1] . ' mode:' . $mode;
+    }
+    return $lines;
+}
+
+/** A DATE argument (section 6.1 of the draft): "-" means unbounded, "now" the current time, otherwise ISO 8601. */
+function parseDate(string $value): ?\DateTimeImmutable
+{
+    if ($value === '-') {
+        return null;
+    }
+    if ($value === 'now') {
+        return new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
+    }
+    try {
+        return new \DateTimeImmutable($value);
+    } catch (\Throwable) {
+        fail(UNSUPPORTED_OPTION, "cannot parse date: $value");
+    }
+}
+
+// Command line
+
+/**
+ * Splits the arguments. Options in $withValue take a value ("--opt value" or
+ * "--opt=value") and may be repeated; options in $flags take none.
+ */
+function parseArgs(array $args, array $withValue, array $flags): array
+{
+    $options = [];
+    $positional = [];
+    $onlyPositional = false;
+    for ($i = 0; $i < count($args); $i++) {
+        $arg = $args[$i];
+        if ($onlyPositional || !str_starts_with($arg, '--')) {
+            $positional[] = $arg;
+            continue;
+        }
+        if ($arg === '--') {
+            $onlyPositional = true;
+            continue;
+        }
+        $name = substr($arg, 2);
+        $value = null;
+        if (str_contains($name, '=')) {
+            [$name, $value] = explode('=', $name, 2);
+        }
+        if (in_array($name, $flags, true)) {
+            if ($value !== null) {
+                fail(UNSUPPORTED_OPTION, "--$name takes no value");
+            }
+            $options[$name][] = '1';
+            continue;
+        }
+        if (!in_array($name, $withValue, true)) {
+            fail(UNSUPPORTED_OPTION, "unsupported option: --$name");
+        }
+        if ($value === null) {
+            if (!isset($args[$i + 1])) {
+                fail(MISSING_ARG, "--$name needs a value");
+            }
+            $value = $args[++$i];
+        }
+        $options[$name][] = $value;
+    }
+    return [$options, $positional];
+}
+
+function last(array $options, string $name, ?string $default = null): ?string
+{
+    return isset($options[$name]) ? end($options[$name]) : $default;
+}
+
+const KEY_PROFILES = [
+    'rfc4880' => 'EdDSA (legacy) and ECDH over Curve25519, v4 key',
+    'rfc9580' => 'Ed25519 and X25519, v6 key (RFC 9580)',
+];
+
+// The default follows the recipients: SEIPD v2 only if every certificate supports it.
+// rfc9580 also protects data encrypted only with a password with SKESK v6 and SEIPD v2.
+const ENCRYPT_PROFILES = [
+    'rfc4880' => 'SEIPD v1 unless every certificate supports v2; SKESK v4 for passwords',
+    'rfc9580' => 'SEIPD v2 (AEAD) where the certificates allow it; SKESK v6 for passwords (RFC 9580)',
+];
+
+function selectProfile(?string $profile, array $profiles): string
+{
+    if ($profile === null || $profile === 'default') {
+        return array_key_first($profiles);
+    }
+    if (!isset($profiles[$profile])) {
+        fail(UNSUPPORTED_PROFILE, "unknown profile: $profile");
+    }
+    return $profile;
+}
+
+/**
+ * Turns on Argon2 over FFI with libargon2 (Config::setArgon2Ffi()) when the FFI
+ * extension can load the library. Only that path takes every Argon2 salt,
+ * including one with a zero octet, and a parallelism above one; without it the
+ * library falls back to libsodium or the argon2 program.
+ */
+function useArgon2Ffi(): bool
+{
+    if (!class_exists(\FFI::class)) {
+        return false;
+    }
+    try {
+        \FFI::cdef('', Config::getArgon2FfiLibrary());
+    } catch (\Throwable) {
+        return false;
+    }
+    Config::setArgon2Ffi(true);
+    return true;
+}
+
+/** The installed version of PHP Privacy, as recorded by Composer. */
+function installedVersion(): string
+{
+    if (class_exists(\Composer\InstalledVersions::class)
+        && \Composer\InstalledVersions::isInstalled('php-privacy/openpgp')) {
+        return 'PHP Privacy ' . \Composer\InstalledVersions::getPrettyVersion('php-privacy/openpgp');
+    }
+    return 'PHP Privacy';
+}
+
+// Subcommands
+
+function cmdVersion(array $args): string
+{
+    [$options] = parseArgs($args, [], ['backend', 'extended', 'sop-spec', 'sopv']);
+    if (isset($options['backend'])) {
+        return installedVersion() . "\n";
+    }
+    if (isset($options['sop-spec'])) {
+        return SOP_SPEC . "\n";
+    }
+    if (isset($options['sopv'])) {
+        return "1.0\n";
+    }
+    // The SOP interface is part of PHP Privacy and carries its version.
+    $head = installedVersion() . "\n";
+    if (isset($options['extended'])) {
+        return $head
+            . 'PHP ' . PHP_VERSION . "\n"
+            . 'libsodium ' . (defined('SODIUM_LIBRARY_VERSION') ? SODIUM_LIBRARY_VERSION : '-') . "\n"
+            . OPENSSL_VERSION_TEXT . "\n"
+            . 'Argon2 over FFI: ' . (Config::argon2Ffi() ? 'yes' : 'no') . "\n";
+    }
+    return $head;
+}
+
+function cmdListProfiles(array $args): string
+{
+    [, $positional] = parseArgs($args, [], []);
+    $profiles = match ($positional[0] ?? '') {
+        'generate-key' => KEY_PROFILES,
+        'encrypt' => ENCRYPT_PROFILES,
+        '' => fail(MISSING_ARG, 'list-profiles needs a subcommand'),
+        default => fail(UNSUPPORTED_PROFILE, 'no profiles for ' . $positional[0]),
+    };
+    $out = '';
+    $i = 0;
+    foreach ($profiles as $name => $description) {
+        $out .= $name . ': ' . ($i++ === 0 ? '(default) ' : '') . $description . "\n";
+    }
+    return $out;
+}
+
+function cmdGenerateKey(array $args): string
+{
+    [$options, $userIds] = parseArgs($args, ['with-key-password', 'profile'], ['no-armor', 'signing-only']);
+    $profile = selectProfile(last($options, 'profile'), KEY_PROFILES);
+    $password = isset($options['with-key-password']) ? readPassword(last($options, 'with-key-password')) : null;
+    if ($userIds === []) {
+        fail(UNSUPPORTED_OPTION, 'a key without user ID is not supported');
+    }
+    foreach ($userIds as $userId) {
+        if (!mb_check_encoding($userId, 'UTF-8')) {
+            fail(EXPECTED_TEXT, 'user ID is not UTF-8 text');
+        }
+    }
+    if ($profile === 'rfc9580') {
+        Config::presetRFC9580();
+        $type = KeyType::Curve25519;
+    } else {
+        Config::presetRFC4880();
+        $type = KeyType::Ecc;
+    }
+    // PrivateKey::generate() requires a passphrase; without --with-key-password
+    // the key is generated with a random one and written unprotected.
+    $passphrase = $password ?? bin2hex(random_bytes(16));
+    $key = PrivateKey::generate($userIds, $passphrase, $type, curve: Ecc::Ed25519, signOnly: isset($options['signing-only']));
+    if ($password === null) {
+        $bytes = unprotectedBytes($key->decrypt($passphrase));
+        return isset($options['no-armor']) ? $bytes : Armor::encode(ArmorType::PrivateKey, $bytes);
+    }
+    return isset($options['no-armor']) ? $key->getPacketList()->encode() : $key->armor();
+}
+
+function cmdExtractCert(array $args): string
+{
+    [$options] = parseArgs($args, [], ['no-armor']);
+    $public = readKeys(readStdin())[0]->toPublic();
+    return isset($options['no-armor']) ? $public->getPacketList()->encode() : $public->armor();
+}
+
+function signingKeys(array $files, array $passwordFiles): array
+{
+    if ($files === []) {
+        fail(MISSING_ARG, 'no key given');
+    }
+    $passwords = array_map('readPassword', $passwordFiles);
+    $keys = [];
+    foreach ($files as $file) {
+        foreach (readKeys(readInput($file)) as $key) {
+            $key = unlock($key, $passwords);
+            try {
+                $signingKey = $key->getSigningKeyPacket();
+            } catch (\Throwable) {
+                fail(KEY_CANNOT_SIGN, 'key cannot sign');
+            }
+            warnIfWeakRsa($key);
+            warnIfWeakRsa($signingKey);
+            $keys[] = $key;
+        }
+    }
+    return $keys;
+}
+
+function literal(string $data, string $as): LiteralMessage
+{
+    if ($as === 'text') {
+        if (!mb_check_encoding($data, 'UTF-8')) {
+            fail(EXPECTED_TEXT, 'input is not UTF-8 text');
+        }
+        return new LiteralMessage(new PacketList([LiteralData::fromText($data, LiteralFormat::Utf8)]));
+    }
+    return LiteralMessage::fromLiteralData($data);
+}
+
+function cmdSign(array $args): string
+{
+    [$options, $positional] = parseArgs($args, ['as', 'with-key-password', 'micalg-out'], ['no-armor']);
+    $as = last($options, 'as', 'binary');
+    if (!in_array($as, ['binary', 'text'], true)) {
+        fail(UNSUPPORTED_OPTION, "--as=$as");
+    }
+    if (isset($options['micalg-out'])) {
+        outputTarget(last($options, 'micalg-out'));
+    }
+    $keys = signingKeys($positional, $options['with-key-password'] ?? []);
+    $signature = literal(readStdin(), $as)->signDetached($keys);
+    if (isset($options['micalg-out'])) {
+        writeOutput(last($options, 'micalg-out'), 'pgp-' . strtolower(Config::getPreferredHash()->name));
+    }
+    return isset($options['no-armor']) ? $signature->getPacketList()->encode() : $signature->armor();
+}
+
+function readSignature(string $data): Signature
+{
+    try {
+        return isArmored($data) ? Signature::fromArmored($data) : Signature::fromBytes($data);
+    } catch (\Throwable $e) {
+        fail(BAD_DATA, 'cannot read signature: ' . $e->getMessage());
+    }
+}
+
+/**
+ * Verifies each signature packet on its own. A text signature (type 0x01) is
+ * checked over the data with line endings converted to <CR><LF> and nothing
+ * else changed (RFC 9580, section 5.2.1); a binary signature over the bytes
+ * as given.
+ */
+function verifyDetached(Signature $signature, array $certs, string $data): array
+{
+    $verifications = [];
+    foreach ($signature->getPackets() as $packet) {
+        $bytes = $packet->getSignatureType() === SignatureType::Text
+            ? (preg_replace('/\r?\n/', "\r\n", $data) ?? $data)
+            : $data;
+        try {
+            array_push($verifications, ...(new Signature(new PacketList([$packet])))
+                ->verify($certs, LiteralData::fromText($bytes, LiteralFormat::Binary)));
+        } catch (\Throwable) {
+        }
+    }
+    return $verifications;
+}
+
+function cmdVerify(array $args): string
+{
+    [$options, $positional] = parseArgs($args, ['not-before', 'not-after'], []);
+    if (count($positional) < 2) {
+        fail(MISSING_ARG, 'verify needs SIGNATURES and at least one CERTS');
+    }
+    $signature = readSignature(readInput(array_shift($positional)));
+    $certs = [];
+    foreach ($positional as $file) {
+        array_push($certs, ...readCerts(readInput($file)));
+    }
+    $notBefore = parseDate(last($options, 'not-before', '-'));
+    $notAfter = parseDate(last($options, 'not-after', 'now'));
+    $verifications = verifyDetached($signature, $certs, readStdin());
+    $lines = verificationLines($verifications, $certs, $notBefore, $notAfter);
+    if ($lines === []) {
+        fail(NO_SIGNATURE, 'no valid signature');
+    }
+    return implode("\n", $lines) . "\n";
+}
+
+function cmdInlineSign(array $args): string
+{
+    [$options, $positional] = parseArgs($args, ['as', 'with-key-password'], ['no-armor']);
+    $as = last($options, 'as', 'binary');
+    if (!in_array($as, ['binary', 'text', 'clearsigned'], true)) {
+        fail(UNSUPPORTED_OPTION, "--as=$as");
+    }
+    if ($as === 'clearsigned' && isset($options['no-armor'])) {
+        fail(INCOMPATIBLE_OPTIONS, '--as=clearsigned cannot be combined with --no-armor');
+    }
+    $keys = signingKeys($positional, $options['with-key-password'] ?? []);
+    $data = readStdin();
+    if ($as === 'clearsigned') {
+        if (!mb_check_encoding($data, 'UTF-8')) {
+            fail(EXPECTED_TEXT, 'input is not UTF-8 text');
+        }
+        return (new CleartextMessage($data))->sign($keys)->armor();
+    }
+    $message = literal($data, $as)->sign($keys);
+    return isset($options['no-armor']) ? $message->getPacketList()->encode() : $message->armor();
+}
+
+function cmdInlineVerify(array $args): string
+{
+    [$options, $positional] = parseArgs($args, ['not-before', 'not-after', 'verifications-out'], []);
+    if ($positional === []) {
+        fail(MISSING_ARG, 'inline-verify needs at least one CERTS');
+    }
+    $target = isset($options['verifications-out']) ? outputTarget(last($options, 'verifications-out')) : null;
+    $certs = [];
+    foreach ($positional as $file) {
+        array_push($certs, ...readCerts(readInput($file)));
+    }
+    $notBefore = parseDate(last($options, 'not-before', '-'));
+    $notAfter = parseDate(last($options, 'not-after', 'now'));
+    $data = readStdin();
+    try {
+        if (str_starts_with(ltrim($data), '-----BEGIN PGP SIGNED MESSAGE-----')) {
+            $signed = SignedMessage::fromArmored($data);
+            $verifications = $signed->verify($certs);
+            $text = $signed->getText();
+        } else {
+            $message = isArmored($data) ? LiteralMessage::fromArmored($data) : LiteralMessage::fromBytes($data);
+            $verifications = $message->verify($certs);
+            $text = $message->getLiteralData()->getData();
+        }
+    } catch (\Throwable $e) {
+        fail(BAD_DATA, 'cannot read message: ' . $e->getMessage());
+    }
+    $lines = verificationLines($verifications, $certs, $notBefore, $notAfter);
+    if ($lines === []) {
+        fail(NO_SIGNATURE, 'no valid signature');
+    }
+    if ($target !== null) {
+        writeOutput($target, implode("\n", $lines) . "\n");
+    }
+    return $text;
+}
+
+function cmdEncrypt(array $args): string
+{
+    [$options, $positional] = parseArgs($args,
+        ['as', 'with-password', 'sign-with', 'with-key-password', 'profile', 'session-key-out'], ['no-armor']);
+    if (isset($options['session-key-out'])) {
+        // LiteralMessage::encrypt() does not expose the session key.
+        fail(UNSUPPORTED_OPTION, '--session-key-out is not supported for encrypt');
+    }
+    $as = last($options, 'as', 'binary');
+    if (!in_array($as, ['binary', 'text'], true)) {
+        fail(UNSUPPORTED_OPTION, "--as=$as");
+    }
+    if (selectProfile(last($options, 'profile'), ENCRYPT_PROFILES) === 'rfc9580') {
+        Config::presetRFC9580();
+        Config::setAeadProtect(true);
+    }
+    // Trailing whitespace is stripped from passwords used for encryption (section 5.4.3 of the draft).
+    $passwords = array_map(static fn (string $file) => rtrim(readPassword($file)), $options['with-password'] ?? []);
+    if ($positional === [] && $passwords === []) {
+        fail(MISSING_ARG, 'neither CERTS nor --with-password given');
+    }
+    $certs = [];
+    foreach ($positional as $file) {
+        foreach (readCerts(readInput($file)) as $cert) {
+            try {
+                $encryptionKey = $cert->getEncryptionKeyPacket();
+            } catch (\Throwable) {
+                fail(CERT_CANNOT_ENCRYPT, 'certificate cannot encrypt');
+            }
+            warnIfWeakRsa($cert);
+            warnIfWeakRsa($encryptionKey);
+            $certs[] = $cert;
+        }
+    }
+    $signers = isset($options['sign-with']) ? signingKeys($options['sign-with'], $options['with-key-password'] ?? []) : [];
+    $message = literal(readStdin(), $as);
+    try {
+        $encrypted = $signers === []
+            ? $message->encrypt($certs, $passwords)
+            // The certificates, not their key packets: the hash of the signature
+            // follows the preferences of the recipients (RFC 9580, section 5.2.3.16).
+            : $message->sign($signers, $certs)->encrypt($certs, $passwords);
+    } catch (SopError $e) {
+        throw $e;
+    } catch (\Throwable $e) {
+        fail(UNSPECIFIED_FAILURE, 'encryption failed: ' . $e->getMessage());
+    }
+    return isset($options['no-armor']) ? $encrypted->getPacketList()->encode() : $encrypted->armor();
+}
+
+function cmdDecrypt(array $args): string
+{
+    [$options, $positional] = parseArgs($args, ['session-key-out', 'with-session-key', 'with-password', 'verifications-out',
+        'verify-with', 'verify-not-before', 'verify-not-after', 'with-key-password'], []);
+    $sessionKeyTarget = isset($options['session-key-out']) ? outputTarget(last($options, 'session-key-out')) : null;
+    $verificationsTarget = isset($options['verifications-out']) ? outputTarget(last($options, 'verifications-out')) : null;
+    if (isset($options['verifications-out']) !== isset($options['verify-with'])) {
+        fail(INCOMPLETE_VERIFICATION, '--verifications-out and --verify-with go together');
+    }
+    // A password is tried as given and without trailing whitespace (section 5.4.4 of the draft).
+    $passwords = [];
+    foreach ($options['with-password'] ?? [] as $file) {
+        $password = readPassword($file);
+        array_push($passwords, ...array_unique([rtrim($password), $password]));
+    }
+    $keyPasswords = array_map('readPassword', $options['with-key-password'] ?? []);
+    $keys = [];
+    foreach ($positional as $file) {
+        foreach (readKeys(readInput($file)) as $key) {
+            $keys[] = unlock($key, $keyPasswords);
+        }
+    }
+    $sessionKeys = $options['with-session-key'] ?? [];
+    if ($keys === [] && $passwords === [] && $sessionKeys === []) {
+        fail(MISSING_ARG, 'neither KEYS nor --with-password nor --with-session-key given');
+    }
+    $certs = [];
+    foreach ($options['verify-with'] ?? [] as $file) {
+        array_push($certs, ...readCerts(readInput($file)));
+    }
+    $data = readStdin();
+    try {
+        $encrypted = isArmored($data) ? EncryptedMessage::fromArmored($data) : EncryptedMessage::fromBytes($data);
+    } catch (\Throwable $e) {
+        fail(BAD_DATA, 'cannot read encrypted message: ' . $e->getMessage());
+    }
+    $literal = null;
+    $sessionKey = null;
+    foreach ($sessionKeys as $file) {
+        $value = trim(readInput($file));
+        if (!preg_match('/^(\d+):([0-9A-Fa-f]+)$/', $value, $m)) {
+            fail(BAD_DATA, 'cannot parse session key');
+        }
+        try {
+            $sessionKey = new SessionKey(hex2bin($m[2]), SymmetricAlgorithm::from((int) $m[1]));
+            // Read the decrypted content with LiteralMessage::fromBytes(), so that it is
+            // checked like a message decrypted with a key or a password.
+            $literal = LiteralMessage::fromBytes(
+                $encrypted->getEncryptedPacket()->decryptWithSessionKey($sessionKey)->getPacketList()->encode()
+            );
+            break;
+        } catch (\Throwable) {
+            $literal = null;
+        }
+    }
+    // Keys first, then each password on its own: a wrong password can yield a
+    // session key that only fails at the encrypted data, which would end the
+    // attempt before the next password is tried.
+    $attempts = $keys === [] ? [] : [[$keys, []]];
+    foreach ($passwords as $password) {
+        $attempts[] = [[], [$password]];
+    }
+    $error = null;
+    foreach ($literal === null ? $attempts : [] as [$attemptKeys, $attemptPasswords]) {
+        try {
+            $literal = $encrypted->decrypt($attemptKeys, $attemptPasswords);
+            $sessionKey = $encrypted->getSessionKey();
+            if ($attemptKeys !== []) {
+                warnDecryptionKeys($attemptKeys, $encrypted);
+            }
+            break;
+        } catch (\Throwable $e) {
+            $error = $e;
+        }
+    }
+    if ($literal === null && $error !== null) {
+        fail(CANNOT_DECRYPT, 'decryption failed: ' . $error->getMessage());
+    }
+    if ($literal === null) {
+        fail(CANNOT_DECRYPT, 'decryption failed');
+    }
+    if ($sessionKey !== null) {
+        warnIfLegacyCipher($sessionKey->getSymmetric());
+    }
+    if ($sessionKeyTarget !== null && $sessionKey !== null) {
+        writeOutput($sessionKeyTarget,
+            $sessionKey->getSymmetric()->value . ':' . strtoupper(bin2hex($sessionKey->getEncryptionKey())) . "\n");
+    }
+    if ($verificationsTarget !== null) {
+        $lines = [];
+        if ($certs !== []) {
+            try {
+                $lines = verificationLines($literal->verify($certs), $certs,
+                    parseDate(last($options, 'verify-not-before', '-')), parseDate(last($options, 'verify-not-after', 'now')));
+            } catch (\Throwable) {
+                $lines = [];
+            }
+        }
+        writeOutput($verificationsTarget, $lines === [] ? '' : implode("\n", $lines) . "\n");
+    }
+    return $literal->getLiteralData()->getData();
+}
+
+
+/**
+ * The packet tags of a well-formed sequence of OpenPGP packets, or null: each
+ * packet needs a header and a length that fits (RFC 9580, section 4.2). The
+ * content of the packets is not read, so armor and dearmor work on packets this
+ * library does not understand (sections 5.5.1 and 5.5.2 of the draft).
+ *
+ * @return list<int>|null
+ */
+function packetTags(string $data): ?array
+{
+    $tags = [];
+    $length = strlen($data);
+    $offset = 0;
+    if ($length === 0) {
+        return null;
+    }
+    while ($offset < $length) {
+        $header = ord($data[$offset++]);
+        if (($header & 0x80) === 0) {
+            return null;
+        }
+        $tags[] = ($header & 0x40) !== 0 ? $header & 0x3f : ($header >> 2) & 0x0f;
+        if (($header & 0x40) !== 0) {
+            // OpenPGP format, possibly with partial body lengths
+            do {
+                if ($offset >= $length) {
+                    return null;
+                }
+                $first = ord($data[$offset++]);
+                $partial = $first >= 224 && $first < 255;
+                if ($first < 192) {
+                    $bodyLength = $first;
+                } elseif ($first < 224) {
+                    if ($offset >= $length) {
+                        return null;
+                    }
+                    $bodyLength = (($first - 192) << 8) + ord($data[$offset++]) + 192;
+                } elseif ($first === 255) {
+                    if ($offset + 4 > $length) {
+                        return null;
+                    }
+                    $bodyLength = unpack('N', substr($data, $offset, 4))[1];
+                    $offset += 4;
+                } else {
+                    $bodyLength = 1 << ($first & 0x1f);
+                }
+                if ($offset + $bodyLength > $length) {
+                    return null;
+                }
+                $offset += $bodyLength;
+            } while ($partial);
+        } else {
+            // Legacy format
+            $lengthType = $header & 0x03;
+            if ($lengthType === 3) {
+                return $tags; // indeterminate length: the packet runs to the end
+            }
+            $size = [1, 2, 4][$lengthType];
+            if ($offset + $size > $length) {
+                return null;
+            }
+            $bodyLength = unpack([1 => 'C', 2 => 'n', 4 => 'N'][$size], substr($data, $offset, $size))[1];
+            $offset += $size;
+            if ($offset + $bodyLength > $length) {
+                return null;
+            }
+            $offset += $bodyLength;
+        }
+    }
+    return $tags;
+}
+
+/** Whether the data is a well-formed sequence of OpenPGP packets (see packetTags()). */
+function wellFormedPackets(string $data): bool
+{
+    return packetTags($data) !== null;
+}
+
+function cmdArmor(array $args): string
+{
+    parseArgs($args, ['label'], []);
+    $data = readStdin();
+    if (isArmored($data)) {
+        return $data;
+    }
+    // Like dearmor, armor reads the packet frame only (section 5.5.1 of the
+    // draft). The kind of armor comes from the first packet; signature packets
+    // followed by any other packet are a signed message.
+    $tags = packetTags($data);
+    if ($tags === null) {
+        fail(BAD_DATA, 'not a sequence of OpenPGP packets');
+    }
+    $type = match ($tags[0]) {
+        5 => ArmorType::PrivateKey,
+        6 => ArmorType::PublicKey,
+        2 => array_unique($tags) === [2] ? ArmorType::Signature : ArmorType::Message,
+        default => ArmorType::Message,
+    };
+    return Armor::encode($type, $data);
+}
+
+function cmdDearmor(array $args): string
+{
+    parseArgs($args, [], []);
+    $data = readStdin();
+    if (isArmored($data)) {
+        try {
+            $data = Armor::decode($data)->getData();
+        } catch (\Throwable $e) {
+            fail(BAD_DATA, 'cannot read armor: ' . $e->getMessage());
+        }
+    }
+    if (!wellFormedPackets($data)) {
+        fail(BAD_DATA, 'not a sequence of OpenPGP packets');
+    }
+    return $data;
+}
+
+// Main
+
+$args = array_slice($argv, 1);
+$subcommand = array_shift($args) ?? '';
+try {
+    Config::setShowVersion(false);
+    useArgon2Ffi();
+    $out = match ($subcommand) {
+        'version' => cmdVersion($args),
+        'list-profiles' => cmdListProfiles($args),
+        'generate-key' => cmdGenerateKey($args),
+        'extract-cert' => cmdExtractCert($args),
+        'sign' => cmdSign($args),
+        'verify' => cmdVerify($args),
+        'encrypt' => cmdEncrypt($args),
+        'decrypt' => cmdDecrypt($args),
+        'inline-sign' => cmdInlineSign($args),
+        'inline-verify' => cmdInlineVerify($args),
+        'armor' => cmdArmor($args),
+        'dearmor' => cmdDearmor($args),
+        '' => fail(UNSUPPORTED_SUBCOMMAND, 'no subcommand given'),
+        default => fail(UNSUPPORTED_SUBCOMMAND, "unsupported subcommand: $subcommand"),
+    };
+    fwrite(STDOUT, $out);
+    exit(OK);
+} catch (SopError $e) {
+    fwrite(STDERR, 'sop: ' . $e->getMessage() . "\n");
+    exit($e->exitCode);
+} catch (\Throwable $e) {
+    // Class and message only; a stack trace may carry arguments.
+    fwrite(STDERR, 'sop: ' . $e::class . ': ' . $e->getMessage() . "\n");
+    exit(UNSPECIFIED_FAILURE);
+}

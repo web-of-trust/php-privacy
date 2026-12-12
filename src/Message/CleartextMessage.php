@@ -10,6 +10,7 @@ namespace OpenPGP\Message;
 
 use DateTimeInterface;
 use OpenPGP\Common\Helper;
+use OpenPGP\Key\AbstractKey;
 use OpenPGP\Packet\{LiteralData, PacketList};
 use OpenPGP\Packet\Signature as SignaturePacket;
 use OpenPGP\Type\{
@@ -95,6 +96,26 @@ class CleartextMessage implements CleartextMessageInterface
         );
         if (empty($signingKeys)) {
             throw new \InvalidArgumentException("No signing keys provided.");
+        }
+        foreach ($signingKeys as $key) {
+            // A revoked or expired key is not to be used (RFC 9580,
+            // sections 5.2.3.31 and 5.2.3.13): a signature made with it
+            // would not verify.
+            if ($key->toPublic()->isRevoked(time: $time)) {
+                throw new \InvalidArgumentException(
+                    "Signing key {$key->getKeyID(true)} is revoked.",
+                );
+            }
+            if (
+                AbstractKey::isExpiredAt(
+                    $key->toPublic()->getExpirationTime(),
+                    $time,
+                )
+            ) {
+                throw new \InvalidArgumentException(
+                    "Signing key {$key->getKeyID(true)} is expired.",
+                );
+            }
         }
         return new Signature(
             new PacketList(

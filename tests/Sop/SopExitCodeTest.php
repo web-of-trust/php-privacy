@@ -9,7 +9,7 @@ use OpenPGP\Packet\Key\SessionKey;
 use OpenPGP\Tests\OpenPGPTestCase;
 
 /**
- * Testcase class for the exit codes of bin/sop
+ * Testcase class for the exit codes of bin/php-privacy-sop
  * (section 8 of draft-dkg-openpgp-stateless-cli-16).
  */
 class SopExitCodeTest extends OpenPGPTestCase
@@ -48,11 +48,11 @@ EOT;
     }
 
     /**
-     * Runs bin/sop and returns [exit code, stdout, stderr].
+     * Runs bin/php-privacy-sop and returns [exit code, stdout, stderr].
      */
     private static function sop(array $args, string $stdin = ''): array
     {
-        $command = [PHP_BINARY, '-d', 'memory_limit=1G', __DIR__ . '/../../bin/sop', ...$args];
+        $command = [PHP_BINARY, '-d', 'memory_limit=1G', __DIR__ . '/../../bin/php-privacy-sop', ...$args];
         $process = proc_open($command, [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
         fwrite($pipes[0], $stdin);
         fclose($pipes[0]);

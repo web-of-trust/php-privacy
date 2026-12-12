@@ -720,6 +720,22 @@ class Signature extends AbstractPacket implements SignaturePacketInterface
             }
         }
 
+        // RFC 9580, section 5.2.3.35: the version octet of an issuer
+        // fingerprint must match the version of the signature, otherwise
+        // the signature is malformed. Only the hashed area counts: the
+        // unhashed area is not covered by the signature, and anyone may
+        // add to it.
+        foreach ($this->hashedSubpackets as $subpacket) {
+            if (
+                $subpacket instanceof Signature\IssuerFingerprint &&
+                $subpacket->getKeyVersion() !== $this->version
+            ) {
+                throw new \RuntimeException(
+                    "Signature is malformed: the issuer fingerprint is of version {$subpacket->getKeyVersion()}, the signature of version {$this->version}.",
+                );
+            }
+        }
+
         $this->assertHashAlgorithmAt($time ?? new \DateTime());
 
         $expirationTime = $this->getExpirationTime();

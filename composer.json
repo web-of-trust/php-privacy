@@ -22,7 +22,7 @@
         "phpunit/phpunit": "^13.0"
     },
     "bin": [
-        "bin/sop"
+        "bin/php-privacy-sop"
     ],
     "autoload": {
         "psr-4": {

@@ -1,10 +1,14 @@
 # SOP command line interface
 
-`bin/sop` implements the Stateless OpenPGP command line interface
+`bin/php-privacy-sop` implements the Stateless OpenPGP command line interface
 ([draft-dkg-openpgp-stateless-cli-16](https://datatracker.ietf.org/doc/draft-dkg-openpgp-stateless-cli/))
 on top of PHP Privacy. Installed with Composer, it is available as
-`vendor/bin/sop`. It needs the mbstring extension; without it, `sop` stops
+`vendor/bin/php-privacy-sop`. It needs the mbstring extension; without it, `php-privacy-sop` stops
 with exit code 1 and says so.
+
+The command used to be `bin/sop`. It stays for a while as a small
+wrapper that is not listed under `"bin"` in `composer.json`, so it no
+longer lands in `$PATH`; direct calls keep working until they are switched over.
 
 A Docker image with all extensions is described in
 [docker/sop/README.md](../docker/sop/README.md).
@@ -12,12 +16,12 @@ A Docker image with all extensions is described in
 ## Invocation
 
 ```sh
-vendor/bin/sop generate-key "Alice <alice@example.org>" > alice.key
-vendor/bin/sop extract-cert < alice.key > alice.cert
-echo "Hello" | vendor/bin/sop sign alice.key > hello.sig
-echo "Hello" | vendor/bin/sop verify hello.sig alice.cert
-echo "Hello" | vendor/bin/sop encrypt alice.cert > hello.asc
-vendor/bin/sop decrypt alice.key < hello.asc
+vendor/bin/php-privacy-sop generate-key "Alice <alice@example.org>" > alice.key
+vendor/bin/php-privacy-sop extract-cert < alice.key > alice.cert
+echo "Hello" | vendor/bin/php-privacy-sop sign alice.key > hello.sig
+echo "Hello" | vendor/bin/php-privacy-sop verify hello.sig alice.cert
+echo "Hello" | vendor/bin/php-privacy-sop encrypt alice.cert > hello.asc
+vendor/bin/php-privacy-sop decrypt alice.key < hello.asc
 ```
 
 Data is read from standard input and written to standard output. Keys,
@@ -52,7 +56,7 @@ Notes on the subcommands:
   `--extended` adds the versions of PHP, libsodium and OpenSSL, and whether
   Argon2 runs over FFI.
 - If the FFI extension can load libargon2 (`Config::getArgon2FfiLibrary()`),
-  `bin/sop` computes Argon2 with it (`Config::setArgon2Ffi()`). Only that way
+  `bin/php-privacy-sop` computes Argon2 with it (`Config::setArgon2Ffi()`). Only that way
   takes every Argon2 salt, also one with a zero octet, with a parallelism
   above one.
 - `generate-key` offers two profiles: `rfc4880` (the default; EdDSA and ECDH
@@ -79,7 +83,7 @@ Notes on the subcommands:
 
 ## Exit codes
 
-The exit codes follow section 8 of the draft. `bin/sop` uses these:
+The exit codes follow section 8 of the draft. `bin/php-privacy-sop` uses these:
 
 | code | name | when |
 |---|---|---|
@@ -125,15 +129,15 @@ sop: warning: the message is encrypted with CAST5, a legacy algorithm (RFC 9580,
 ## The OpenPGP interoperability test suite
 
 The [OpenPGP interoperability test suite](https://gitlab.com/sequoia-pgp/openpgp-interoperability-test-suite)
-runs SOP implementations against each other. `bin/sop` implements the
+runs SOP implementations against each other. `bin/php-privacy-sop` implements the
 subcommands the suite uses. To include PHP Privacy in a local run, add a
-driver with the path to an executable `bin/sop` to the configuration of the
+driver with the path to an executable `bin/php-privacy-sop` to the configuration of the
 suite:
 
 ```json
-{ "drivers": [ { "path": "/path/to/php-privacy/bin/sop" } ] }
+{ "drivers": [ { "path": "/path/to/php-privacy/bin/php-privacy-sop" } ] }
 ```
 
 The suite passes inputs as file names, often from a process substitution
 (`/dev/fd/...`). A driver that runs the Docker image must therefore make these
-inputs visible inside the container; running `bin/sop` directly avoids that.
+inputs visible inside the container; running `bin/php-privacy-sop` directly avoids that.

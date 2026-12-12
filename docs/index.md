@@ -50,6 +50,6 @@ Read the pages in this order:
 6. [Reading messages from others](reading-messages-from-others.md):
   the limits on compressed data and on the shape of a message,
   and how to catch the exception they throw.
-7. [SOP command line interface](sop.md): `bin/sop`, its subcommands and exit codes.
+7. [SOP command line interface](sop.md): `bin/php-privacy-sop`, its subcommands and exit codes.
 
 Runnable scripts are in [examples](../examples/README.md).
