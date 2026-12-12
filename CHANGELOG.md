@@ -399,3 +399,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - Judge the signing key at the time of the signature
 - Pass over a ciphertext with two leading zero octets in the test
 - Pad the X448 public key in the key derivation of a PKESK
+- Rename bin/sop to bin/php-privacy-sop
+- Add a setting to decrypt a v3 PKESK with a v2 SEIPD packet
+- Pass over ciphers that must not be used for encryption
+- Refuse to sign with a revoked or expired key
+- Treat a signature as malformed if a hashed issuer fingerprint has the wrong version
