@@ -392,7 +392,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - Give one error for every failed PKESK in decryptSessionKey()
 - Pad the RSA ciphertext to the length of the modulus
 
-## 2.3.1 - released 2026-12-12
+## 2.3.1 - released 2026-12-13
 [Full Changelog](https://github.com/web-of-trust/php-privacy/compare/2.3.0...2.3.1)
 - Treat issuer subpackets as hints and try each embedded signature
 - Follow the recipient's preferences for the hash and the AEAD pair
