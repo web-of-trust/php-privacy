@@ -8,7 +8,8 @@
 
 namespace OpenPGP\Packet;
 
-use OpenPGP\Enum\{AeadAlgorithm, SymmetricAlgorithm};
+use OpenPGP\Enum\AeadAlgorithm;
+use OpenPGP\Enum\SymmetricAlgorithm;
 
 /**
  * Aead encrypted data packet trait

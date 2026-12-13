@@ -69,9 +69,7 @@ abstract class EcPublicKeyMaterial implements
     }
 
     /**
-     * Get ecc enum
-     *
-     * @return EcAlgorithm
+     * {@inheritdoc}
      */
     public function getEcAlgorithm(): EcAlgorithm
     {

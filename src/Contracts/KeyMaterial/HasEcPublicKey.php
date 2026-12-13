@@ -21,6 +21,12 @@ use phpseclib4\Crypt\EC\PublicKey;
 interface HasEcPublicKey
 {
     /**
+     * Get ec algorithm
+     *
+     * @return EcAlgorithm
+     */
+    function getEcAlgorithm(): EcAlgorithm;
+    /**
      * Get EC public key
      *
      * @return PublicKey

@@ -11,7 +11,7 @@ namespace OpenPGP\Packet;
 use OpenPGP\Common\Config;
 use OpenPGP\Common\Helper;
 use OpenPGP\Contracts\Packet\AeadEncryptedDataPacket;
-use OpenPGP\Contracts\Packet\PacketList;
+use OpenPGP\Contracts\Packet\PacketList as PacketListInterface;
 use OpenPGP\Contracts\SessionKey\SessionKey;
 use OpenPGP\Enum\AeadAlgorithm;
 use OpenPGP\Enum\PacketTag;
@@ -44,7 +44,7 @@ class AeadEncryptedData extends AbstractPacket implements
      * @param int $chunkSize
      * @param string $iv
      * @param string $encrypted
-     * @param PacketList $packetList
+     * @param PacketListInterface $packetList
      * @return self
      */
     public function __construct(
@@ -53,7 +53,7 @@ class AeadEncryptedData extends AbstractPacket implements
         private readonly int $chunkSize,
         private readonly string $iv,
         private readonly string $encrypted = "",
-        private readonly ?PacketList $packetList = null,
+        private readonly ?PacketListInterface $packetList = null,
     ) {
         parent::__construct(PacketTag::AeadEncryptedData);
         $this->version = self::VERSION;
@@ -88,13 +88,13 @@ class AeadEncryptedData extends AbstractPacket implements
      * Encrypt packet list
      *
      * @param string $key
-     * @param PacketList $packetList
+     * @param PacketListInterface $packetList
      * @param SymmetricAlgorithm $symmetric
      * @return self
      */
     public static function encryptPackets(
         #[\SensitiveParameter] string $key,
-        PacketList $packetList,
+        PacketListInterface $packetList,
         SymmetricAlgorithm $symmetric = SymmetricAlgorithm::Aes256,
     ): self {
         Helper::assertSymmetric($symmetric);
@@ -127,12 +127,12 @@ class AeadEncryptedData extends AbstractPacket implements
      * Encrypt packet list with session key
      *
      * @param SessionKey $sessionKey
-     * @param PacketList $packetList
+     * @param PacketListInterface $packetList
      * @return self
      */
     public static function encryptPacketsWithSessionKey(
         SessionKey $sessionKey,
-        PacketList $packetList,
+        PacketListInterface $packetList,
     ): self {
         return self::encryptPackets(
             $sessionKey->getEncryptionKey(),
@@ -173,7 +173,7 @@ class AeadEncryptedData extends AbstractPacket implements
         #[\SensitiveParameter] string $key,
         SymmetricAlgorithm $symmetric = SymmetricAlgorithm::Aes256,
     ): self {
-        if ($this->packetList instanceof PacketList) {
+        if ($this->packetList instanceof PacketListInterface) {
             return $this;
         } else {
             self::assertKeyLength($key, $this->symmetric);

@@ -8,7 +8,10 @@
 
 namespace OpenPGP\Packet;
 
-use OpenPGP\Enum\{HashAlgorithm, KeyAlgorithm, PacketTag, SignatureType};
+use OpenPGP\Enum\HashAlgorithm;
+use OpenPGP\Enum\KeyAlgorithm;
+use OpenPGP\Enum\PacketTag;
+use OpenPGP\Enum\SignatureType;
 
 /**
  * Implementation an OpenPGP One-Pass Signature packet (Tag 4).

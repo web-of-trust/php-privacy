@@ -21,8 +21,8 @@ use OpenPGP\Enum\PacketTag;
  */
 abstract class AbstractPacket implements Packet
 {
-    private const int PARTIAL_MIN_SIZE = 512;
-    private const int PARTIAL_MAX_SIZE = 1024;
+    public const int PARTIAL_MIN_SIZE = 512;
+    public const int PARTIAL_MAX_SIZE = 1024;
 
     /**
      * Constructor

@@ -22,8 +22,8 @@ use phpseclib4\Common\Functions\Strings;
  */
 class Padding extends AbstractPacket
 {
-    const int PADDING_MIN = 16;
-    const int PADDING_MAX = 32;
+    private const int PADDING_MIN = 16;
+    private const int PADDING_MAX = 32;
 
     /**
      * Constructor

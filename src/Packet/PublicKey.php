@@ -9,23 +9,22 @@
 namespace OpenPGP\Packet;
 
 use DateTimeInterface;
-use OpenPGP\Common\{Config, Helper};
-use OpenPGP\Enum\{
-    EcAlgorithm,
-    EdDsaCurve,
-    HashAlgorithm,
-    KeyAlgorithm,
-    KeyVersion,
-    MontgomeryCurve,
-    PacketTag,
-    SlhDsaAlgorithm,
-};
-use OpenPGP\Type\{
-    PublicKeyPacketInterface,
-    KeyMaterialInterface,
-    KeyPacketInterface,
-    SubkeyPacketInterface,
-};
+use OpenPGP\Common\Config;
+use OpenPGP\Common\Helper;
+use OpenPGP\Contracts\KeyMaterial\HasEcPublicKey;
+use OpenPGP\Contracts\KeyMaterial\KeyMaterial as KeyMaterialInterface;
+use OpenPGP\Contracts\Packet\KeyPacket;
+use OpenPGP\Contracts\Packet\PublicKeyPacket;
+use OpenPGP\Contracts\Packet\SubkeyPacket;
+use OpenPGP\Enum\EcAlgorithm;
+use OpenPGP\Enum\EdDsaCurve;
+use OpenPGP\Enum\HashAlgorithm;
+use OpenPGP\Enum\KeyAlgorithm;
+use OpenPGP\Enum\KeyVersion;
+use OpenPGP\Enum\MontgomeryCurve;
+use OpenPGP\Enum\PacketTag;
+use OpenPGP\Enum\SlhDsaAlgorithm;
+use OpenPGP\KeyMaterial;
 use phpseclib4\Common\Functions\Strings;
 
 /**
@@ -37,7 +36,7 @@ use phpseclib4\Common\Functions\Strings;
  * @category Packet
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
-class PublicKey extends AbstractPacket implements PublicKeyPacketInterface
+class PublicKey extends AbstractPacket implements PublicKeyPacket
 {
     public const int KEY_ID_SIZE = 8;
 
@@ -67,7 +66,7 @@ class PublicKey extends AbstractPacket implements PublicKeyPacketInterface
         private readonly KeyMaterialInterface $keyMaterial,
     ) {
         parent::__construct(
-            $this instanceof SubkeyPacketInterface
+            $this instanceof SubkeyPacket
                 ? PacketTag::PublicSubkey
                 : PacketTag::PublicKey,
         );
@@ -82,7 +81,7 @@ class PublicKey extends AbstractPacket implements PublicKeyPacketInterface
         $isV6 = $version === KeyVersion::V6->value;
 
         if ($isV6) {
-            if ($keyMaterial instanceof Key\ECPublicKeyMaterial) {
+            if ($keyMaterial instanceof HasEcPublicKey) {
                 $curve = $keyMaterial->getEcAlgorithm();
                 if ($curve === EcAlgorithm::Ed25519 || $curve === EcAlgorithm::Curve25519) {
                     throw new \InvalidArgumentException(
@@ -206,7 +205,7 @@ class PublicKey extends AbstractPacket implements PublicKeyPacketInterface
     /**
      * {@inheritdoc}
      */
-    public function getPublicKey(): KeyPacketInterface
+    public function getPublicKey(): KeyPacket
     {
         return $this;
     }
@@ -250,7 +249,7 @@ class PublicKey extends AbstractPacket implements PublicKeyPacketInterface
      */
     public function isSubkey(): bool
     {
-        return $this instanceof SubkeyPacketInterface;
+        return $this instanceof SubkeyPacket;
     }
 
     /**
@@ -276,7 +275,7 @@ class PublicKey extends AbstractPacket implements PublicKeyPacketInterface
         ?HashAlgorithm $preferredHash = null,
     ): HashAlgorithm {
         return match (true) {
-            $this->keyMaterial instanceof Key\ECPublicKeyMaterial
+            $this->keyMaterial instanceof HasEcPublicKey
                 => $this->keyMaterial->getEcAlgorithm()->hashAlgorithm(),
             $this->keyAlgorithm === KeyAlgorithm::Ed25519
                 => EdDsaCurve::Ed25519->hashAlgorithm(),
@@ -344,42 +343,38 @@ class PublicKey extends AbstractPacket implements PublicKeyPacketInterface
             KeyAlgorithm::RsaEncryptSign,
             KeyAlgorithm::RsaEncrypt,
             KeyAlgorithm::RsaSign
-                => Key\RSAPublicKeyMaterial::fromBytes($bytes),
-            KeyAlgorithm::ElGamal => Key\ElGamalPublicKeyMaterial::fromBytes(
-                $bytes,
-            ),
-            KeyAlgorithm::Dsa => Key\DSAPublicKeyMaterial::fromBytes($bytes),
-            KeyAlgorithm::Ecdh => Key\ECDHPublicKeyMaterial::fromBytes($bytes),
-            KeyAlgorithm::EcDsa => Key\ECDSAPublicKeyMaterial::fromBytes(
+                => KeyMaterial\RsaPublicKeyMaterial::fromBytes($bytes),
+            KeyAlgorithm::Ecdh => KeyMaterial\EcDhPublicKeyMaterial::fromBytes($bytes),
+            KeyAlgorithm::EcDsa => KeyMaterial\EcDsaPublicKeyMaterial::fromBytes(
                 $bytes,
             ),
             KeyAlgorithm::EdDsaLegacy
-                => Key\EdDSALegacyPublicKeyMaterial::fromBytes($bytes),
-            KeyAlgorithm::X25519 => Key\MontgomeryPublicKeyMaterial::fromBytes(
+                => KeyMaterial\EdDSALegacyPublicKeyMaterial::fromBytes($bytes),
+            KeyAlgorithm::X25519 => KeyMaterial\MontgomeryPublicKeyMaterial::fromBytes(
                 substr($bytes, 0, MontgomeryCurve::Curve25519->payloadSize()),
             ),
-            KeyAlgorithm::X448 => Key\MontgomeryPublicKeyMaterial::fromBytes(
+            KeyAlgorithm::X448 => KeyMaterial\MontgomeryPublicKeyMaterial::fromBytes(
                 substr($bytes, 0, MontgomeryCurve::Curve448->payloadSize()),
             ),
-            KeyAlgorithm::Ed25519 => Key\EdDSAPublicKeyMaterial::fromEd25519Bytes(
+            KeyAlgorithm::Ed25519 => KeyMaterial\EdDsaPublicKeyMaterial::fromEd25519Bytes(
                 $bytes,
             ),
-            KeyAlgorithm::Ed448 => Key\EdDSAPublicKeyMaterial::fromEd448Bytes(
+            KeyAlgorithm::Ed448 => KeyMaterial\EdDsaPublicKeyMaterial::fromEd448Bytes(
                 $bytes,
             ),
-            KeyAlgorithm::MlDsa65Ed25519 => Key\MlDSAPublicKeyMaterial::fromBytes(
+            KeyAlgorithm::MlDsa65Ed25519 => KeyMaterial\MlDsaPublicKeyMaterial::fromBytes(
                 $bytes, EdDsaCurve::Ed25519
             ),
-            KeyAlgorithm::MlDsa87Ed448 => Key\MlDSAPublicKeyMaterial::fromBytes(
+            KeyAlgorithm::MlDsa87Ed448 => KeyMaterial\MlDsaPublicKeyMaterial::fromBytes(
                 $bytes, EdDsaCurve::Ed448
             ),
-            KeyAlgorithm::SlhDsaShake128s => Key\SlhDSAPublicKeyMaterial::fromBytes(
+            KeyAlgorithm::SlhDsaShake128s => Key\SlhDsaPublicKeyMaterial::fromBytes(
                 $bytes, SlhDsaAlgorithm::SlhDsaShake128s
             ),
-            KeyAlgorithm::SlhDsaShake128f => Key\SlhDSAPublicKeyMaterial::fromBytes(
+            KeyAlgorithm::SlhDsaShake128f => Key\SlhDsaPublicKeyMaterial::fromBytes(
                 $bytes, SlhDsaAlgorithm::SlhDsaShake128f
             ),
-            KeyAlgorithm::SlhDsaShake256s => Key\SlhDSAPublicKeyMaterial::fromBytes(
+            KeyAlgorithm::SlhDsaShake256s => Key\SlhDsaPublicKeyMaterial::fromBytes(
                 $bytes, SlhDsaAlgorithm::SlhDsaShake256s
             ),
             KeyAlgorithm::MlKem768X25519 => Key\MlKemPublicKeyMaterial::fromBytes(

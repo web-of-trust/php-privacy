@@ -8,8 +8,11 @@
 
 namespace OpenPGP\Packet;
 
-use OpenPGP\Enum\{KeyAlgorithm, KeyVersion, PacketTag};
-use OpenPGP\Type\{PacketInterface, PacketListInterface};
+use OpenPGP\Contracts\Packet\Packet;
+use OpenPGP\Contracts\Packet\PacketList as PacketListInterface;
+use OpenPGP\Enum\KeyAlgorithm;
+use OpenPGP\Enum\KeyVersion;
+use OpenPGP\Enum\PacketTag;
 
 /**
  * Packet list class
@@ -20,6 +23,11 @@ use OpenPGP\Type\{PacketInterface, PacketListInterface};
  */
 class PacketList implements PacketListInterface
 {
+    /**
+     * Depth of the packet lists being decoded right now
+     */
+    private static int $decoding = 0;
+
     /**
      * Packet list
      *
@@ -38,7 +46,7 @@ class PacketList implements PacketListInterface
         $this->packets = array_values(
             array_filter(
                 $packets,
-                static fn($packet) => $packet instanceof PacketInterface,
+                static fn($packet) => $packet instanceof Packet,
             ),
         );
     }
@@ -80,11 +88,6 @@ class PacketList implements PacketListInterface
     {
         return self::$decoding > 0;
     }
-
-    /**
-     * Depth of the packet lists being decoded right now
-     */
-    private static int $decoding = 0;
 
     private static function decodePackets(#[\SensitiveParameter] string $bytes): self
     {

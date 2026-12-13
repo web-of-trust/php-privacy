@@ -9,9 +9,9 @@
 namespace OpenPGP\Packet;
 
 use OpenPGP\Common\Config;
+use OpenPGP\Contracts\Packet\PacketList as PacketListInterface;
 use OpenPGP\Enum\CompressionAlgorithm as Algorithm;
 use OpenPGP\Enum\PacketTag;
-use OpenPGP\Type\PacketListInterface;
 
 /**
  * Implementation of the Compressed Data Packet (Tag 8)
@@ -32,14 +32,14 @@ class CompressedData extends AbstractPacket
     /**
      * Size of the parts that are decompressed at a time
      */
-    const CHUNK_SIZE = 65536;
+    private const CHUNK_SIZE = 65536;
 
     /**
      * Size of the compressed input given to inflate_add() at a time. Deflate
      * can expand data by a factor of about 1000, so the input is kept small
      * to bound what one step produces before it is counted.
      */
-    const INFLATE_INPUT_SIZE = 2048;
+    private const INFLATE_INPUT_SIZE = 2048;
 
     /**
      * Nesting depth of the decompression running now, and the octets the

@@ -10,9 +10,10 @@ namespace OpenPGP\Packet;
 
 use DateTimeInterface;
 use OpenPGP\Common\Helper;
+use OpenPGP\Contracts\Packet\ForSigning;
+use OpenPGP\Contracts\Packet\LiteralData as LiteralDataInterface;
 use OpenPGP\Enum\LiteralFormat as Format;
 use OpenPGP\Enum\PacketTag;
-use OpenPGP\Type\{ForSigningInterface, LiteralDataInterface};
 
 /**
  * Implementation of the Literal Data Packet (Tag 11)
@@ -26,7 +27,7 @@ use OpenPGP\Type\{ForSigningInterface, LiteralDataInterface};
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
 class LiteralData extends AbstractPacket implements
-    ForSigningInterface,
+    ForSigning,
     LiteralDataInterface
 {
     private readonly DateTimeInterface $time;
