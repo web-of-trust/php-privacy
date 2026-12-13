@@ -29,7 +29,7 @@ use phpseclib4\Math\BigInteger;
  * ECDH session key cryptor class.
  *
  * @package  OpenPGP
- * @category Packet
+ * @category SessionKey
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
 class EcDhSessionKeyCryptor implements SessionKeyCryptor

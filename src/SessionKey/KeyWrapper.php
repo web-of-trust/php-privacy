@@ -18,7 +18,7 @@ use phpseclib4\Crypt\Common\BlockCipher;
  * An implementation of the key wrapper based on RFC 3394.
  *
  * @package  OpenPGP
- * @category Packet
+ * @category SessionKey
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
 final class KeyWrapper implements KeyWrapperInterface

@@ -25,7 +25,7 @@ use phpseclib4\Crypt\PublicKey;
  * Montgomery session key cryptor class.
  *
  * @package  OpenPGP
- * @category Packet
+ * @category SessionKey
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
 class MontgomerySessionKeyCryptor implements SessionKeyCryptor
