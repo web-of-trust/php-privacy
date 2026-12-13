@@ -59,7 +59,20 @@ interface SessionKey
     /**
      * Serialize session key to bytes
      *
+     * Symmetric algorithm octet and key, without checksum,
+     * as encrypted in a v4 SKESK packet (RFC 9580, section 5.3).
+     * Use toBytesWithChecksum() for the input of fromBytes().
+     * 
      * @return string
      */
     function toBytes(): string;
+
+    /**
+     * Symmetric algorithm octet, key and two octets checksum,
+     * as encrypted in a v3 PKESK packet (RFC 9580, section 5.1).
+     * This is the inverse of fromBytes().
+     *
+     * @return string
+     */
+    function toBytesWithChecksum(): string;
 }
