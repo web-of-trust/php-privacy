@@ -39,7 +39,7 @@ final class Armor
     const SIGNATURE_END = "-----END PGP SIGNATURE-----\n";
 
     const EMPTY_PATTERN = '/(^[\r\n]*|[\r\n]+)[\s\t]*[\r\n]+/';
-    const HEADER_PATTERN = '/^([^\s:]|[^\s:][^:]*[^\s:]): .+$/';
+    const HEADER_PATTERN = '/^([^\s:]|[^\s:][^:]*[^\s:]): .*$/';
     const SPLIT_PATTERN = '/^-----[^-]+-----$/';
 
     const CHUNK_SIZE = 76;
@@ -159,6 +159,10 @@ final class Armor
                 }
                 continue;
             }
+            // A header line is matched before its trailing spaces are
+            // removed: "Version: " is a header with an empty value
+            // (RFC 9580, section 6.2.2), not the start of the data.
+            $received = rtrim($line, "\r");
             /// Remove trailing spaces
             $line = rtrim($line, Helper::SPACES);
             if ($type === null && preg_match(self::SPLIT_PATTERN, $line)) {
@@ -167,7 +171,7 @@ final class Armor
                 continue;
             }
             if ($inHeaders) {
-                if (preg_match(self::HEADER_PATTERN, $line)) {
+                if (preg_match(self::HEADER_PATTERN, $received)) {
                     $headers[] = $line;
                     continue;
                 }
