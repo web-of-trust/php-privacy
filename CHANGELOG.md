@@ -416,3 +416,4 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - Undo dash-escaping before trimming cleartext lines
 - Skip unusable certificates of a bundle in sop encrypt
 - Read secret keys whose primary key is public
+- Remove the bin/sop wrapper
