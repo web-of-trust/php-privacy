@@ -172,6 +172,19 @@ final class Armor
             }
             if ($inHeaders) {
                 if (preg_match(self::HEADER_PATTERN, $received)) {
+                    // RFC 9580, section 7.1: between the cleartext header
+                    // line and the first empty line, the only armor header
+                    // permitted is Hash. A message with any other header
+                    // there must not be validated.
+                    if (
+                        $type === ArmorType::SignedMessage &&
+                        !$textDone &&
+                        !str_starts_with($line, "Hash: ")
+                    ) {
+                        throw new \UnexpectedValueException(
+                            "Only the Hash armor header is permitted in a cleartext signed message.",
+                        );
+                    }
                     $headers[] = $line;
                     continue;
                 }
