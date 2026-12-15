@@ -39,7 +39,7 @@ final class Armor
     private const string SIGNATURE_END = "-----END PGP SIGNATURE-----\n";
 
     private const string EMPTY_PATTERN = '/(^[\r\n]*|[\r\n]+)[\s\t]*[\r\n]+/';
-    private const string HEADER_PATTERN = '/^([^\s:]|[^\s:][^:]*[^\s:]): .+$/';
+    private const string HEADER_PATTERN = '/^([^\s:]|[^\s:][^:]*[^\s:]): .*$/';
     private const string SPLIT_PATTERN = '/^-----[^-]+-----$/';
 
     private const int CHUNK_SIZE = 76;
@@ -154,11 +154,20 @@ final class Armor
                     $textDone = true;
                     $inHeaders = true;
                 } else {
-                    /// Remove trailing spaces
-                    $textLines[] = rtrim($line, Helper::SPACES);
+                    // Reverse the dash-escaping before trailing spaces are
+                    // removed (RFC 9580, section 7.2): an escaped empty line
+                    // "- " is an empty line of the text, not a "-".
+                    $textLines[] = rtrim(
+                        self::undoDashEscape(rtrim($line, "\r")),
+                        Helper::SPACES,
+                    );
                 }
                 continue;
             }
+            // A header line is matched before its trailing spaces are
+            // removed: "Version: " is a header with an empty value
+            // (RFC 9580, section 6.2.2), not the start of the data.
+            $received = rtrim($line, "\r");
             /// Remove trailing spaces
             $line = rtrim($line, Helper::SPACES);
             if ($type === null && preg_match(self::SPLIT_PATTERN, $line)) {
@@ -167,7 +176,20 @@ final class Armor
                 continue;
             }
             if ($inHeaders) {
-                if (preg_match(self::HEADER_PATTERN, $line)) {
+                if (preg_match(self::HEADER_PATTERN, $received)) {
+                    // RFC 9580, section 7.1: between the cleartext header
+                    // line and the first empty line, the only armor header
+                    // permitted is Hash. A message with any other header
+                    // there must not be validated.
+                    if (
+                        $type === ArmorType::SignedMessage &&
+                        !$textDone &&
+                        !str_starts_with($line, "Hash: ")
+                    ) {
+                        throw new \UnexpectedValueException(
+                            "Only the Hash armor header is permitted in a cleartext signed message.",
+                        );
+                    }
                     $headers[] = $line;
                     continue;
                 }
@@ -179,7 +201,7 @@ final class Armor
                     // The empty line ends the headers; the text follows.
                     $inText = true;
                     if (!preg_match(self::EMPTY_PATTERN, $line) && $line !== "") {
-                        $textLines[] = $line;
+                        $textLines[] = self::undoDashEscape($line);
                     }
                     continue;
                 }
@@ -204,12 +226,19 @@ final class Armor
             $type ?? ArmorType::Message,
             $headers,
             $data,
-            preg_replace(
-                "/^- /m",
-                "",
-                implode(Helper::CRLF, $textLines),
-            ), // Reverse dash-escaped text
+            implode(Helper::CRLF, $textLines),
         );
+    }
+
+    /**
+     * Reverse the dash-escaping of one line of cleartext signed text.
+     *
+     * @param string $line
+     * @return string
+     */
+    private static function undoDashEscape(string $line): string
+    {
+        return str_starts_with($line, "- ") ? substr($line, 2) : $line;
     }
 
     /**

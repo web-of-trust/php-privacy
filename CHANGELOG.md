@@ -406,3 +406,13 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - Treat a signature as malformed if a hashed issuer fingerprint has the wrong version
 - Give bin/php-privacy-sop the exit codes for unknown algorithms and unusable keys
 - Mention the OpenPGP interoperability test suite in the README
+
+## 2.3.2 - released 2026-12-16
+[Full Changelog](https://github.com/web-of-trust/php-privacy/compare/2.3.1...2.3.2)
+- Omit the Hash armor header for v6 cleartext signatures
+- Reject malformed MPIs in v6 signature and PKESK packets
+- Accept only the Hash armor header in a cleartext signed message
+- Read an armor header with an empty value
+- Undo dash-escaping before trimming cleartext lines
+- Skip unusable certificates of a bundle in sop encrypt
+- Read secret keys whose primary key is public

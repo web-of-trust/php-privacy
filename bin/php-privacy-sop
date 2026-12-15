@@ -92,7 +92,7 @@ use OpenPGP\Common\{Armor, Config};
 use OpenPGP\Enum\{ArmorType, Ecc, KeyAlgorithm, KeyType, LiteralFormat, PacketTag, S2kUsage, SignatureType, SymmetricAlgorithm};
 use OpenPGP\Key\{AbstractKey, PrivateKey, PublicKey};
 use OpenPGP\Message\{CleartextMessage, EncryptedMessage, LiteralMessage, Signature, SignedMessage};
-use OpenPGP\Packet\{LiteralData, PacketList, SecretKey, SecretSubkey};
+use OpenPGP\Packet\{LiteralData, PacketList, PublicKey as PublicKeyPacket, PublicSubkey, SecretKey, SecretSubkey};
 use OpenPGP\Packet\Key\SessionKey;
 use OpenPGP\Type\{KeyInterface, KeyPacketInterface, PrivateKeyInterface, SubkeyInterface, VerificationInterface};
 
@@ -204,11 +204,15 @@ function readKeys(string $data): array
         foreach ($blocks as $bytes) {
             $parts = [];
             foreach (PacketList::decode($bytes)->getPackets() as $packet) {
-                if ($packet instanceof SecretKey && !$packet instanceof SecretSubkey) {
+                // A key starts with its primary key packet; that packet may be
+                // public when only subkeys hold secret key material (RFC 9580,
+                // section 10.2).
+                if (($packet instanceof SecretKey && !$packet instanceof SecretSubkey)
+                    || ($packet instanceof PublicKeyPacket && !$packet instanceof PublicSubkey)) {
                     $parts[] = [];
                 }
                 if ($parts === []) {
-                    fail(BAD_DATA, 'key block does not start with a secret key packet');
+                    fail(BAD_DATA, 'key block does not start with a primary key packet');
                 }
                 $parts[array_key_last($parts)][] = $packet;
             }
@@ -783,21 +787,32 @@ function cmdEncrypt(array $args): string
     }
     $certs = [];
     foreach ($positional as $file) {
+        // A CERTS input may hold a bundle of certificates. Unusable ones are
+        // skipped; the input fails only if none of them can encrypt.
+        $usable = 0;
+        $reason = 'certificate cannot encrypt';
         foreach (readCerts(readInput($file)) as $cert) {
             if ($cert->isRevoked()) {
-                fail(CERT_CANNOT_ENCRYPT, 'certificate is revoked');
+                $reason = 'certificate is revoked';
+                continue;
             }
             if (AbstractKey::isExpiredAt($cert->getExpirationTime())) {
-                fail(CERT_CANNOT_ENCRYPT, 'certificate is expired');
+                $reason = 'certificate is expired';
+                continue;
             }
             try {
                 $encryptionKey = $cert->getEncryptionKeyPacket();
             } catch (\Throwable) {
-                fail(CERT_CANNOT_ENCRYPT, 'certificate cannot encrypt');
+                $reason = 'certificate cannot encrypt';
+                continue;
             }
             warnIfWeakRsa($cert);
             warnIfWeakRsa($encryptionKey);
             $certs[] = $cert;
+            $usable++;
+        }
+        if ($usable === 0) {
+            fail(CERT_CANNOT_ENCRYPT, $reason);
         }
     }
     $signers = isset($options['sign-with']) ? signingKeys($options['sign-with'], $options['with-key-password'] ?? []) : [];

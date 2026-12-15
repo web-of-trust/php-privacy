@@ -225,6 +225,20 @@ class Signature extends AbstractPacket implements SignaturePacketInterface
         }
 
         $signature = substr($bytes, $offset);
+        if ($isV6) {
+            Helper::assertWellFormedMPIs(
+                $signature,
+                match ($keyAlgorithm) {
+                    KeyAlgorithm::RsaEncryptSign, KeyAlgorithm::RsaSign => 1,
+                    KeyAlgorithm::Dsa,
+                    KeyAlgorithm::EcDsa,
+                    KeyAlgorithm::EdDsaLegacy
+                        => 2,
+                    default => 0,
+                },
+                "signature",
+            );
+        }
 
         return new self(
             $version,

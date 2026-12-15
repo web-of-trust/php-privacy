@@ -8,6 +8,7 @@
 
 namespace OpenPGP\Packet;
 
+use OpenPGP\Common\Helper;
 use OpenPGP\Contracts\Packet\KeyPacket;
 use OpenPGP\Contracts\Packet\SecretKeyPacket;
 use OpenPGP\Contracts\SessionKey\EncryptedSessionKey;
@@ -100,7 +101,22 @@ class PublicKeyEncryptedSessionKey extends AbstractPacket implements
             $keyVersion = 0;
             $keyFingerprint = "";
         }
+
         $keyAlgorithm = KeyAlgorithm::from($bytes[$offset++]);
+        if ($version === self::VERSION_6) {
+            Helper::assertWellFormedMPIs(
+                substr($bytes, $offset),
+                match ($keyAlgorithm) {
+                    KeyAlgorithm::RsaEncryptSign,
+                    KeyAlgorithm::RsaEncrypt,
+                    KeyAlgorithm::Ecdh
+                        => 1,
+                    KeyAlgorithm::ElGamal => 2,
+                    default => 0,
+                },
+                "PKESK",
+            );
+        }
 
         return new self(
             $version,

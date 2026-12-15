@@ -41,11 +41,13 @@ use OpenPGP\Type\{
 class PrivateKey extends AbstractKey implements PrivateKeyInterface
 {
     /**
-     * Secret key packet
+     * Secret key packet of the primary key; null if the primary key is
+     * public and only subkeys hold secret key material (RFC 9580, section
+     * 10.2: a transferable secret key may mix public and secret packets).
      *
-     * @var SecretKeyPacketInterface
+     * @var SecretKeyPacketInterface|null
      */
-    private readonly SecretKeyPacketInterface $secretKeyPacket;
+    private readonly ?SecretKeyPacketInterface $secretKeyPacket;
 
     /**
      * Constructor
@@ -58,6 +60,8 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
         parent::__construct($packetList);
         if ($this->getKeyPacket() instanceof SecretKeyPacketInterface) {
             $this->secretKeyPacket = $this->getKeyPacket();
+        } elseif ($this->secretSubkeyPackets() !== []) {
+            $this->secretKeyPacket = null;
         } else {
             throw new \RuntimeException("Key packet is not secret key type.");
         }
@@ -263,6 +267,14 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
      */
     public function isEncrypted(): bool
     {
+        if ($this->secretKeyPacket === null) {
+            foreach ($this->secretSubkeyPackets() as $packet) {
+                if ($packet->isEncrypted()) {
+                    return true;
+                }
+            }
+            return false;
+        }
         return $this->secretKeyPacket->isEncrypted();
     }
 
@@ -271,6 +283,14 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
      */
     public function isDecrypted(): bool
     {
+        if ($this->secretKeyPacket === null) {
+            foreach ($this->secretSubkeyPackets() as $packet) {
+                if (!$packet->isDecrypted()) {
+                    return false;
+                }
+            }
+            return true;
+        }
         return $this->secretKeyPacket->isDecrypted();
     }
 
@@ -279,7 +299,9 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
      */
     public function aeadProtected(): bool
     {
-        return $this->secretKeyPacket->getAead() instanceof AeadAlgorithm;
+        $packet =
+            $this->secretKeyPacket ?? $this->secretSubkeyPackets()[0];
+        return $packet->getAead() instanceof AeadAlgorithm;
     }
 
     /**
@@ -287,7 +309,31 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
      */
     public function getSecretKeyPacket(): SecretKeyPacketInterface
     {
+        if ($this->secretKeyPacket === null) {
+            throw new \RuntimeException(
+                "The primary key holds no secret key material.",
+            );
+        }
         return $this->secretKeyPacket;
+    }
+
+    /**
+     * Secret key packets of the subkeys.
+     *
+     * @return array<SecretKeyPacketInterface>
+     */
+    private function secretSubkeyPackets(): array
+    {
+        return array_values(
+            array_filter(
+                array_map(
+                    static fn($subkey) => $subkey->getKeyPacket(),
+                    $this->getSubkeys(),
+                ),
+                static fn($packet) => $packet instanceof
+                    SecretKeyPacketInterface,
+            ),
+        );
     }
 
     /**
@@ -331,7 +377,7 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
             }
         }
 
-        if ($this->isEncryptionKey()) {
+        if ($this->isEncryptionKey() && $this->secretKeyPacket !== null) {
             $keyPackets[] = $this->secretKeyPacket;
         }
 
@@ -375,7 +421,8 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
 
         return new self(
             new PacketList([
-                $this->secretKeyPacket->encrypt($passphrase, $symmetric, $aead),
+                $this->secretKeyPacket?->encrypt($passphrase, $symmetric, $aead) ??
+                    $this->getKeyPacket(),
                 ...$this->getRevocationSignatures(),
                 ...$this->getDirectSignatures(),
                 ...$this->getUserPackets(),
@@ -406,7 +453,8 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
 
         return new self(
             new PacketList([
-                $this->secretKeyPacket->decrypt($passphrase),
+                $this->secretKeyPacket?->decrypt($passphrase) ??
+                    $this->getKeyPacket(),
                 ...$this->getRevocationSignatures(),
                 ...$this->getDirectSignatures(),
                 ...$this->getUserPackets(),
@@ -431,7 +479,7 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
                 ...[
                     $packet,
                     Signature::createSelfCertificate(
-                        $this->secretKeyPacket,
+                        $this->getSecretKeyPacket(),
                         $packet,
                     ),
                 ],
@@ -441,7 +489,7 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
 
         return new self(
             new PacketList([
-                $this->secretKeyPacket,
+                $this->getSecretKeyPacket(),
                 ...$this->getRevocationSignatures(),
                 ...$this->getDirectSignatures(),
                 ...$userPackets,
@@ -483,7 +531,7 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
             ...[
                 $secretSubkey,
                 Signature::createSubkeyBinding(
-                    $this->secretKeyPacket,
+                    $this->getSecretKeyPacket(),
                     $secretSubkey,
                     $keyExpiry,
                     $forSigning,
@@ -495,7 +543,7 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
 
         return new self(
             new PacketList([
-                $this->secretKeyPacket,
+                $this->getSecretKeyPacket(),
                 ...$this->getRevocationSignatures(),
                 ...$this->getDirectSignatures(),
                 ...$this->getUserPackets(),
@@ -557,7 +605,7 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
 
         return new self(
             new PacketList([
-                $this->secretKeyPacket,
+                $this->getSecretKeyPacket(),
                 ...$this->getRevocationSignatures(),
                 ...$this->getDirectSignatures(),
                 ...$userPackets,
@@ -596,7 +644,7 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
 
         return new self(
             new PacketList([
-                $this->secretKeyPacket,
+                $this->getSecretKeyPacket(),
                 ...$this->getRevocationSignatures(),
                 ...$this->getDirectSignatures(),
                 ...$this->getUserPackets(),

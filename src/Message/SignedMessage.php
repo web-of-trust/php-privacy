@@ -10,7 +10,7 @@ namespace OpenPGP\Message;
 
 use DateTimeInterface;
 use OpenPGP\Common\Armor;
-use OpenPGP\Enum\ArmorType;
+use OpenPGP\Enum\{ArmorType, HashAlgorithm};
 use OpenPGP\Packet\PacketList;
 use OpenPGP\Type\{SignatureInterface, SignedMessageInterface};
 
@@ -72,11 +72,37 @@ class SignedMessage extends CleartextMessage implements SignedMessageInterface
             ArmorType::SignedMessage,
             $this->signature->getPacketList()->encode(),
             $this->getText(),
+            self::legacyHashHeaders($this->signature->getPackets()),
+        );
+    }
+
+    /**
+     * Hash armor header values for the cleartext signature framework.
+     * RFC 9580, section 6.2.2.3: the "Hash" header is deprecated and
+     * should only be emitted for v4 signatures using a SHA-2 algorithm,
+     * which a legacy verifier may need. It is omitted for v6 signatures.
+     *
+     * @param array $packets
+     * @return array
+     */
+    private static function legacyHashHeaders(array $packets): array
+    {
+        $sha2 = [
+            HashAlgorithm::Sha224,
+            HashAlgorithm::Sha256,
+            HashAlgorithm::Sha384,
+            HashAlgorithm::Sha512,
+        ];
+        return array_values(
             array_map(
                 static fn($packet) => strtoupper(
                     str_replace("_", "-", $packet->getHashAlgorithm()->name),
                 ),
-                $this->signature->getPackets(),
+                array_filter(
+                    $packets,
+                    static fn($packet) => $packet->getVersion() === 4 &&
+                        in_array($packet->getHashAlgorithm(), $sha2, true),
+                ),
             ),
         );
     }
