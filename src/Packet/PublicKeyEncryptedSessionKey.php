@@ -8,6 +8,7 @@
 
 namespace OpenPGP\Packet;
 
+use OpenPGP\Common\Helper;
 use OpenPGP\Enum\{
     KeyAlgorithm,
     KeyVersion,
@@ -107,6 +108,20 @@ class PublicKeyEncryptedSessionKey extends AbstractPacket implements
             $keyFingerprint = "";
         }
         $keyAlgorithm = KeyAlgorithm::from(ord($bytes[$offset++]));
+        if ($version === self::VERSION_6) {
+            Helper::assertWellFormedMPIs(
+                substr($bytes, $offset),
+                match ($keyAlgorithm) {
+                    KeyAlgorithm::RsaEncryptSign,
+                    KeyAlgorithm::RsaEncrypt,
+                    KeyAlgorithm::Ecdh
+                        => 1,
+                    KeyAlgorithm::ElGamal => 2,
+                    default => 0,
+                },
+                "PKESK",
+            );
+        }
 
         return new self(
             $version,

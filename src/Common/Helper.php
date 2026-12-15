@@ -43,6 +43,53 @@ final class Helper
     }
 
     /**
+     * Whether the bytes start with a well-formed MPI (RFC 9580, section
+     * 3.2): the bit count is the length of the value starting from its most
+     * significant non-zero bit, and the octets it announces are present.
+     *
+     * @param string $bytes
+     * @return bool
+     */
+    public static function isWellFormedMPI(string $bytes): bool
+    {
+        if (strlen($bytes) < 2) {
+            return false;
+        }
+        $bitLength = self::bytesToShort($bytes);
+        $byteLength = self::bit2ByteLength($bitLength);
+        $value = substr($bytes, 2, $byteLength);
+        return strlen($value) === $byteLength &&
+            self::bin2BigInt($value)->getLength() === $bitLength;
+    }
+
+    /**
+     * Check the leading MPIs of v6 packet material. RFC 9580, section 3.2:
+     * an MPI in a v6 key, signature or PKESK packet whose bit count does
+     * not match its value must be rejected as malformed.
+     *
+     * @param string $bytes
+     * @param int $count
+     * @param string $packet
+     * @return void
+     */
+    public static function assertWellFormedMPIs(
+        string $bytes,
+        int $count,
+        string $packet,
+    ): void {
+        $offset = 0;
+        for ($i = 0; $i < $count; $i++) {
+            $mpi = substr($bytes, $offset);
+            if (!self::isWellFormedMPI($mpi)) {
+                throw new \UnexpectedValueException(
+                    "Malformed MPI in a v6 {$packet} packet.",
+                );
+            }
+            $offset += 2 + self::bit2ByteLength(self::bytesToShort($mpi));
+        }
+    }
+
+    /**
      * Convert binary data to big integer
      *
      * @param string $bytes
