@@ -9,7 +9,8 @@
 namespace OpenPGP\Packet;
 
 use OpenPGP\Common\Helper;
-use OpenPGP\Type\SubpacketInterface;
+use OpenPGP\Contracts\Packet\Subpacket;
+use OpenPGP\Enum\SignatureSubpacketType;
 
 /**
  * Signature sub-packet class
@@ -18,18 +19,18 @@ use OpenPGP\Type\SubpacketInterface;
  * @category Packet
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
-class SignatureSubpacket implements SubpacketInterface
+class SignatureSubpacket implements Subpacket
 {
     /**
      * Constructor
      *
-     * @param int $type
+     * @param SignatureSubpacketType $type
      * @param string $data
      * @param bool $critical
      * @return self
      */
     public function __construct(
-        private readonly int $type,
+        private readonly SignatureSubpacketType $type,
         private readonly string $data,
         private readonly bool $critical = false,
     ) {}
@@ -67,7 +68,7 @@ class SignatureSubpacket implements SubpacketInterface
     {
         return implode([
             Helper::simpleLength(strlen($this->data) + 1),
-            $this->critical ? chr($this->type | 0x80) : chr($this->type),
+            $this->critical ? chr($this->SignatureSubpacketType->value | 0x80) : chr($this->type->value),
             $this->data,
         ]);
     }
