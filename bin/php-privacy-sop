@@ -783,21 +783,32 @@ function cmdEncrypt(array $args): string
     }
     $certs = [];
     foreach ($positional as $file) {
+        // A CERTS input may hold a bundle of certificates. Unusable ones are
+        // skipped; the input fails only if none of them can encrypt.
+        $usable = 0;
+        $reason = 'certificate cannot encrypt';
         foreach (readCerts(readInput($file)) as $cert) {
             if ($cert->isRevoked()) {
-                fail(CERT_CANNOT_ENCRYPT, 'certificate is revoked');
+                $reason = 'certificate is revoked';
+                continue;
             }
             if (AbstractKey::isExpiredAt($cert->getExpirationTime())) {
-                fail(CERT_CANNOT_ENCRYPT, 'certificate is expired');
+                $reason = 'certificate is expired';
+                continue;
             }
             try {
                 $encryptionKey = $cert->getEncryptionKeyPacket();
             } catch (\Throwable) {
-                fail(CERT_CANNOT_ENCRYPT, 'certificate cannot encrypt');
+                $reason = 'certificate cannot encrypt';
+                continue;
             }
             warnIfWeakRsa($cert);
             warnIfWeakRsa($encryptionKey);
             $certs[] = $cert;
+            $usable++;
+        }
+        if ($usable === 0) {
+            fail(CERT_CANNOT_ENCRYPT, $reason);
         }
     }
     $signers = isset($options['sign-with']) ? signingKeys($options['sign-with'], $options['with-key-password'] ?? []) : [];
