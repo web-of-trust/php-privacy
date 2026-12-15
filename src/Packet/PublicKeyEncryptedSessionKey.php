@@ -157,7 +157,7 @@ class PublicKeyEncryptedSessionKey extends AbstractPacket implements
         if ($this->version === self::VERSION_6) {
             if ($this->keyVersion === 0 && $this->keyFingerprint === "") {
                 // An anonymous recipient, as read.
-                $bytes[] = chr(0);
+                $bytes[] = "\0";
             } else {
                 $bytes[] = chr(strlen($this->keyFingerprint) + 1);
                 $bytes[] = chr($this->keyVersion);

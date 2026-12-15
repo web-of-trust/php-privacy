@@ -9,15 +9,15 @@
 namespace OpenPGP\Packet;
 
 use DateTimeInterface;
-use OpenPGP\Enum\{
-    AeadAlgorithm,
-    EcAlgorithm,
-    KeyAlgorithm,
-    RsaKeySize,
-    S2kUsage,
-    SymmetricAlgorithm,
-};
-use OpenPGP\Type\{KeyMaterialInterface, S2KInterface, SubkeyPacketInterface};
+use OpenPGP\Contracts\Common\S2k;
+use OpenPGP\Contracts\KeyMaterial\KeyMaterial;
+use OpenPGP\Contracts\Packet\SubkeyPacket;
+use OpenPGP\Enum\AeadAlgorithm;
+use OpenPGP\Enum\EcAlgorithm;
+use OpenPGP\Enum\KeyAlgorithm;
+use OpenPGP\Enum\RsaKeySize;
+use OpenPGP\Enum\S2kUsage;
+use OpenPGP\Enum\SymmetricAlgorithm;
 
 /**
  * Implementation a possibly encrypted sub private key (Tag 7).
@@ -28,17 +28,17 @@ use OpenPGP\Type\{KeyMaterialInterface, S2KInterface, SubkeyPacketInterface};
  * @category Packet
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
-class SecretSubkey extends SecretKey implements SubkeyPacketInterface
+class SecretSubkey extends SecretKey implements SubkeyPacket
 {
     /**
      * Constructor
      *
      * @param PublicSubkey $publicKey
      * @param string $keyData
-     * @param KeyMaterialInterface $keyMaterial
+     * @param KeyMaterial $keyMaterial
      * @param S2kUsage $s2kUsage
      * @param SymmetricAlgorithm $symmetric
-     * @param S2KInterface $s2k
+     * @param S2k $s2k
      * @param AeadAlgorithm $aead
      * @param string $iv
      * @return self
@@ -46,10 +46,10 @@ class SecretSubkey extends SecretKey implements SubkeyPacketInterface
     public function __construct(
         PublicSubkey $publicKey,
         #[\SensitiveParameter] string $keyData = "",
-        ?KeyMaterialInterface $keyMaterial = null,
+        ?KeyMaterial $keyMaterial = null,
         S2kUsage $s2kUsage = S2kUsage::None,
         SymmetricAlgorithm $symmetric = SymmetricAlgorithm::Aes256,
-        ?S2KInterface $s2k = null,
+        ?S2k $s2k = null,
         ?AeadAlgorithm $aead = null,
         string $iv = "",
     ) {
