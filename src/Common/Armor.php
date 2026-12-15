@@ -154,8 +154,13 @@ final class Armor
                     $textDone = true;
                     $inHeaders = true;
                 } else {
-                    /// Remove trailing spaces
-                    $textLines[] = rtrim($line, Helper::SPACES);
+                    // Reverse the dash-escaping before trailing spaces are
+                    // removed (RFC 9580, section 7.2): an escaped empty line
+                    // "- " is an empty line of the text, not a "-".
+                    $textLines[] = rtrim(
+                        self::undoDashEscape(rtrim($line, "\r")),
+                        Helper::SPACES,
+                    );
                 }
                 continue;
             }
@@ -196,7 +201,7 @@ final class Armor
                     // The empty line ends the headers; the text follows.
                     $inText = true;
                     if (!preg_match(self::EMPTY_PATTERN, $line) && $line !== "") {
-                        $textLines[] = $line;
+                        $textLines[] = self::undoDashEscape($line);
                     }
                     continue;
                 }
@@ -221,12 +226,19 @@ final class Armor
             $type ?? ArmorType::Message,
             $headers,
             $data,
-            preg_replace(
-                "/^- /m",
-                "",
-                implode(Helper::CRLF, $textLines),
-            ), // Reverse dash-escaped text
+            implode(Helper::CRLF, $textLines),
         );
+    }
+
+    /**
+     * Reverse the dash-escaping of one line of cleartext signed text.
+     *
+     * @param string $line
+     * @return string
+     */
+    private static function undoDashEscape(string $line): string
+    {
+        return str_starts_with($line, "- ") ? substr($line, 2) : $line;
     }
 
     /**
