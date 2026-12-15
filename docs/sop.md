@@ -6,9 +6,8 @@ on top of PHP Privacy. Installed with Composer, it is available as
 `vendor/bin/php-privacy-sop`. It needs the mbstring extension; without it, `php-privacy-sop` stops
 with exit code 1 and says so.
 
-The command used to be `bin/sop`. It stays for a while as a small
-wrapper that is not listed under `"bin"` in `composer.json`, so it no
-longer lands in `$PATH`; direct calls keep working until they are switched over.
+The command used to be `bin/sop`. That name is gone; call
+`bin/php-privacy-sop` instead.
 
 A Docker image with all extensions is described in
 [docker/sop/README.md](../docker/sop/README.md).
