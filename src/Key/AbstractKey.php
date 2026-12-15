@@ -310,7 +310,9 @@ abstract class AbstractKey implements KeyInterface
 
         if (
             !$this->isSigningKey() ||
-            (!empty($keyID) && !hash_equals($keyID, $this->getKeyID()))
+            (!empty($keyID) && !hash_equals($keyID, $this->getKeyID())) ||
+            // A secret key whose primary key is public signs with a subkey only.
+            ($forSigning && !$this->keyPacket instanceof SecretKeyPacketInterface)
         ) {
             throw new \RuntimeException(
                 "Could not find valid signing key packet.",
