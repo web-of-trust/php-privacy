@@ -26,7 +26,7 @@ use OpenPGP\Enum\{
  */
 final class Config
 {
-    const string VERSION = "PHP Privacy v2";
+    const string VERSION = "PHP Privacy v3";
     const string COMMENT = "The PHP OpenPGP library";
 
     const string CIPHER_MODE = "cfb";
