@@ -72,7 +72,7 @@ function failToRead(string $what, \Throwable $e): never
 }
 
 // Autoloading: inside the PHP Privacy repository, or installed as a
-// dependency (vendor/php-privacy/openpgp/bin/sop).
+// dependency (vendor/php-privacy/openpgp/bin/php-privacy-sop).
 foreach ([__DIR__ . '/../vendor/autoload.php', __DIR__ . '/../../../autoload.php'] as $autoload) {
     if (is_file($autoload)) {
         require $autoload;
