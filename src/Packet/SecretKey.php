@@ -9,9 +9,9 @@
 namespace OpenPGP\Packet;
 
 use DateTimeInterface;
-use OpenPGP\Common\Argon2S2K;
+use OpenPGP\Common\Argon2S2k;
 use OpenPGP\Common\Config;
-use OpenPGP\Common\GenericS2K;
+use OpenPGP\Common\GenericS2k;
 use OpenPGP\Common\Helper;
 use OpenPGP\Contracts\Common\S2k;
 use OpenPGP\Contracts\KeyMaterial\KeyMaterial as KeyMaterialInterface;
@@ -359,7 +359,7 @@ class SecretKey extends AbstractPacket implements SecretKeyPacket
             // decrypted with an S2K KDF over MD5, SHA-1 or RIPEMD-160.
             if (
                 $this->getVersion() === KeyVersion::V6->value &&
-                $this->s2k instanceof GenericS2K
+                $this->s2k instanceof GenericS2k
             ) {
                 Helper::assertHash($this->s2k->getHashAlgorithm());
                 // RFC 9580, section 3.7.2: Simple S2K is not generated; a
@@ -488,8 +488,8 @@ class SecretKey extends AbstractPacket implements SecretKeyPacket
                 $s2kType = S2kType::from($bytes[$offset]);
                 $s2k =
                     $s2kType === S2kType::Argon2
-                        ? Argon2S2K::fromBytes(substr($bytes, $offset))
-                        : GenericS2K::fromBytes(substr($bytes, $offset));
+                        ? Argon2S2k::fromBytes(substr($bytes, $offset))
+                        : GenericS2k::fromBytes(substr($bytes, $offset));
                 $offset += $s2kType->dataLength();
                 break;
             default:
@@ -614,7 +614,7 @@ class SecretKey extends AbstractPacket implements SecretKeyPacket
         }
 
         $s2k =
-            $aeadProtect && Argon2S2K::argon2Supported()
+            $aeadProtect && Argon2S2k::argon2Supported()
                 ? Helper::stringToKey(S2kType::Argon2)
                 : Helper::stringToKey(S2kType::Iterated);
 

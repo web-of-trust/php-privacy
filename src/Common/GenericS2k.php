@@ -9,7 +9,8 @@
 namespace OpenPGP\Common;
 
 use OpenPGP\Contracts\Common\S2k;
-use OpenPGP\Enum\{HashAlgorithm, S2kType};
+use OpenPGP\Enum\HashAlgorithm;
+use OpenPGP\Enum\S2kType;
 
 /**
  * Implementation of the String-to-key specifier
@@ -25,7 +26,7 @@ use OpenPGP\Enum\{HashAlgorithm, S2kType};
  * @category Common
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
-class GenericS2K implements S2k
+class GenericS2k implements S2k
 {
     use S2KTrait;
 

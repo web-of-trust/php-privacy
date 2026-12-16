@@ -8,14 +8,12 @@
 
 namespace OpenPGP\Common;
 
-use OpenPGP\Enum\{
-    AeadAlgorithm,
-    CompressionAlgorithm,
-    EncryptionKeySelection,
-    HashAlgorithm,
-    PresetRFC,
-    SymmetricAlgorithm,
-};
+use OpenPGP\Enum\AeadAlgorithm;
+use OpenPGP\Enum\CompressionAlgorithm;
+use OpenPGP\Enum\EncryptionKeySelection;
+use OpenPGP\Enum\HashAlgorithm;
+use OpenPGP\Enum\PresetRFC;
+use OpenPGP\Enum\SymmetricAlgorithm;
 
 /**
  * Config class

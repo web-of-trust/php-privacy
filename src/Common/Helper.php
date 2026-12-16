@@ -8,7 +8,9 @@
 
 namespace OpenPGP\Common;
 
-use OpenPGP\Enum\{HashAlgorithm, S2kType, SymmetricAlgorithm};
+use OpenPGP\Enum\HashAlgorithm;
+use OpenPGP\Enum\S2kType;
+use OpenPGP\Enum\SymmetricAlgorithm;
 use OpenPGP\Contracts\Common\S2k;
 use phpseclib4\Math\BigInteger;
 
@@ -173,14 +175,14 @@ final class Helper
             );
         }
         return $type === S2kType::Argon2
-            ? new Argon2S2K(
-                self::generatePassword(Argon2S2K::SALT_LENGTH),
+            ? new Argon2S2k(
+                self::generatePassword(Argon2S2k::SALT_LENGTH),
                 Config::getArgon2Iteration(),
                 Config::getArgon2Parallelism(),
                 Config::getArgon2MemoryExponent(),
             )
-            : new GenericS2K(
-                random_bytes(GenericS2K::SALT_LENGTH),
+            : new GenericS2k(
+                random_bytes(GenericS2k::SALT_LENGTH),
                 $type,
                 Config::getPreferredHash(),
                 Config::getS2kItCount(),
