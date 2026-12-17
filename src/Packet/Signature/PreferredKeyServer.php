@@ -30,7 +30,7 @@ class PreferredKeyServer extends SignatureSubpacket
     public function __construct(string $data, bool $critical = false)
     {
         parent::__construct(
-            SignatureSubpacketType::PreferredKeyServer->value,
+            SignatureSubpacketType::PreferredKeyServer,
             $data,
             $critical,
         );

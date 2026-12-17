@@ -9,7 +9,8 @@
 namespace OpenPGP\Packet\Signature;
 
 use OpenPGP\Enum\SignatureSubpacketType;
-use OpenPGP\Packet\{Signature, SignatureSubpacket};
+use OpenPGP\Packet\Signature;
+use OpenPGP\Packet\SignatureSubpacket;
 use OpenPGP\Type\SignaturePacketInterface;
 
 /**
@@ -31,7 +32,7 @@ class EmbeddedSignature extends SignatureSubpacket
     public function __construct(string $data, bool $critical = false)
     {
         parent::__construct(
-            SignatureSubpacketType::EmbeddedSignature->value,
+            SignatureSubpacketType::EmbeddedSignature,
             $data,
             $critical,
         );

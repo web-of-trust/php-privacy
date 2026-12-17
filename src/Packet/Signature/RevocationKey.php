@@ -8,7 +8,9 @@
 
 namespace OpenPGP\Packet\Signature;
 
-use OpenPGP\Enum\{KeyAlgorithm, RevocationKeyTag, SignatureSubpacketType};
+use OpenPGP\Enum\KeyAlgorithm;
+use OpenPGP\Enum\RevocationKeyTag;
+use OpenPGP\Enum\SignatureSubpacketType;
 use OpenPGP\Packet\SignatureSubpacket;
 
 /**
@@ -30,7 +32,7 @@ class RevocationKey extends SignatureSubpacket
     public function __construct(string $data, bool $critical = false)
     {
         parent::__construct(
-            SignatureSubpacketType::RevocationKey->value,
+            SignatureSubpacketType::RevocationKey,
             $data,
             $critical,
         );

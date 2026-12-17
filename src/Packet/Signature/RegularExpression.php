@@ -30,7 +30,7 @@ class RegularExpression extends SignatureSubpacket
     public function __construct(string $data, bool $critical = false)
     {
         parent::__construct(
-            SignatureSubpacketType::RegularExpression->value,
+            SignatureSubpacketType::RegularExpression,
             $data,
             $critical,
         );

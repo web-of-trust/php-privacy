@@ -33,7 +33,7 @@ class IntendedRecipientFingerprint extends SignatureSubpacket
     public function __construct(string $data, bool $critical = false)
     {
         parent::__construct(
-            SignatureSubpacketType::IntendedRecipientFingerprint->value,
+            SignatureSubpacketType::IntendedRecipientFingerprint,
             $data,
             $critical,
         );

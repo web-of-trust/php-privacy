@@ -30,7 +30,7 @@ class PreferredCompressionAlgorithms extends SignatureSubpacket
     public function __construct(string $data, bool $critical = false)
     {
         parent::__construct(
-            SignatureSubpacketType::PreferredCompressionAlgorithms->value,
+            SignatureSubpacketType::PreferredCompressionAlgorithms,
             $data,
             $critical,
         );

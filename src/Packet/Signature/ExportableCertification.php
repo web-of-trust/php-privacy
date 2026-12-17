@@ -30,7 +30,7 @@ class ExportableCertification extends SignatureSubpacket
     public function __construct(string $data, bool $critical = false)
     {
         parent::__construct(
-            SignatureSubpacketType::ExportableCertification->value,
+            SignatureSubpacketType::ExportableCertification,
             $data,
             $critical,
         );

@@ -30,7 +30,7 @@ class SignerUserID extends SignatureSubpacket
     public function __construct(string $data, bool $critical = false)
     {
         parent::__construct(
-            SignatureSubpacketType::SignerUserID->value,
+            SignatureSubpacketType::SignerUserID,
             $data,
             $critical,
         );

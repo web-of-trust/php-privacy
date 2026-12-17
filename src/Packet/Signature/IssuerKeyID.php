@@ -32,7 +32,7 @@ class IssuerKeyID extends SignatureSubpacket
     public function __construct(string $data, bool $critical = false)
     {
         parent::__construct(
-            SignatureSubpacketType::IssuerKeyID->value,
+            SignatureSubpacketType::IssuerKeyID,
             $data,
             $critical,
         );

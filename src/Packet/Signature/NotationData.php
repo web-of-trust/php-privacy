@@ -39,7 +39,7 @@ class NotationData extends SignatureSubpacket implements NotationDataInterface
     public function __construct(string $data, bool $critical = false)
     {
         parent::__construct(
-            SignatureSubpacketType::NotationData->value,
+            SignatureSubpacketType::NotationData,
             $data,
             $critical,
         );

@@ -8,7 +8,8 @@
 
 namespace OpenPGP\Packet\Signature;
 
-use OpenPGP\Enum\{RevocationReasonTag, SignatureSubpacketType};
+use OpenPGP\Enum\RevocationReasonTag;
+use OpenPGP\Enum\SignatureSubpacketType;
 use OpenPGP\Packet\SignatureSubpacket;
 
 /**
@@ -31,7 +32,7 @@ class RevocationReason extends SignatureSubpacket
     public function __construct(string $data, bool $critical = false)
     {
         parent::__construct(
-            SignatureSubpacketType::RevocationReason->value,
+            SignatureSubpacketType::RevocationReason,
             $data,
             $critical,
         );

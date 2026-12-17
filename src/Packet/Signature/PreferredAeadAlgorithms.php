@@ -30,7 +30,7 @@ class PreferredAeadAlgorithms extends SignatureSubpacket
     public function __construct(string $data, bool $critical = false)
     {
         parent::__construct(
-            SignatureSubpacketType::PreferredAeadAlgorithms->value,
+            SignatureSubpacketType::PreferredAeadAlgorithms,
             $data,
             $critical,
         );

@@ -32,7 +32,7 @@ class SignatureCreationTime extends SignatureSubpacket
     public function __construct(string $data, bool $critical = false)
     {
         parent::__construct(
-            SignatureSubpacketType::SignatureCreationTime->value,
+            SignatureSubpacketType::SignatureCreationTime,
             $data,
             $critical,
         );

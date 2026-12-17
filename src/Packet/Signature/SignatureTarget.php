@@ -8,7 +8,9 @@
 
 namespace OpenPGP\Packet\Signature;
 
-use OpenPGP\Enum\{HashAlgorithm, KeyAlgorithm, SignatureSubpacketType};
+use OpenPGP\Enum\HashAlgorithm;
+use OpenPGP\Enum\KeyAlgorithm;
+use OpenPGP\Enum\SignatureSubpacketType;
 use OpenPGP\Packet\SignatureSubpacket;
 
 /**
@@ -32,7 +34,7 @@ class SignatureTarget extends SignatureSubpacket
     public function __construct(string $data, bool $critical = false)
     {
         parent::__construct(
-            SignatureSubpacketType::SignatureTarget->value,
+            SignatureSubpacketType::SignatureTarget,
             $data,
             $critical,
         );

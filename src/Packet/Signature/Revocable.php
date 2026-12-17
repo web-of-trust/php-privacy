@@ -30,7 +30,7 @@ class Revocable extends SignatureSubpacket
     public function __construct(string $data, bool $critical = false)
     {
         parent::__construct(
-            SignatureSubpacketType::Revocable->value,
+            SignatureSubpacketType::Revocable,
             $data,
             $critical,
         );

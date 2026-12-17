@@ -31,7 +31,7 @@ class PreferredAeadCiphers extends SignatureSubpacket
     public function __construct(string $data, bool $critical = false)
     {
         parent::__construct(
-            SignatureSubpacketType::PreferredAeadCiphers->value,
+            SignatureSubpacketType::PreferredAeadCiphers,
             $data,
             $critical,
         );

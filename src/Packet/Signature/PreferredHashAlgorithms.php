@@ -30,7 +30,7 @@ class PreferredHashAlgorithms extends SignatureSubpacket
     public function __construct(string $data, bool $critical = false)
     {
         parent::__construct(
-            SignatureSubpacketType::PreferredHashAlgorithms->value,
+            SignatureSubpacketType::PreferredHashAlgorithms,
             $data,
             $critical,
         );

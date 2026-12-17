@@ -8,7 +8,8 @@
 
 namespace OpenPGP\Packet\Signature;
 
-use OpenPGP\Enum\{SignatureSubpacketType, SupportFeature};
+use OpenPGP\Enum\SignatureSubpacketType;
+use OpenPGP\Enum\SupportFeature;
 use OpenPGP\Packet\SignatureSubpacket;
 
 /**
@@ -30,7 +31,7 @@ class Features extends SignatureSubpacket
     public function __construct(string $data, bool $critical = false)
     {
         parent::__construct(
-            SignatureSubpacketType::Features->value,
+            SignatureSubpacketType::Features,
             $data,
             $critical,
         );

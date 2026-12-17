@@ -30,7 +30,7 @@ class TrustSignature extends SignatureSubpacket
     public function __construct(string $data, bool $critical = false)
     {
         parent::__construct(
-            SignatureSubpacketType::TrustSignature->value,
+            SignatureSubpacketType::TrustSignature,
             $data,
             $critical,
         );

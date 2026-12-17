@@ -33,7 +33,7 @@ class IssuerFingerprint extends SignatureSubpacket
     public function __construct(string $data, bool $critical = false)
     {
         parent::__construct(
-            SignatureSubpacketType::IssuerFingerprint->value,
+            SignatureSubpacketType::IssuerFingerprint,
             $data,
             $critical,
         );

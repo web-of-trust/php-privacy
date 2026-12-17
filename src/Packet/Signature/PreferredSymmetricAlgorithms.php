@@ -30,7 +30,7 @@ class PreferredSymmetricAlgorithms extends SignatureSubpacket
     public function __construct(string $data, bool $critical = false)
     {
         parent::__construct(
-            SignatureSubpacketType::PreferredSymmetricAlgorithms->value,
+            SignatureSubpacketType::PreferredSymmetricAlgorithms,
             $data,
             $critical,
         );

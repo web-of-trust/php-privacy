@@ -8,7 +8,8 @@
 
 namespace OpenPGP\Packet\Signature;
 
-use OpenPGP\Enum\{KeyFlag, SignatureSubpacketType};
+use OpenPGP\Enum\KeyFlag;
+use OpenPGP\Enum\SignatureSubpacketType;
 use OpenPGP\Packet\SignatureSubpacket;
 
 /**
@@ -31,7 +32,7 @@ class KeyFlags extends SignatureSubpacket
     public function __construct(string $data, bool $critical = false)
     {
         parent::__construct(
-            SignatureSubpacketType::KeyFlags->value,
+            SignatureSubpacketType::KeyFlags,
             $data,
             $critical,
         );
