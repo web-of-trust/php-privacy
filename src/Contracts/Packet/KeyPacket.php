@@ -9,7 +9,8 @@
 namespace OpenPGP\Contracts\Packet;
 
 use DateTimeInterface;
-use OpenPGP\Enum\{HashAlgorithm, KeyAlgorithm};
+use OpenPGP\Enum\HashAlgorithm;
+use OpenPGP\Enum\KeyAlgorithm;
 
 /**
  * Key packet interface

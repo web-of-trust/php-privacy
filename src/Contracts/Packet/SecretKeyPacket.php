@@ -8,7 +8,8 @@
 
 namespace OpenPGP\Contracts\Packet;
 
-use OpenPGP\Enum\{AeadAlgorithm, SymmetricAlgorithm};
+use OpenPGP\Enum\AeadAlgorithm;
+use OpenPGP\Enum\SymmetricAlgorithm;
 
 /**
  * Secret key packet interface
