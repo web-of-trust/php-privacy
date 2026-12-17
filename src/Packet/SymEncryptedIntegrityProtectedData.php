@@ -8,18 +8,15 @@
 
 namespace OpenPGP\Packet;
 
-use OpenPGP\Common\{Config, Helper};
-use OpenPGP\Enum\{
-    AeadAlgorithm,
-    HashAlgorithm,
-    PacketTag,
-    SymmetricAlgorithm,
-};
-use OpenPGP\Type\{
-    AeadEncryptedDataPacketInterface,
-    PacketListInterface,
-    SessionKeyInterface,
-};
+use OpenPGP\Common\Config;
+use OpenPGP\Common\Helper;
+use OpenPGP\Contracts\Packet\AeadEncryptedDataPacket;
+use OpenPGP\Contracts\Packet\PacketList as PacketListInterface;
+use OpenPGP\Contracts\SessionKey\SessionKey;
+use OpenPGP\Enum\AeadAlgorithm;
+use OpenPGP\Enum\HashAlgorithm;
+use OpenPGP\Enum\PacketTag;
+use OpenPGP\Enum\SymmetricAlgorithm;
 
 /**
  * Implementation of the Symmetrically Encrypted Integrity Protected Data Packet (Tag 18)
@@ -31,7 +28,7 @@ use OpenPGP\Type\{
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
 class SymEncryptedIntegrityProtectedData extends AbstractPacket implements
-    AeadEncryptedDataPacketInterface
+    AeadEncryptedDataPacket
 {
     use AeadEncryptedDataTrait, EncryptedDataTrait;
 
@@ -189,13 +186,13 @@ class SymEncryptedIntegrityProtectedData extends AbstractPacket implements
     /**
      * Encrypt packet list with session key
      *
-     * @param SessionKeyInterface $sessionKey
+     * @param SessionKey $sessionKey
      * @param PacketListInterface $packetList
      * @param AeadAlgorithm $aead
      * @return self
      */
     public static function encryptPacketsWithSessionKey(
-        SessionKeyInterface $sessionKey,
+        SessionKey $sessionKey,
         PacketListInterface $packetList,
         ?AeadAlgorithm $aead = null,
     ): self {

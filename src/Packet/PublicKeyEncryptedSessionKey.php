@@ -293,10 +293,10 @@ class PublicKeyEncryptedSessionKey extends AbstractPacket implements
                     $secretKey,
                 );
                 if ($this->version === self::VERSION_3) {
-                    return Key\SessionKey::fromBytes($keyData);
+                    return SessionKey\SessionKey::fromBytes($keyData);
                 } else {
                     $keyLength = strlen($keyData) - 2;
-                    $sessionKey = new Key\SessionKey(
+                    $sessionKey = new SessionKey\SessionKey(
                         substr($keyData, 0, $keyLength),
                     );
                     return $sessionKey->checksum(substr($keyData, $keyLength));
@@ -308,11 +308,11 @@ class PublicKeyEncryptedSessionKey extends AbstractPacket implements
             case KeyAlgorithm::MlKem1024X448:
                 $symmetric = $this->sessionKeyCryptor->getSymmetric();
                 return $symmetric instanceof SymmetricAlgorithm
-                    ? new Key\SessionKey(
+                    ? new SessionKey\SessionKey(
                         $this->sessionKeyCryptor->decryptSessionKey($secretKey),
                         $symmetric,
                     )
-                    : new Key\SessionKey(
+                    : new SessionKey\SessionKey(
                         $this->sessionKeyCryptor->decryptSessionKey($secretKey),
                     );
                 break;

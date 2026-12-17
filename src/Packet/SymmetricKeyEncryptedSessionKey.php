@@ -8,13 +8,18 @@
 
 namespace OpenPGP\Packet;
 
-use OpenPGP\Common\{Argon2S2K, Config, GenericS2K, Helper};
-use OpenPGP\Enum\{AeadAlgorithm, PacketTag, S2kType, SymmetricAlgorithm};
-use OpenPGP\Type\{
-    EncryptedSessionKeyInterface,
-    S2KInterface,
-    SessionKeyInterface,
-};
+use OpenPGP\Common\Argon2S2k;
+use OpenPGP\Common\Config;
+use OpenPGP\Common\GenericS2k;
+use OpenPGP\Common\Helper;
+use OpenPGP\Contracts\Common\S2k;
+use OpenPGP\Contracts\SessionKey\EncryptedSessionKey;
+use OpenPGP\Contracts\SessionKey\SessionKey as SessionKeyInterface;
+use OpenPGP\Enum\AeadAlgorithm;
+use OpenPGP\Enum\PacketTag;
+use OpenPGP\Enum\S2kType;
+use OpenPGP\Enum\SymmetricAlgorithm;
+use OpenPGP\SessionKey\SessionKey
 
 /**
  * Implementation of the Symmetric Key Encrypted Session Key packet (Tag 3)
@@ -26,7 +31,7 @@ use OpenPGP\Type\{
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
 class SymmetricKeyEncryptedSessionKey extends AbstractPacket implements
-    EncryptedSessionKeyInterface
+    EncryptedSessionKey
 {
     private const int VERSION_4 = 4;
     private const int VERSION_5 = 5;
@@ -36,7 +41,7 @@ class SymmetricKeyEncryptedSessionKey extends AbstractPacket implements
      * Constructor
      *
      * @param int $version
-     * @param S2KInterface $s2k
+     * @param S2k $s2k
      * @param SymmetricAlgorithm $symmetric
      * @param AeadAlgorithm $aead
      * @param string $iv
@@ -46,7 +51,7 @@ class SymmetricKeyEncryptedSessionKey extends AbstractPacket implements
      */
     public function __construct(
         private readonly int $version,
-        private readonly S2KInterface $s2k,
+        private readonly S2k $s2k,
         private readonly SymmetricAlgorithm $symmetric = SymmetricAlgorithm::Aes256,
         private readonly ?AeadAlgorithm $aead = null,
         private readonly string $iv = "",
@@ -104,12 +109,12 @@ class SymmetricKeyEncryptedSessionKey extends AbstractPacket implements
             }
         }
 
-        // A string-to-key (S2K) specifier, length as defined above.
+        // A string-to-key (S2k) specifier, length as defined above.
         $s2kType = S2kType::from($bytes[$offset]);
         $s2k =
             $s2kType === S2kType::Argon2
-                ? Argon2S2K::fromBytes(substr($bytes, $offset))
-                : GenericS2K::fromBytes(substr($bytes, $offset));
+                ? Argon2S2k::fromBytes(substr($bytes, $offset))
+                : GenericS2k::fromBytes(substr($bytes, $offset));
         $offset += $s2kType->dataLength();
 
         // A starting initialization vector of size specified by the AEAD algorithm.
@@ -147,7 +152,7 @@ class SymmetricKeyEncryptedSessionKey extends AbstractPacket implements
         Helper::assertSymmetric($symmetric);
 
         $s2k =
-            $aeadProtect && Argon2S2K::argon2Supported()
+            $aeadProtect && Argon2S2k::argon2Supported()
                 ? Helper::stringToKey(S2kType::Argon2)
                 : Helper::stringToKey(S2kType::Iterated);
 
@@ -185,7 +190,7 @@ class SymmetricKeyEncryptedSessionKey extends AbstractPacket implements
                 $encrypted = $cipher->encrypt($sessionKey->toBytes());
             }
         } else {
-            $sessionKey = new Key\SessionKey($key, $symmetric);
+            $sessionKey = new SessionKey($key, $symmetric);
         }
 
         return new self(
@@ -212,9 +217,9 @@ class SymmetricKeyEncryptedSessionKey extends AbstractPacket implements
     /**
      * Get string 2 key
      *
-     * @return S2KInterface
+     * @return S2k
      */
-    public function getS2K(): S2KInterface
+    public function getS2k(): S2k
     {
         return $this->s2k;
     }
@@ -279,17 +284,17 @@ class SymmetricKeyEncryptedSessionKey extends AbstractPacket implements
             return $this;
         } else {
             // RFC 9580, section 9.5: a secret in a version 6 packet is not
-            // decrypted with an S2K KDF over MD5, SHA-1 or RIPEMD-160.
+            // decrypted with an S2k KDF over MD5, SHA-1 or RIPEMD-160.
             if (
                 $this->version === self::VERSION_6 &&
-                $this->s2k instanceof GenericS2K
+                $this->s2k instanceof GenericS2k
             ) {
                 Helper::assertHash($this->s2k->getHashAlgorithm());
             }
             $keySize = $this->symmetric->keySizeInByte();
             $key = $this->s2k->produceKey($password, $keySize);
             if (empty($this->encrypted)) {
-                $sessionKey = new Key\SessionKey($key, $this->symmetric);
+                $sessionKey = new SessionKey($key, $this->symmetric);
             } else {
                 if ($this->aead instanceof AeadAlgorithm) {
                     $aData = implode([
@@ -308,7 +313,7 @@ class SymmetricKeyEncryptedSessionKey extends AbstractPacket implements
                             )
                             : $key;
                     $cipher = $this->aead->cipherEngine($kek, $this->symmetric);
-                    $sessionKey = new Key\SessionKey(
+                    $sessionKey = new SessionKey(
                         $cipher->decrypt(
                             $this->encrypted,
                             $this->iv,
@@ -329,7 +334,7 @@ class SymmetricKeyEncryptedSessionKey extends AbstractPacket implements
                         ),
                     );
                     $decrypted = $cipher->decrypt($this->encrypted);
-                    $sessionKey = new Key\SessionKey(
+                    $sessionKey = new SessionKey(
                         substr($decrypted, 1),
                         SymmetricAlgorithm::from(
                             $decrypted[0],
