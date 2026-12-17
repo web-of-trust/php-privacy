@@ -8,7 +8,8 @@
 
 namespace OpenPGP\Contracts\SessionKey;
 
-use OpenPGP\Enum\{AeadAlgorithm, SymmetricAlgorithm};
+use OpenPGP\Enum\AeadAlgorithm;
+use OpenPGP\Enum\SymmetricAlgorithm;
 
 /**
  * Session key interface
