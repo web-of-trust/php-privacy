@@ -9,9 +9,12 @@
 namespace OpenPGP\Contracts\Message;
 
 use DateTimeInterface;
-use OpenPGP\Contracts\Common\{Armorable, NotationData, PacketContainer};
-use OpenPGP\Enum\{CompressionAlgorithm, SymmetricAlgorithm};
+use OpenPGP\Contracts\Common\Armorable;
+use OpenPGP\Contracts\Common\NotationData;
+use OpenPGP\Contracts\Common\PacketContainer;
 use OpenPGP\Contracts\Packet\LiteralData;
+use OpenPGP\Enum\CompressionAlgorithm;
+use OpenPGP\Enum\SymmetricAlgorithm;
 
 /**
  * Literal message interface

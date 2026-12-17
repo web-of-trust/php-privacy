@@ -9,7 +9,8 @@
 namespace OpenPGP\Contracts\KeyMaterial;
 
 use OpenPGP\Enum\HashAlgorithm;
-use phpseclib4\Crypt\Common\{PrivateKey, PublicKey};
+use phpseclib4\Crypt\Common\PrivateKey;
+use phpseclib4\Crypt\Common\PublicKey;
 
 /**
  * Secret key material interface

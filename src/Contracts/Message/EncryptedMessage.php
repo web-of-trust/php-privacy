@@ -8,7 +8,8 @@
 
 namespace OpenPGP\Contracts\Message;
 
-use OpenPGP\Contracts\Common\{Armorable, PacketContainer};
+use OpenPGP\Contracts\Common\Armorable;
+use OpenPGP\Contracts\Common\PacketContainer;
 use OpenPGP\Contracts\Packet\EncryptedDataPacket;
 use OpenPGP\Contracts\SessionKey\SessionKey;
 

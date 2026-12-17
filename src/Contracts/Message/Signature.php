@@ -9,7 +9,8 @@
 namespace OpenPGP\Contracts\Message;
 
 use DateTimeInterface;
-use OpenPGP\Contracts\Common\{Armorable, PacketContainer};
+use OpenPGP\Contracts\Common\Armorable;
+use OpenPGP\Contracts\Common\PacketContainer;
 use OpenPGP\Contracts\Packet\LiteralData;
 
 /**
