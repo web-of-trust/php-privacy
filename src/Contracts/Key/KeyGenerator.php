@@ -72,12 +72,12 @@ interface KeyGenerator
     function withKeyExpiry(int $keyExpiry): KeyGenerator;
 
     /**
-     * With the specified user IDs.
+     * Add the specified user ID.
      *
-     * @param array $userIds
+     * @param string $userId
      * @return self
      */
-    function withUserIds(array $userIds): KeyGenerator;
+    function addUserId(string $userId): KeyGenerator;
 
     /**
      * With the specified subkey key algorithm.
