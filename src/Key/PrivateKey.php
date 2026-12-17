@@ -98,7 +98,7 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
      * The generated primary key will have signing capabilities.
      * One subkey with encryption capabilities is also generated if `signOnly` is false.
      *
-     * @param array<string> $userIDs
+     * @param array<string> $userIds
      * @param string $passphrase
      * @param KeyType $type
      * @param RsaKeySize $rsaKeySize
@@ -109,7 +109,7 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
      * @return self
      */
     public static function generate(
-        array $userIDs,
+        array $userIds,
         #[\SensitiveParameter] string $passphrase,
         KeyType $type = KeyType::Curve25519,
         RsaKeySize $rsaKeySize = RsaKeySize::Normal,
@@ -118,7 +118,7 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
         bool $signOnly = false,
         ?DateTimeInterface $time = null,
     ): self {
-        if (empty($userIDs) || empty($passphrase)) {
+        if (empty($userIds) || empty($passphrase)) {
             throw new \InvalidArgumentException(
                 "UserIDs and passphrase are required for key generation.",
             );
@@ -201,7 +201,7 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
 
         // Wrap user id with certificate signature
         $index = 0;
-        foreach ($userIDs as $userID) {
+        foreach ($userIds as $userID) {
             $packet = new UserID($userID);
             $packets[] = $packet;
             $packets[] = Signature::createSelfCertificate(
@@ -466,14 +466,14 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
     /**
      * {@inheritdoc}
      */
-    public function addUsers(array $userIDs): self
+    public function addUsers(array $userIds): self
     {
-        if (empty($userIDs)) {
+        if (empty($userIds)) {
             throw new \InvalidArgumentException("User IDs are required.");
         }
 
         $userPackets = $this->getUserPackets();
-        foreach ($userIDs as $userID) {
+        foreach ($userIds as $userID) {
             $packet = new UserID($userID);
             $userPackets = [
                 ...[

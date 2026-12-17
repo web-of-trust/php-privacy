@@ -10,8 +10,10 @@ namespace OpenPGP\Contracts\Key;
 
 use DateTimeInterface;
 use OpenPGP\Contracts\Common\PacketContainer;
-use OpenPGP\Contracts\Packet\{SubkeyPacket, SignaturePacket};
-use OpenPGP\Enum\{KeyAlgorithm, RevocationReasonTag};
+use OpenPGP\Contracts\Packet\SubkeyPacket;
+use OpenPGP\Contracts\Packet\SignaturePacket;
+use OpenPGP\Enum\KeyAlgorithm;
+use OpenPGP\Enum\RevocationReasonTag;
 
 /**
  * Subkey interface

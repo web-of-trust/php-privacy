@@ -9,9 +9,13 @@
 namespace OpenPGP\Contracts\Key;
 
 use DateTimeInterface;
-use OpenPGP\Contracts\Common\{Armorable, PacketContainer};
-use OpenPGP\Contracts\Packet\{KeyPacket, SignaturePacket};
-use OpenPGP\Enum\{KeyAlgorithm, RevocationReasonTag, SymmetricAlgorithm};
+use OpenPGP\Contracts\Common\Armorable;
+use OpenPGP\Contracts\Common\PacketContainer;
+use OpenPGP\Contracts\Packet\KeyPacket;
+use OpenPGP\Contracts\Packet\SignaturePacket;
+use OpenPGP\Enum\KeyAlgorithm;
+use OpenPGP\Enum\RevocationReasonTag;
+use OpenPGP\Enum\SymmetricAlgorithm;
 
 /**
  * Key interface

@@ -10,7 +10,9 @@ namespace OpenPGP\Contracts\Key;
 
 use DateTimeInterface;
 use OpenPGP\Contracts\Common\PacketContainer;
-use OpenPGP\Contracts\Packet\{Key, SignaturePacket, UserIdPacket};
+use OpenPGP\Contracts\Packet\Key;
+use OpenPGP\Contracts\Packet\SignaturePacket;
+use OpenPGP\Contracts\Packet\UserIdPacket;
 use OpenPGP\Enum\RevocationReasonTag;
 
 /**

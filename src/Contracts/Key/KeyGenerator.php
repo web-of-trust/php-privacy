@@ -1,0 +1,113 @@
+<?php declare(strict_types=1);
+/**
+ * This file is part of the PHP Privacy project.
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
+namespace OpenPGP\Contracts\Key;
+
+use DateTimeInterface;
+use OpenPGP\Enum\EcAlgorithm;
+use OpenPGP\Enum\KeyAlgorithm;
+use OpenPGP\Enum\RsaKeySize;
+
+/**
+ * Key interface
+ *
+ * @package    OpenPGP
+ * @subpackage Key
+ * @category   Packet
+ * @author     Nguyen Van Nguyen - nguyennv1981@gmail.com
+ */
+interface KeyGenerator
+{
+    /**
+     * Generate a new OpenPGP key pair.
+     *
+     * @param DateTimeInterface $keyAlgorithm
+     * @return PrivateKey
+     */
+    function generate(?DateTimeInterface $time = null): PrivateKey;
+
+    /**
+     * With the specified key algorithm.
+     *
+     * @param KeyAlgorithm $keyAlgorithm
+     * @return self
+     */
+    function withKeyAlgorithm(KeyAlgorithm $keyAlgorithm): KeyGenerator;
+
+    /**
+     * With the specified RSA key size.
+     *
+     * @param RsaKeySize $rsaKeySize
+     * @return self
+     */
+    function withRsaKeySize(RsaKeySize $rsaKeySize): KeyGenerator;
+
+    /**
+     * With the specified Elliptic-curve algorithm.
+     *
+     * @param EcAlgorithm $ecAlgorithm
+     * @return self
+     */
+    function withEcAlgorithm(EcAlgorithm $ecAlgorithm): KeyGenerator;
+
+    /**
+     * With the specified passphrase.
+     *
+     * @param string $passphrase
+     * @return self
+     */
+    function withPassphrase(#[\SensitiveParameter] string $passphrase): KeyGenerator;
+
+    /**
+     * With the specified key expiry.
+     *
+     * @param int $keyExpiry
+     * @return self
+     */
+    function withKeyExpiry(int $keyExpiry): KeyGenerator;
+
+    /**
+     * With the specified user IDs.
+     *
+     * @param array $userIds
+     * @return self
+     */
+    function withUserIds(array $userIds): KeyGenerator;
+
+    /**
+     * With the specified subkey key algorithm.
+     *
+     * @param KeyAlgorithm $keyAlgorithm
+     * @return self
+     */
+    function withSubkeyKeyAlgorithm(KeyAlgorithm $keyAlgorithm): KeyGenerator;
+
+    /**
+     * With the specified subkey RSA key size.
+     *
+     * @param RsaKeySize $rsaKeySize
+     * @return self
+     */
+    function withSubkeyRsaKeySize(RsaKeySize $rsaKeySize): KeyGenerator;
+
+    /**
+     * With the specified subkey Elliptic-curve algorithm.
+     *
+     * @param EcAlgorithm $ecAlgorithm
+     * @return self
+     */
+    function withSubkeyEcAlgorithm(EcAlgorithm $ecAlgorithm): KeyGenerator;
+
+    /**
+     * With the specified subkey passphrase.
+     *
+     * @param string $passphrase
+     * @return self
+     */
+    function withSubkeyPassphrase(#[\SensitiveParameter] string $passphrase): KeyGenerator;
+}

@@ -10,13 +10,11 @@ namespace OpenPGP\Contracts\Key;
 
 use DateTimeInterface;
 use OpenPGP\Contracts\Packet\SecretKeyPacket;
-use OpenPGP\Enum\{
-    EcAlgorithm,
-    KeyAlgorithm,
-    RevocationReasonTag,
-    RsaKeySize,
-    SymmetricAlgorithm,
-};
+use OpenPGP\Enum\EcAlgorithm;
+use OpenPGP\Enum\KeyAlgorithm;
+use OpenPGP\Enum\RevocationReasonTag;
+use OpenPGP\Enum\RsaKeySize;
+use OpenPGP\Enum\SymmetricAlgorithm;
 
 /**
  * Private key interface
