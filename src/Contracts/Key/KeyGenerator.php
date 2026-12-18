@@ -14,7 +14,7 @@ use OpenPGP\Enum\KeyAlgorithm;
 use OpenPGP\Enum\RsaKeySize;
 
 /**
- * Key interface
+ * Key generator interface
  *
  * @package    OpenPGP
  * @subpackage Key
