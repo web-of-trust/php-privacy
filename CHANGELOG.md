@@ -407,7 +407,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - Give bin/php-privacy-sop the exit codes for unknown algorithms and unusable keys
 - Mention the OpenPGP interoperability test suite in the README
 
-## 2.3.2 - released 2026-12-16
+## 2.3.2 - released 2026-12-18
 [Full Changelog](https://github.com/web-of-trust/php-privacy/compare/2.3.1...2.3.2)
 - Omit the Hash armor header for v6 cleartext signatures
 - Reject malformed MPIs in v6 signature and PKESK packets
