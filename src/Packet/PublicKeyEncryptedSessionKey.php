@@ -339,7 +339,7 @@ class PublicKeyEncryptedSessionKey extends AbstractPacket implements
                         $sessionKey->getEncryptionKey(),
                         $sessionKey->computeChecksum(),
                     ]),
-                $keyPacket->getKeyMaterial()->getPublicKey(),
+                $keyPacket->getPublicKey()->getKeyMaterial(),
             ),
             KeyAlgorithm::Ecdh => SessionKey\EcDhSessionKeyCryptor::encryptSessionKey(
                 $version === self::VERSION_3
@@ -363,15 +363,7 @@ class PublicKeyEncryptedSessionKey extends AbstractPacket implements
             KeyAlgorithm::MlKem1024X448
                 => SessionKey\MlKemSessionKeyCryptor::encryptSessionKey(
                 $sessionKey->getEncryptionKey(),
-                $keyPacket->getPublicKey(),
-                $version === self::VERSION_3
-                    ? $sessionKey->getSymmetric()
-                    : null,
-            ),
-            KeyAlgorithm::MlKem768X25519
-                => SessionKey\MlKem768X25519SessionKeyCryptor::encryptSessionKey(
-                $sessionKey->getEncryptionKey(),
-                $keyPacket->getKeyMaterial(),
+                $keyPacket->getPublicKey()->getKeyMaterial(),
                 $version === self::VERSION_3
                     ? $sessionKey->getSymmetric()
                     : null,

@@ -13,7 +13,7 @@ use OpenPGP\Contracts\KeyMaterial\HasDecapsulationKey;
 use OpenPGP\Contracts\KeyMaterial\HasEncapsulationKey;
 use OpenPGP\Contracts\KeyMaterial\HasEcPrivateKey;
 use OpenPGP\Contracts\KeyMaterial\HasEcPublicKey;
-use OpenPGP\Contracts\Packet\KeyPacket;
+use OpenPGP\Contracts\KeyMaterial\KeyMaterial;
 use OpenPGP\Contracts\Packet\SecretKeyPacket;
 use OpenPGP\Enum\HashAlgorithm;
 use OpenPGP\Enum\HashAlgorithm;
@@ -117,21 +117,21 @@ class MlKemSessionKeyCryptor implements SessionKeyCryptor
      * Produce cryptor by encrypting session key
      *
      * @param string $sessionKey
-     * @param KeyPacket $keyPacket
+     * @param KeyMaterial $keyPacket
      * @param SymmetricAlgorithm $symmetric - only for a v3 PKESK packet
      * @return self
      */
     public static function encryptSessionKey(
         string $sessionKey,
-        KeyPacket $keyPacket,
+        KeyMaterial $keyMaterial,
         ?SymmetricAlgorithm $symmetric = null,
     ): self {
-        $keyMaterial = $keyPacket->getPublicKey()->getKeyMaterial();
+        $publicMaterial = $keyMaterial->getPublicMaterial();
         if (
-            $keyMaterial instanceof HasEncapsulationKey &&
-            $keyMaterial instanceof HasEcPublicKey
+            $publicMaterial instanceof HasEncapsulationKey &&
+            $publicMaterial instanceof HasEcPublicKey
         ) {
-            $ccPublicKey = $keyMaterial->getEcPublicKey();
+            $ccPublicKey = $publicMaterial->getEcPublicKey();
             $curveName = $ccPublicKey->getCurve();
             $curve = constant(MontgomeryCurve::class . "::" . $curveName);
             [$ecCipher, $sharedSecret] = MontgomerySessionKeyCryptor::generateEphemeral(
@@ -139,10 +139,10 @@ class MlKemSessionKeyCryptor implements SessionKeyCryptor
             );
             ['sharedKey' => $mlkemKeyShare, 'ciphertext' => $mlKemCipher] = match ($curve) {
                 MontgomeryCurve::Curve25519 => Compat::mlkem768_encaps(
-                    $keyMaterial->getEncapsulationKey()
+                    $publicMaterial->getEncapsulationKey()
                 ),
                 MontgomeryCurve::Curve448 => Compat::mlkem1024_encaps(
-                    $keyMaterial->getEncapsulationKey()
+                    $publicMaterial->getEncapsulationKey()
                 ),
             };
             $kek = self::multiKeyCombine(

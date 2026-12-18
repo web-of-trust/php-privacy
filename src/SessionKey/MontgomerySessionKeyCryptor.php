@@ -157,10 +157,10 @@ class MontgomerySessionKeyCryptor implements SessionKeyCryptor
                         "{$publicCurve} is not Montgomery Curve.",
                     );
             }
-            throw new \InvalidArgumentException(
-                "key material is not EC public key.",
-            );
         }
+        throw new \InvalidArgumentException(
+            "key material is not EC public key.",
+        );
     }
 
     /**

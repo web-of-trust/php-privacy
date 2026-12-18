@@ -11,6 +11,7 @@ namespace OpenPGP\SessionKey;
 use OpenPGP\Common\Helper;
 use OpenPGP\Contracts\Packet\SecretKeyPacket;
 use OpenPGP\Contracts\SessionKey\SessionKeyCryptor;
+use OpenPGP\KeyMaterial\RsaPublicKeyMaterial;
 use OpenPGP\KeyMaterial\RsaSecretKeyMaterial;
 use phpseclib4\Crypt\RSA;
 use phpseclib4\Crypt\RSA\PrivateKey;
@@ -49,17 +50,24 @@ class RsaSessionKeyCryptor implements SessionKeyCryptor
      * Produce cryptor by encrypting session key
      *
      * @param string $sessionKey
-     * @param AsymmetricKey $publicKey
+     * @param KeyMaterial $KeyMaterial
      * @return self
      */
     public static function encryptSessionKey(
         string $sessionKey,
-        PublicKey $publicKey,
+        KeyMaterial $KeyMaterial,
     ): self {
-        $encrypted = $publicKey
-            ->withPadding(RSA::ENCRYPTION_PKCS1)
-            ->encrypt($sessionKey);
-        return new self(Helper::bin2BigInt($encrypted));
+        $publicMaterial = $keyMaterial->getPublicMaterial();
+        if ($publicMaterial instanceof RsaPublicKeyMaterial) {
+            $publicKey = $publicMaterial->getPublicKey(); 
+            $encrypted = $publicKey
+                ->withPadding(RSA::ENCRYPTION_PKCS1)
+                ->encrypt($sessionKey);
+            return new self(Helper::bin2BigInt($encrypted));
+        }
+        throw new \InvalidArgumentException(
+            "Key material is not RSA public key."
+        );
     }
 
     /**
@@ -80,8 +88,8 @@ class RsaSessionKeyCryptor implements SessionKeyCryptor
         if ($keyMaterial instanceof RsaSecretKeyMaterial) {
             return $this->decrypt($keyMaterial->getPrivateKey());
         }
-        throw new \RuntimeException(
-            "Key material is not RSA secret key."
+        throw new \InvalidArgumentException(
+            "Key packet is not RSA secret key."
         );
     }
 
