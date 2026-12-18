@@ -1,6 +1,7 @@
 PHP Privacy Examples
 ====================
 
+* [Alice and Bob](chain/run.php): seven steps, explained in [docs/alice-and-bob.md](../docs/alice-and-bob.md)
 * [Key generation example](key-generation.php)
 * [Key reading example](key-reading.php)
 * [Key decrypting example](key-decrypting.php)
