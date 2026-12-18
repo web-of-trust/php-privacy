@@ -334,10 +334,7 @@ class PublicKeyEncryptedSessionKey extends AbstractPacket implements
             KeyAlgorithm::RsaEncrypt
                 => SessionKey\RsaSessionKeyCryptor::encryptSessionKey(
                 $version === self::VERSION_3
-                    ? implode([
-                        $sessionKey->toBytes(),
-                        $sessionKey->computeChecksum(),
-                    ])
+                    ? $sessionKey->toBytesWithChecksum()
                     : implode([
                         $sessionKey->getEncryptionKey(),
                         $sessionKey->computeChecksum(),
@@ -346,10 +343,7 @@ class PublicKeyEncryptedSessionKey extends AbstractPacket implements
             ),
             KeyAlgorithm::Ecdh => SessionKey\EcDhSessionKeyCryptor::encryptSessionKey(
                 $version === self::VERSION_3
-                    ? implode([
-                        $sessionKey->toBytes(),
-                        $sessionKey->computeChecksum(),
-                    ])
+                    ? $sessionKey->toBytesWithChecksum()
                     : implode([
                         $sessionKey->getEncryptionKey(),
                         $sessionKey->computeChecksum(),

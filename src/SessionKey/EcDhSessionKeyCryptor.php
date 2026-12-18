@@ -18,6 +18,8 @@ use OpenPGP\Enum\KeyAlgorithm;
 use OpenPGP\Enum\KekSize;
 use OpenPGP\Enum\KeyVersion;
 use OpenPGP\Enum\SymmetricAlgorithm;
+use OpenPGP\KeyMaterial\EcDhSecretKeyMaterial;
+use OpenPGP\KeyMaterial\EcDhPublicKeyMaterial;
 use phpseclib4\Crypt\DH;
 use phpseclib4\Crypt\EC;
 use phpseclib4\Crypt\EC\PrivateKey;
@@ -74,9 +76,9 @@ class EcDhSessionKeyCryptor implements SessionKeyCryptor
         #[\SensitiveParameter] string $sessionKey,
         KeyPacket $keyPacket,
     ): self {
-        $keyMaterial = $keyPacket->getKeyMaterial();
+        $keyMaterial = $keyPacket->getPublicKey()->getKeyMaterial();
         if ($keyMaterial instanceof EcDhPublicKeyMaterial) {
-            self::assertKdfParameters($keyMaterial, $keyPacket->getVersion(), true);
+            self::assertKdfParameters($keyMaterial, $keyPacket->getVersion());
             $privateKey = EC::createKey($keyMaterial->getECPublicKey()->getCurve());
 
             $sharedSecret = $kek = $paddedKey = "";
@@ -177,11 +179,6 @@ class EcDhSessionKeyCryptor implements SessionKeyCryptor
             $keyMaterial instanceof EcDhSecretKeyMaterial &&
             $publicMaterial instanceof EcDhPublicKeyMaterial
         ) {
-            self::assertKdfParameters(
-                $publicMaterial,
-                $secretKey->getVersion(),
-                false,
-            );
             if ($publicMaterial->getEcAlgorithm() === EcAlgorithm::Curve25519) {
                 $format = "MontgomeryPublic";
                 $key = substr($this->ephemeralKey->toBytes(), 1);
@@ -237,26 +234,6 @@ class EcDhSessionKeyCryptor implements SessionKeyCryptor
         PrivateKey $privateKey,
         PublicKey $publicKey,
     ): string {
-        if (
-            extension_loaded("openssl") &&
-            $privateKey->getCurve() != "Curve25519" &&
-            $publicKey->getCurve() != "Curve25519"
-        ) {
-            return openssl_pkey_derive(
-                $publicKey->toString("PKCS8"),
-                openssl_get_privatekey($privateKey->toString("PKCS8")),
-            );
-        }
-        if (
-            extension_loaded("sodium") &&
-            $privateKey->getCurve() == "Curve25519" &&
-            $publicKey->getCurve() == "Curve25519"
-        ) {
-            return sodium_crypto_scalarmult(
-                $privateKey->toString("MontgomeryPrivate"),
-                $publicKey->getEncodedCoordinates(),
-            );
-        }
         return DH::computeSecret(
             $privateKey,
             $publicKey->getEncodedCoordinates(),
@@ -355,18 +332,15 @@ class EcDhSessionKeyCryptor implements SessionKeyCryptor
      *
      * @param EcDhPublicKeyMaterial $keyMaterial
      * @param int $keyVersion
-     * @param bool $encrypting
      * @return void
      */
     private static function assertKdfParameters(
         EcDhPublicKeyMaterial $keyMaterial,
         int $keyVersion,
-        bool $encrypting,
     ): void {
         $hash = $keyMaterial->getKdfHash();
         $kek = $keyMaterial->getKdfSymmetric();
         if (
-            $encrypting &&
             $keyVersion === KeyVersion::V6->value &&
             ($hash !== $keyMaterial->getEcAlgorithm()->hashAlgorithm() ||
                 $kek !== $keyMaterial->getEcAlgorithm()->symmetricAlgorithm())
