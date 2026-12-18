@@ -43,6 +43,8 @@ class EcDhPublicKeyMaterial extends ECPublicKeyMaterial
         private readonly string $reserved = self::DEFAULT_RESERVED,
     ) {
         parent::__construct($oid, $q);
+        Helper::assertHash($kdfHash);
+        Helper::assertSymmetric($kdfSymmetric);
     }
 
     /**

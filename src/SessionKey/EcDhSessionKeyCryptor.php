@@ -26,7 +26,7 @@ use phpseclib4\Crypt\EC\Formats\Keys\PKCS8;
 use phpseclib4\Math\BigInteger;
 
 /**
- * ECDH session key cryptor class.
+ * EcDh session key cryptor class.
  *
  * @package  OpenPGP
  * @category SessionKey
@@ -75,7 +75,7 @@ class EcDhSessionKeyCryptor implements SessionKeyCryptor
         KeyPacket $keyPacket,
     ): self {
         $keyMaterial = $keyPacket->getKeyMaterial();
-        if ($keyMaterial instanceof ECDHPublicKeyMaterial) {
+        if ($keyMaterial instanceof EcDhPublicKeyMaterial) {
             self::assertKdfParameters($keyMaterial, $keyPacket->getVersion(), true);
             $privateKey = EC::createKey($keyMaterial->getECPublicKey()->getCurve());
 
@@ -117,7 +117,7 @@ class EcDhSessionKeyCryptor implements SessionKeyCryptor
 
             return new self($ephemeralKey, $wrappedKey);
         } else {
-            throw new \RuntimeException("Key material is not ECDH key.");
+            throw new \RuntimeException("Key material is not EcDh key.");
         }
     }
 
@@ -174,8 +174,8 @@ class EcDhSessionKeyCryptor implements SessionKeyCryptor
         $keyMaterial = $secretKey->getKeyMaterial();
         $publicMaterial = $keyMaterial?->getPublicMaterial();
         if (
-            $keyMaterial instanceof ECDHSecretKeyMaterial &&
-            $publicMaterial instanceof ECDHPublicKeyMaterial
+            $keyMaterial instanceof EcDhSecretKeyMaterial &&
+            $publicMaterial instanceof EcDhPublicKeyMaterial
         ) {
             self::assertKdfParameters(
                 $publicMaterial,
@@ -224,7 +224,7 @@ class EcDhSessionKeyCryptor implements SessionKeyCryptor
                 Helper::clearSecrets($sharedSecret, $kek, $paddedKey);
             }
         } else {
-            throw new \RuntimeException("Key material is not ECDH key.");
+            throw new \RuntimeException("Key material is not EcDh key.");
         }
     }
 
@@ -282,12 +282,12 @@ class EcDhSessionKeyCryptor implements SessionKeyCryptor
     }
 
     /**
-     * Build KDF parameter for ECDH algorithm (RFC 9580)
+     * Build KDF parameter for EcDh algorithm (RFC 9580)
      *
      * @return string
      */
     private static function kdfParameter(
-        ECDHPublicKeyMaterial $keyMaterial,
+        EcDhPublicKeyMaterial $keyMaterial,
         string $fingerprint,
     ): string {
         $oid = $keyMaterial->getEcAlgorithm()->value;
@@ -350,56 +350,21 @@ class EcDhSessionKeyCryptor implements SessionKeyCryptor
     }
 
     /**
-     * Assert the KDF and KEK parameters of an ECDH key before it is used.
+     * Assert the KDF and KEK parameters of an EcDh key before it is used.
      * RFC 9580, sections 9.5, 11.4 and 11.5.1.
      *
-     * @param ECDHPublicKeyMaterial $keyMaterial
+     * @param EcDhPublicKeyMaterial $keyMaterial
      * @param int $keyVersion
      * @param bool $encrypting
      * @return void
      */
     private static function assertKdfParameters(
-        ECDHPublicKeyMaterial $keyMaterial,
+        EcDhPublicKeyMaterial $keyMaterial,
         int $keyVersion,
         bool $encrypting,
     ): void {
         $hash = $keyMaterial->getKdfHash();
         $kek = $keyMaterial->getKdfSymmetric();
-        if (
-            !in_array(
-                $hash,
-                [
-                    HashAlgorithm::Sha256,
-                    HashAlgorithm::Sha384,
-                    HashAlgorithm::Sha512,
-                    HashAlgorithm::Sha3_256,
-                    HashAlgorithm::Sha3_512,
-                ],
-                true,
-            )
-        ) {
-            throw new \RuntimeException(
-                "ECDH KDF hash {$hash->name} is not allowed.",
-            );
-        }
-        if (
-            !in_array(
-                $kek,
-                [
-                    SymmetricAlgorithm::Aes128,
-                    SymmetricAlgorithm::Aes192,
-                    SymmetricAlgorithm::Aes256,
-                    SymmetricAlgorithm::Camellia128,
-                    SymmetricAlgorithm::Camellia192,
-                    SymmetricAlgorithm::Camellia256,
-                ],
-                true,
-            )
-        ) {
-            throw new \RuntimeException(
-                "ECDH key wrap algorithm {$kek->name} is not supported.",
-            );
-        }
         if (
             $encrypting &&
             $keyVersion === KeyVersion::V6->value &&
@@ -407,7 +372,7 @@ class EcDhSessionKeyCryptor implements SessionKeyCryptor
                 $kek !== $keyMaterial->getEcAlgorithm()->symmetricAlgorithm())
         ) {
             throw new \RuntimeException(
-                "ECDH parameters of a version 6 key must match its curve.",
+                "EcDh parameters of a version 6 key must match its curve.",
             );
         }
     }
