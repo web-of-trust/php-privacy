@@ -128,14 +128,6 @@ class SecretKey extends AbstractPacket implements SecretKeyPacket
         EcAlgorithm $curve = EcAlgorithm::Secp521r1,
         ?DateTimeInterface $time = null,
     ): self {
-        if (!extension_loaded('pqcrypto') &&
-            ($keyAlgorithm === KeyAlgorithm::SlhDsaShake128s ||
-            $keyAlgorithm === KeyAlgorithm::SlhDsaShake128f ||
-            $keyAlgorithm === KeyAlgorithm::SlhDsaShake256s)) {
-            throw new \InvalidArgumentException(
-                "SLH-Dsa key algorithms require pqcrypto extension!",
-            );
-        }
         $keyMaterial = self::generateKeyMaterial(
             $keyAlgorithm,
             $rsaKeySize,
