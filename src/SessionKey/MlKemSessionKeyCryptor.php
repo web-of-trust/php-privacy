@@ -13,7 +13,7 @@ use OpenPGP\Contracts\KeyMaterial\HasDecapsulationKey;
 use OpenPGP\Contracts\KeyMaterial\HasEncapsulationKey;
 use OpenPGP\Contracts\KeyMaterial\HasEcPrivateKey;
 use OpenPGP\Contracts\KeyMaterial\HasEcPublicKey;
-use OpenPGP\Contracts\Packet\PublicKeyPacket;
+use OpenPGP\Contracts\Packet\KeyPacket;
 use OpenPGP\Contracts\Packet\SecretKeyPacket;
 use OpenPGP\Enum\HashAlgorithm;
 use OpenPGP\Enum\HashAlgorithm;
@@ -117,21 +117,21 @@ class MlKemSessionKeyCryptor implements SessionKeyCryptor
      * Produce cryptor by encrypting session key
      *
      * @param string $sessionKey
-     * @param PublicKeyPacket $publicKey
+     * @param KeyPacket $keyPacket
      * @param SymmetricAlgorithm $symmetric - only for a v3 PKESK packet
      * @return self
      */
     public static function encryptSessionKey(
         string $sessionKey,
-        PublicKeyPacket $publicKey,
+        KeyPacket $keyPacket,
         ?SymmetricAlgorithm $symmetric = null,
     ): self {
-        $keyMaterial = $publicKey->getKeyMaterial();
+        $keyMaterial = $keyPacket->getPublicKey()->getKeyMaterial();
         if (
             $keyMaterial instanceof HasEncapsulationKey &&
             $keyMaterial instanceof HasEcPublicKey
         ) {
-            $ccPublicKey = $keyMaterial->getECPublicKey();
+            $ccPublicKey = $keyMaterial->getEcPublicKey();
             $curveName = $ccPublicKey->getCurve();
             $curve = constant(MontgomeryCurve::class . "::" . $curveName);
             [$ecCipher, $sharedSecret] = MontgomerySessionKeyCryptor::generateEphemeral(
@@ -265,7 +265,7 @@ class MlKemSessionKeyCryptor implements SessionKeyCryptor
             $keyMaterial instanceof HasDecapsulationKey &&
             $keyMaterial instanceof HasEcPrivateKey
         ) {
-            $ecPrivatekey = $keyMaterial->getECPrivatekey();
+            $ecPrivatekey = $keyMaterial->getEcPrivatekey();
             $curveName = $ecPrivatekey->getCurve();
             $curve = constant(MontgomeryCurve::class . "::" . $curveName);
             $eccKeyShare = MontgomerySessionKeyCryptor::computeSecret(

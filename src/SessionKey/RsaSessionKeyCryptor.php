@@ -11,6 +11,7 @@ namespace OpenPGP\SessionKey;
 use OpenPGP\Common\Helper;
 use OpenPGP\Contracts\Packet\SecretKeyPacket;
 use OpenPGP\Contracts\SessionKey\SessionKeyCryptor;
+use OpenPGP\KeyMaterial\RsaSecretKeyMaterial;
 use phpseclib4\Crypt\RSA;
 use phpseclib4\Crypt\RSA\PrivateKey;
 use phpseclib4\Crypt\RSA\PublicKey;
@@ -75,7 +76,13 @@ class RsaSessionKeyCryptor implements SessionKeyCryptor
                 "RSA key is shorter than 2048 bits and cannot encrypt."
             );
         }
-        return $this->decrypt($secretKey->getKeyMaterial()->getPrivateKey());
+        $keyMaterial = $secretKey->getKeyMaterial();
+        if ($keyMaterial instanceof RsaSecretKeyMaterial) {
+            return $this->decrypt($keyMaterial->getPrivateKey());
+        }
+        throw new \RuntimeException(
+            "Key material is not RSA secret key."
+        );
     }
 
     /**

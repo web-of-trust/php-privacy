@@ -9,7 +9,6 @@
 namespace OpenPGP\Contracts\KeyMaterial;
 
 use OpenPGP\Enum\HashAlgorithm;
-use phpseclib4\Crypt\Common\PublicKey;
 
 /**
  * Public key material interface
@@ -21,13 +20,6 @@ use phpseclib4\Crypt\Common\PublicKey;
  */
 interface PublicKeyMaterial extends KeyMaterial
 {
-    /**
-     * Get phpseclib4 public key
-     *
-     * @return PublicKey
-     */
-    function getPublicKey(): PublicKey;
-
     /**
      * Verify a signature with message
      *

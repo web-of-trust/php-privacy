@@ -8,6 +8,8 @@
 
 namespace OpenPGP\Contracts\KeyMaterial;
 
+use phpseclib4\Crypt\Common\PublicKey;
+
 /**
  * Key material interface
  *
@@ -24,6 +26,13 @@ interface KeyMaterial
      * @return KeyMaterial
      */
     function getPublicMaterial(): KeyMaterial;
+
+    /**
+     * Get phpseclib4 public key
+     *
+     * @return PublicKey
+     */
+    function getPublicKey(): PublicKey;
 
     /**
      * Get key length

@@ -110,8 +110,9 @@ class MontgomerySessionKeyCryptor implements SessionKeyCryptor
         KeyMaterial $keyMaterial,
         ?SymmetricAlgorithm $symmetric = null,
     ): self {
-        if ($keyMaterial instanceof HasEcPublicKey) {
-            $ecPublicKey = $keyMaterial->getEcPublicKey(); 
+        $publicMaterial = $keyMaterial->getPublicMaterial();
+        if ($publicMaterial instanceof HasEcPublicKey) {
+            $ecPublicKey = $publicMaterial->getEcPublicKey(); 
             $publicCurve = $ecPublicKey->getCurve();
             switch ($publicCurve) {
                 case MontgomeryCurve::Curve25519->name:
