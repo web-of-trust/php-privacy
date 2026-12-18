@@ -10,10 +10,11 @@ namespace OpenPGP\Cryptor\Asymmetric\SlhDsa;
 
 use OpenPGP\Enum\SlhDsaAlgorithm;
 use OpenPGP\Cryptor\Asymmetric\SlhDsa;
+use ParagonIE\PQCrypto\Compat;
+use ParagonIE\PQCrypto\SigningKeyInterface;
 use phpseclib4\Crypt\Common\PrivateKey as PrivateKeyInterface;
 use phpseclib4\Crypt\Common\PublicKey as PublicKeyInterface;
 use phpseclib4\File\Common\Signable;
-use PQCrypto\SLHDSA\SigningKey;
 
 /**
  * SLH-DSA private key class
@@ -24,29 +25,22 @@ use PQCrypto\SLHDSA\SigningKey;
  */
 class PrivateKey extends SlhDsa implements PrivateKeyInterface
 {
-    private readonly SigningKey $signingKey;
-
     private readonly PublicKeyInterface $publicKey;
 
     /**
      * Constructor
      *
      * @param SlhDsaAlgorithm $algorithm
-     * @param string $secretBytes
+     * @param SigningKeyInterface $signingKey
      * @return self
      */
     public function __construct(
         SlhDsaAlgorithm $algorithm,
-        string $bytes,
+        private readonly SigningKeyInterface $signingKey,
     ) {
         parent::__construct($algorithm);
-        $slh = $algorithm->SLHDSA();
-        $this->signingKey = $slh->importSigningKey(
-            substr($bytes, 0, $algorithm->secretSize())
-        );
-        $publicSize = $algorithm->publicSize();
         $this->publicKey = new PublicKey(
-            $algorithm, substr($bytes, $publicSize, $publicSize)
+            $algorithm, $signingKey->getVerificationKey()
         );
     }
 
@@ -66,11 +60,26 @@ class PrivateKey extends SlhDsa implements PrivateKeyInterface
         } else {
             $message = $source;
         }
-        $signature = $this->signingKey->sign($message);
+        $signature = Compat::slhdsa_sign(
+            $this->signingKey,
+            $message,
+            $this->algorithm->hash(),
+            $this->algorithm->speed()
+        );
         if ($source instanceof Signable) {
             $source->setSignature($signature);
         }
         return $signature;
+    }
+
+    /**
+     * Return signing key
+     *
+     * @return SigningKeyInterface
+     */
+    public function getSigningKey()
+    {
+        return $this->signingKey;
     }
 
     /**

@@ -10,8 +10,9 @@ namespace OpenPGP\Cryptor\Asymmetric\SlhDsa;
 
 use OpenPGP\Enum\SlhDsaAlgorithm;
 use OpenPGP\Cryptor\Asymmetric\SlhDsa;
+use ParagonIE\PQCrypto\Compat;
+use ParagonIE\PQCrypto\VerificationKeyInterface;
 use phpseclib4\Crypt\Common\PublicKey as PublicKeyInterface;
-use PQCrypto\SLHDSA\VerifyingKey;
 
 /**
  * SLH-DSA public key class
@@ -22,24 +23,28 @@ use PQCrypto\SLHDSA\VerifyingKey;
  */
 class PublicKey extends SlhDsa implements PublicKeyInterface
 {
-    private readonly VerifyingKey $verifyingKey;
-
     /**
      * Constructor
      *
      * @param SlhDsaAlgorithm $algorithm
-     * @param string $bytes
+     * @param VerificationKeyInterface $verificationKey
      * @return self
      */
     public function __construct(
         SlhDsaAlgorithm $algorithm,
-        string $bytes,
+        private readonly VerificationKeyInterface $verificationKey,
     ) {
         parent::__construct($algorithm);
-        $slh = $algorithm->SLHDSA();
-        $this->verifyingKey = $slh->importVerifyingKey(
-            substr($bytes, 0, $algorithm->publicSize())
-        );
+    }
+
+    /**
+     * Return verifying key
+     *
+     * @return VerificationKeyInterface
+     */
+    public function getVerifyingKey()
+    {
+        return $this->verificationKey;
     }
 
     /**
@@ -52,7 +57,13 @@ class PublicKey extends SlhDsa implements PublicKeyInterface
         if (is_array($signature)) {
             throw new UnexpectedValueException("Signature format must be string");
         }
-        return $this->verifyingKey->verify($signature, $message);
+        return Compat::slhdsa_verify(
+            $this->verificationKey,
+            $signature,
+            $message,
+            $this->algorithm->hash(),
+            $this->algorithm->speed()
+        );
     }
 
     /**
@@ -64,11 +75,11 @@ class PublicKey extends SlhDsa implements PublicKeyInterface
      */
     public function toString($type = "raw", array $options = []): string
     {
-        return $this->verifyingKey->bytes();
+        return $this->verificationKey->bytes();
     }
 
     public function getFingerprint(string $algorithm = "raw"): string
     {
-        return hash("sha256", $this->verifyingKey->bytes(), true);
+        return hash("sha256", $this->verificationKey->bytes(), true);
     }
 }

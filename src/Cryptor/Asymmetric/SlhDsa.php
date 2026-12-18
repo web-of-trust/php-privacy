@@ -9,6 +9,7 @@
 namespace OpenPGP\Cryptor\Asymmetric;
 
 use OpenPGP\Enum\SlhDsaAlgorithm;
+use ParagonIE\PQCrypto\Compat;
 
 /**
  * SLH-DSA abstract class
@@ -33,7 +34,7 @@ abstract class SlhDsa
      * @return self
      */
     public function __construct(
-        private readonly SlhDsaAlgorithm $algorithm,
+        protected readonly SlhDsaAlgorithm $algorithm,
     ) {
     }
 
@@ -47,22 +48,27 @@ abstract class SlhDsa
     public static function createKey(
         SlhDsaAlgorithm $algorithm
     ): SlhDSA\PrivateKey {
-        $slh = $algorithm->SLHDSA();
-        [$signingKey, $_] = $slh->generateKeypair();
+        ['signingKey' => $sk, 'verificationKey' => $vk] = Compat::slhdsa_keygen(
+            $algorithm->hash(), $algorithm->speed()
+        );
 
-        return new SlhDSA\PrivateKey(
+        return new SlhDsa\PrivateKey(
             $algorithm,
-            $signingKey->bytes(),
+            $sk,
         );
     }
 
-    protected static function onLoad(array $components): SlhDSA
+    protected static function onLoad(array $components): SlhDsa
     {
         if (isset($components['signingKey'])) {
-            $new = new SlhDSA\PrivateKey($components['signingKey']);
+            $new = new SlhDsa\PrivateKey(
+                $components['signingKey'], $components['signingKey']
+            );
         }
         else {
-            $new = new SlhDSA\PublicKey($components['verificationKey']);
+            $new = new SlhDsa\PublicKey(
+                $components['signingKey'], $components['verificationKey']
+            );
         }
         return $new;
     }

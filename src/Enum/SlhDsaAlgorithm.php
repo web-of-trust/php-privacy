@@ -8,8 +8,6 @@
 
 namespace OpenPGP\Enum;
 
-use PQCrypto\SLHDSA;
-
 /**
  * Post-quantum SLH-DSA Algorithm Enum
  *
@@ -68,16 +66,30 @@ enum SlhDsaAlgorithm
     }
 
     /**
-     * Get PQCrypto SLH-DSA
+     * Get hash algo
      *
-     * @return SLHDSA
+     * @return int
      */
-    public function SLHDSA(): SLHDSA
+    public function hash(): string
     {
         return match ($this) {
-            self::SlhDsaShake128s => new SLHDSA("shake128", "small"),
-            self::SlhDsaShake128f => new SLHDSA("shake128", "fast"),
-            self::SlhDsaShake256s => new SLHDSA("shake256", "small"),
+            self::SlhDsaShake128s => 'shake128',
+            self::SlhDsaShake128f => 'shake128',
+            self::SlhDsaShake256s => 'shake256',
+        };
+    }
+
+    /**
+     * Get speed
+     *
+     * @return int
+     */
+    public function speed(): string
+    {
+        return match ($this) {
+            self::SlhDsaShake128s => 'small',
+            self::SlhDsaShake128f => 'fast',
+            self::SlhDsaShake256s => 'small',
         };
     }
 }
