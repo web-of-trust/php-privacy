@@ -9,27 +9,28 @@
 namespace OpenPGP\Key;
 
 use DateTimeInterface;
-use OpenPGP\Common\{Armor, Config};
-use OpenPGP\Enum\{
-    AeadAlgorithm,
-    ArmorType,
-    EcAlgorithm,
-    KeyAlgorithm,
-    KeyType,
-    RevocationReasonTag,
-    RsaKeySize,
-    SymmetricAlgorithm,
-};
-use OpenPGP\Packet\{PacketList, SecretKey, SecretSubkey, Signature, UserID};
-use OpenPGP\Type\{
-    KeyInterface,
-    KeyPacketInterface,
-    PacketListInterface,
-    PrivateKeyInterface,
-    SecretKeyPacketInterface,
-    SubkeyPacketInterface,
-    UserIDPacketInterface,
-};
+use OpenPGP\Common\Armor;
+use OpenPGP\Common\Config;
+use OpenPGP\Contracts\Key\Key as KeyInterface;
+use OpenPGP\Contracts\Key\PrivateKey as PrivateKeyInterface;
+use OpenPGP\Contracts\Packet\KeyPacket;
+use OpenPGP\Contracts\Packet\PacketList as PacketListInterface;
+use OpenPGP\Contracts\Packet\SecretKeyPacket;
+use OpenPGP\Contracts\Packet\SubkeyPacket;
+use OpenPGP\Contracts\Packet\UserIdPacket;
+use OpenPGP\Enum\AeadAlgorithm;
+use OpenPGP\Enum\ArmorType;
+use OpenPGP\Enum\EcAlgorithm;
+use OpenPGP\Enum\KeyAlgorithm;
+use OpenPGP\Enum\KeyType;
+use OpenPGP\Enum\RevocationReasonTag;
+use OpenPGP\Enum\RsaKeySize;
+use OpenPGP\Enum\SymmetricAlgorithm;
+use OpenPGP\Packet\PacketList;
+use OpenPGP\Packet\SecretKey;
+use OpenPGP\Packet\SecretSubkey;
+use OpenPGP\Packet\Signature;
+use OpenPGP\Packet\UserId;
 
 /**
  * OpenPGP private key class
@@ -45,9 +46,9 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
      * public and only subkeys hold secret key material (RFC 9580, section
      * 10.2: a transferable secret key may mix public and secret packets).
      *
-     * @var SecretKeyPacketInterface|null
+     * @var SecretKeyPacket|null
      */
-    private readonly ?SecretKeyPacketInterface $secretKeyPacket;
+    private readonly ?SecretKeyPacket $secretKeyPacket;
 
     /**
      * Constructor
@@ -58,7 +59,7 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
     public function __construct(PacketListInterface $packetList)
     {
         parent::__construct($packetList);
-        if ($this->getKeyPacket() instanceof SecretKeyPacketInterface) {
+        if ($this->getKeyPacket() instanceof SecretKeyPacket) {
             $this->secretKeyPacket = $this->getKeyPacket();
         } elseif ($this->secretSubkeyPackets() !== []) {
             $this->secretKeyPacket = null;
@@ -120,7 +121,7 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
     ): self {
         if (empty($userIds) || empty($passphrase)) {
             throw new \InvalidArgumentException(
-                "UserIDs and passphrase are required for key generation.",
+                "UserIds and passphrase are required for key generation.",
             );
         }
         $subkeyCurve = $curve;
@@ -202,7 +203,7 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
         // Wrap user id with certificate signature
         $index = 0;
         foreach ($userIds as $userID) {
-            $packet = new UserID($userID);
+            $packet = new UserId($userID);
             $packets[] = $packet;
             $packets[] = Signature::createSelfCertificate(
                 $secretKey,
@@ -253,7 +254,7 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
     {
         $packets = [];
         foreach ($this->getPackets() as $packet) {
-            if ($packet instanceof SecretKeyPacketInterface) {
+            if ($packet instanceof SecretKeyPacket) {
                 $packets[] = $packet->getPublicKey();
             } else {
                 $packets[] = $packet;
@@ -307,7 +308,7 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
     /**
      * {@inheritdoc}
      */
-    public function getSecretKeyPacket(): SecretKeyPacketInterface
+    public function getSecretKeyPacket(): SecretKeyPacket
     {
         if ($this->secretKeyPacket === null) {
             throw new \RuntimeException(
@@ -320,7 +321,7 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
     /**
      * Secret key packets of the subkeys.
      *
-     * @return array<SecretKeyPacketInterface>
+     * @return array<SecretKeyPacket>
      */
     private function secretSubkeyPackets(): array
     {
@@ -331,7 +332,7 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
                     $this->getSubkeys(),
                 ),
                 static fn($packet) => $packet instanceof
-                    SecretKeyPacketInterface,
+                    SecretKeyPacket,
             ),
         );
     }
@@ -346,7 +347,7 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
     public function getSigningKeyPacket(
         string $keyID = "",
         ?DateTimeInterface $time = null,
-    ): KeyPacketInterface {
+    ): KeyPacket {
         return $this->findSigningKeyPacket($keyID, $time, true);
     }
 
@@ -409,7 +410,7 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
         }
         $subkeyPackets = $this->getSubkeyPackets();
         foreach ($subkeyPackets as $key => $packet) {
-            if ($packet instanceof SecretKeyPacketInterface) {
+            if ($packet instanceof SecretKeyPacket) {
                 $subkeyPassphrase = $subkeyPassphrases[$key] ?? $passphrase;
                 $subkeyPackets[$key] = $packet->encrypt(
                     $subkeyPassphrase,
@@ -445,7 +446,7 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
         }
         $subkeyPackets = $this->getSubkeyPackets();
         foreach ($subkeyPackets as $key => $packet) {
-            if ($packet instanceof SecretKeyPacketInterface) {
+            if ($packet instanceof SecretKeyPacket) {
                 $subkeyPassphrase = $subkeyPassphrases[$key] ?? $passphrase;
                 $subkeyPackets[$key] = $packet->decrypt($subkeyPassphrase);
             }
@@ -474,7 +475,7 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
 
         $userPackets = $this->getUserPackets();
         foreach ($userIds as $userID) {
-            $packet = new UserID($userID);
+            $packet = new UserId($userID);
             $userPackets = [
                 ...[
                     $packet,
@@ -585,7 +586,7 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
     ): self {
         $users = $this->getUsers();
         foreach ($users as $key => $user) {
-            if (hash_equals($user->getUserID(), $userID)) {
+            if (hash_equals($user->getUserId(), $userID)) {
                 $users[$key] = $user->revokeBy(
                     $this,
                     $revocationReason,

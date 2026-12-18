@@ -9,16 +9,16 @@
 namespace OpenPGP\Key;
 
 use DateTimeInterface;
+use OpenPGP\Contracts\Key\Key as KeyInterface;
+use OpenPGP\Contracts\Key\PrivateKey as PrivateKeyInterface;
+use OpenPGP\Contracts\Key\User as UserInterface;
+use OpenPGP\Contracts\Packet\PacketList as PacketListInterface;
+use OpenPGP\Contracts\Packet\SignaturePacket;
+use OpenPGP\Contracts\Packet\UserIdPacket;
 use OpenPGP\Enum\RevocationReasonTag;
-use OpenPGP\Packet\{PacketList, Signature, UserID};
-use OpenPGP\Type\{
-    KeyInterface,
-    PacketListInterface,
-    PrivateKeyInterface,
-    SignaturePacketInterface,
-    UserIDPacketInterface,
-    UserInterface,
-};
+use OpenPGP\Packet\PacketList;
+use OpenPGP\Packet\Signature;
+use OpenPGP\Packet\UserId;
 
 /**
  * OpenPGP user class.
@@ -61,7 +61,7 @@ class User implements UserInterface
      * Constructor
      *
      * @param KeyInterface $mainKey
-     * @param UserIDPacketInterface $userIDPacket
+     * @param UserIdPacket $userIDPacket
      * @param array $revocationSignatures
      * @param array $selfCertifications
      * @param array $otherCertifications
@@ -69,7 +69,7 @@ class User implements UserInterface
      */
     public function __construct(
         private readonly KeyInterface $mainKey,
-        private readonly UserIDPacketInterface $userIDPacket,
+        private readonly UserIdPacket $userIDPacket,
         array $revocationSignatures = [],
         array $selfCertifications = [],
         array $otherCertifications = [],
@@ -79,28 +79,28 @@ class User implements UserInterface
             array_filter(
                 $expiredSelfCertifications,
                 static fn($signature) => $signature instanceof
-                    SignaturePacketInterface && $signature->isCertification(),
+                    SignaturePacket && $signature->isCertification(),
             ),
         );
         $this->revocationSignatures = array_values(
             array_filter(
                 $revocationSignatures,
                 static fn($signature) => $signature instanceof
-                    SignaturePacketInterface && $signature->isCertRevocation(),
+                    SignaturePacket && $signature->isCertRevocation(),
             ),
         );
         $this->selfCertifications = array_values(
             array_filter(
                 $selfCertifications,
                 static fn($signature) => $signature instanceof
-                    SignaturePacketInterface && $signature->isCertification(),
+                    SignaturePacket && $signature->isCertification(),
             ),
         );
         $this->otherCertifications = array_values(
             array_filter(
                 $otherCertifications,
                 static fn($signature) => $signature instanceof
-                    SignaturePacketInterface && $signature->isCertification(),
+                    SignaturePacket && $signature->isCertification(),
             ),
         );
     }
@@ -116,7 +116,7 @@ class User implements UserInterface
     /**
      * {@inheritdoc}
      */
-    public function getUserIDPacket(): UserIDPacketInterface
+    public function getUserIdPacket(): UserIdPacket
     {
         return $this->userIDPacket;
     }
@@ -160,7 +160,7 @@ class User implements UserInterface
     /**
      * {@inheritdoc}
      */
-    public function getLatestSelfCertification(): ?SignaturePacketInterface
+    public function getLatestSelfCertification(): ?SignaturePacket
     {
         if (!empty($this->selfCertifications)) {
             $signatures = $this->selfCertifications;
@@ -177,10 +177,10 @@ class User implements UserInterface
     /**
      * {@inheritdoc}
      */
-    public function getUserID(): string
+    public function getUserId(): string
     {
-        return $this->userIDPacket instanceof UserID
-            ? $this->userIDPacket->getUserID()
+        return $this->userIDPacket instanceof UserId
+            ? $this->userIDPacket->getUserId()
             : "";
     }
 
@@ -190,7 +190,7 @@ class User implements UserInterface
     public function isPrimary(): bool
     {
         $selfCert = $this->getLatestSelfCertification();
-        return !empty($selfCert) ? $selfCert->isPrimaryUserID() : false;
+        return !empty($selfCert) ? $selfCert->isPrimaryUserId() : false;
     }
 
     /**
@@ -198,7 +198,7 @@ class User implements UserInterface
      */
     public function isRevoked(
         ?KeyInterface $verifyKey = null,
-        ?SignaturePacketInterface $certificate = null,
+        ?SignaturePacket $certificate = null,
         ?DateTimeInterface $time = null,
     ): bool {
         if (!empty($this->revocationSignatures)) {
@@ -239,7 +239,7 @@ class User implements UserInterface
      */
     public function isCertified(
         ?KeyInterface $verifyKey = null,
-        ?SignaturePacketInterface $certificate = null,
+        ?SignaturePacket $certificate = null,
         ?DateTimeInterface $time = null,
     ): bool {
         $keyID = $certificate?->getIssuerKeyID();

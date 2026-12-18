@@ -9,17 +9,17 @@
 namespace OpenPGP\Key;
 
 use DateTimeInterface;
-use OpenPGP\Enum\{KeyAlgorithm, RevocationReasonTag};
-use OpenPGP\Packet\{PacketList, Signature};
+use OpenPGP\Contracts\Key\Key as KeyInterface;
+use OpenPGP\Contracts\Key\PrivateKey as PrivateKeyInterface;
+use OpenPGP\Contracts\Key\Subkey as SubkeyInterface;
+use OpenPGP\Contracts\Packet\PacketList as PacketListInterface;
+use OpenPGP\Contracts\Packet\SignaturePacket;
+use OpenPGP\Contracts\Packet\SubkeyPacket;
+use OpenPGP\Enum\KeyAlgorithm;
+use OpenPGP\Enum\RevocationReasonTag;
+use OpenPGP\Packet\PacketList;
+use OpenPGP\Packet\Signature;
 use OpenPGP\Packet\Signature\KeyFlags;
-use OpenPGP\Type\{
-    KeyInterface,
-    PacketListInterface,
-    PrivateKeyInterface,
-    SignaturePacketInterface,
-    SubkeyInterface,
-    SubkeyPacketInterface,
-};
 
 /**
  * OpenPGP sub key class
@@ -48,14 +48,14 @@ class Subkey implements SubkeyInterface
      * Constructor
      *
      * @param KeyInterface $mainKey
-     * @param SubkeyPacketInterface $keyPacket
+     * @param SubkeyPacket $keyPacket
      * @param array $revocationSignatures
      * @param array $bindingSignatures
      * @return self
      */
     public function __construct(
         private readonly KeyInterface $mainKey,
-        private readonly SubkeyPacketInterface $keyPacket,
+        private readonly SubkeyPacket $keyPacket,
         array $revocationSignatures = [],
         array $bindingSignatures = [],
     ) {
@@ -63,7 +63,7 @@ class Subkey implements SubkeyInterface
             array_filter(
                 $revocationSignatures,
                 static fn($signature) => $signature instanceof
-                    SignaturePacketInterface &&
+                    SignaturePacket &&
                     $signature->isSubkeyRevocation(),
             ),
         );
@@ -71,7 +71,7 @@ class Subkey implements SubkeyInterface
             array_filter(
                 $bindingSignatures,
                 static fn($signature) => $signature instanceof
-                    SignaturePacketInterface && $signature->isSubkeyBinding(),
+                    SignaturePacket && $signature->isSubkeyBinding(),
             ),
         );
     }
@@ -103,7 +103,7 @@ class Subkey implements SubkeyInterface
     /**
      * {@inheritdoc}
      */
-    public function getLatestBindingSignature(): ?SignaturePacketInterface
+    public function getLatestBindingSignature(): ?SignaturePacket
     {
         if (!empty($this->bindingSignatures)) {
             $signatures = $this->bindingSignatures;
@@ -120,7 +120,7 @@ class Subkey implements SubkeyInterface
     /**
      * {@inheritdoc}
      */
-    public function getKeyPacket(): SubkeyPacketInterface
+    public function getKeyPacket(): SubkeyPacket
     {
         return $this->keyPacket;
     }
@@ -225,7 +225,7 @@ class Subkey implements SubkeyInterface
      */
     public function isRevoked(
         ?KeyInterface $verifyKey = null,
-        ?SignaturePacketInterface $certificate = null,
+        ?SignaturePacket $certificate = null,
         ?DateTimeInterface $time = null,
     ): bool {
         if (!empty($this->revocationSignatures)) {
