@@ -10,14 +10,14 @@ namespace OpenPGP\Key;
 
 use DateTimeInterface;
 use OpenPGP\Common\Config;
-use OpenPGP\Contracts\Key\Key as KeyInterface;
-use OpenPGP\Contracts\Key\User as UserInterface;
-use OpenPGP\Contracts\Key\PrivateKey as PrivateKeyInterface;
-use OpenPGP\Contracts\KeyMaterial\SecretKeyMaterial;
-use OpenPGP\Contracts\Packet\KeyPacket;
-use OpenPGP\Contracts\Packet\PacketList as PacketListInterface;
-use OpenPGP\Contracts\Packet\SecretKeyPacket;
-use OpenPGP\Contracts\Packet\SignaturePacket;
+use OpenPGP\Contracts\Key\KeyInterface;
+use OpenPGP\Contracts\Key\UserInterface;
+use OpenPGP\Contracts\Key\PrivateKeyInterface;
+use OpenPGP\Contracts\KeyMaterial\SigningKeyMaterialInterface;
+use OpenPGP\Contracts\Packet\KeyPacketInterface;
+use OpenPGP\Contracts\Packet\PacketListInterface;
+use OpenPGP\Contracts\Packet\SecretKeyPacketInterface;
+use OpenPGP\Contracts\Packet\SignaturePacketInterface;
 use OpenPGP\Enum\AeadAlgorithm;
 use OpenPGP\Enum\EncryptionKeySelection;
 use OpenPGP\Enum\KeyAlgorithm;
@@ -46,9 +46,9 @@ abstract class AbstractKey implements KeyInterface
     /**
      * Key packet
      *
-     * @var KeyPacket
+     * @var KeyPacketInterface
      */
-    private readonly KeyPacket $keyPacket;
+    private readonly KeyPacketInterface $keyPacket;
 
     /**
      * Revocation signature packets
@@ -153,7 +153,7 @@ abstract class AbstractKey implements KeyInterface
     /**
      * {@inheritdoc}
      */
-    public function getKeyPacket(): KeyPacket
+    public function getKeyPacket(): KeyPacketInterface
     {
         return $this->keyPacket;
     }
@@ -185,7 +185,7 @@ abstract class AbstractKey implements KeyInterface
     /**
      * {@inheritdoc}
      */
-    public function getLatestDirectSignature(): ?SignaturePacket
+    public function getLatestDirectSignature(): ?SignaturePacketInterface
     {
         if (!empty($this->directSignatures)) {
             $signatures = $this->directSignatures;
@@ -218,11 +218,11 @@ abstract class AbstractKey implements KeyInterface
     /**
      * {@inheritdoc}
      */
-    public function getSigningKeyPacket(
+    public function getSigningKeyPacketInterface(
         string $keyID = "",
         ?DateTimeInterface $time = null,
-    ): KeyPacket {
-        return $this->findSigningKeyPacket($keyID, $time, false);
+    ): KeyPacketInterface {
+        return $this->findSigningKeyPacketInterface($keyID, $time, false);
     }
 
     /**
@@ -234,13 +234,13 @@ abstract class AbstractKey implements KeyInterface
      * @param string $keyID
      * @param DateTimeInterface $time
      * @param bool $forSigning
-     * @return KeyPacket
+     * @return KeyPacketInterface
      */
-    protected function findSigningKeyPacket(
+    protected function findSigningKeyPacketInterface(
         string $keyID,
         ?DateTimeInterface $time,
         bool $forSigning,
-    ): KeyPacket {
+    ): KeyPacketInterface {
         $subkeys = $this->subkeys;
         usort(
             $subkeys,
@@ -273,7 +273,7 @@ abstract class AbstractKey implements KeyInterface
                 // The signature is verified with the public part of the
                 // subkey, also when it is read from a secret key.
                 $verifyKey = $subkey->getKeyPacket();
-                if ($verifyKey instanceof SecretKeyPacket) {
+                if ($verifyKey instanceof SecretKeyPacketInterface) {
                     $verifyKey = $verifyKey->getPublicKey();
                 }
                 foreach ($embeddedSignatures as $signature) {
@@ -308,7 +308,7 @@ abstract class AbstractKey implements KeyInterface
             !$this->isSigningKey() ||
             (!empty($keyID) && !hash_equals($keyID, $this->getKeyID())) ||
             // A secret key whose primary key is public signs with a subkey only.
-            ($forSigning && !$this->keyPacket instanceof SecretKeyPacket)
+            ($forSigning && !$this->keyPacket instanceof SecretKeyPacketInterface)
         ) {
             throw new \RuntimeException(
                 "Could not find valid signing key packet.",
@@ -321,23 +321,23 @@ abstract class AbstractKey implements KeyInterface
     /**
      * Whether the key packet holds secret key material to sign with.
      *
-     * @param KeyPacket $keyPacket
+     * @param KeyPacketInterface $keyPacket
      * @return bool
      */
-    private static function canSign(KeyPacket $keyPacket): bool
+    private static function canSign(KeyPacketInterface $keyPacket): bool
     {
-        return $keyPacket instanceof SecretKeyPacket &&
-            $keyPacket->getSecretKeyMaterial() instanceof
-                SecretKeyMaterial;
+        return $keyPacket instanceof SecretKeyPacketInterface &&
+            $keyPacket->getKeyMaterial() instanceof
+                SigningKeyMaterialInterface;
     }
 
     /**
      * {@inheritdoc}
      */
-    public function getEncryptionKeyPacket(
+    public function getEncryptionKeyPacketInterface(
         string $keyID = "",
         ?DateTimeInterface $time = null,
-    ): KeyPacket {
+    ): KeyPacketInterface {
         $subkeys = $this->subkeys;
         usort(
             $subkeys,
@@ -374,14 +374,14 @@ abstract class AbstractKey implements KeyInterface
      * Config::getEncryptionKeySelection().
      *
      * @param DateTimeInterface $time
-     * @return array<KeyPacket>
+     * @return array<KeyPacketInterface>
      */
-    public function getEncryptionKeyPackets(
+    public function getEncryptionKeyPacketInterfaces(
         ?DateTimeInterface $time = null,
     ): array {
         $selection = Config::getEncryptionKeySelection();
         if ($selection === EncryptionKeySelection::Newest) {
-            return [$this->getEncryptionKeyPacket(time: $time)];
+            return [$this->getEncryptionKeyPacketInterface(time: $time)];
         }
 
         $subkeys = $this->subkeys;
@@ -415,7 +415,7 @@ abstract class AbstractKey implements KeyInterface
             );
         }
         if (empty($packets)) {
-            return [$this->getEncryptionKeyPacket(time: $time)];
+            return [$this->getEncryptionKeyPacketInterface(time: $time)];
         }
         return $packets;
     }
@@ -581,7 +581,7 @@ abstract class AbstractKey implements KeyInterface
      */
     public function isRevoked(
         ?KeyInterface $verifyKey = null,
-        ?SignaturePacket $certificate = null,
+        ?SignaturePacketInterface $certificate = null,
         ?DateTimeInterface $time = null,
     ): bool {
         if (!empty($this->revocationSignatures)) {
@@ -619,7 +619,7 @@ abstract class AbstractKey implements KeyInterface
      */
     public function isCertified(
         ?KeyInterface $verifyKey = null,
-        ?SignaturePacket $certificate = null,
+        ?SignaturePacketInterface $certificate = null,
         ?DateTimeInterface $time = null,
     ): bool {
         $primaryUser = $this->getPrimaryUser();
@@ -731,7 +731,7 @@ abstract class AbstractKey implements KeyInterface
                 $this->getKeyPacket(),
                 ...[
                     Signature::createKeyRevocation(
-                        $signKey->getSecretKeyPacket(),
+                        $signKey->getSecretKeyPacketInterface(),
                         $this->getKeyPacket(),
                         $revocationReason,
                         $reasonTag,
@@ -966,7 +966,7 @@ abstract class AbstractKey implements KeyInterface
                     ];
                     break;
                 case PacketTag::Signature:
-                    if ($packet instanceof SignaturePacket) {
+                    if ($packet instanceof SignaturePacketInterface) {
                         if ($packet->isKeyRevocation()) {
                             $revocationSignatures[] = $packet;
                         }
@@ -1020,7 +1020,7 @@ abstract class AbstractKey implements KeyInterface
         }
 
         $verifyKey =
-            $keyPacket instanceof SecretKeyPacket
+            $keyPacket instanceof SecretKeyPacketInterface
                 ? $keyPacket->getPublicKey()
                 : $keyPacket;
 

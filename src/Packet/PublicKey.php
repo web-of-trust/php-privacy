@@ -14,6 +14,7 @@ use OpenPGP\Common\Helper;
 use OpenPGP\Contracts\KeyMaterial\HasEcPublicKeyInterface;
 use OpenPGP\Contracts\KeyMaterial\KeyMaterialInterface;
 use OpenPGP\Contracts\Packet\KeyPacketInterface;
+use OpenPGP\Contracts\Packet\PublicKeyPacketInterface;
 use OpenPGP\Contracts\Packet\SubkeyPacketInterface;
 use OpenPGP\Enum\EcAlgorithm;
 use OpenPGP\Enum\EdDsaCurve;
@@ -35,7 +36,7 @@ use phpseclib4\Common\Functions\Strings;
  * @category Packet
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
-class PublicKey extends AbstractPacket implements KeyPacketInterface
+class PublicKey extends AbstractPacket implements PublicKeyPacketInterface
 {
     public const int KEY_ID_SIZE = 8;
 

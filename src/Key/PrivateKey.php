@@ -11,13 +11,13 @@ namespace OpenPGP\Key;
 use DateTimeInterface;
 use OpenPGP\Common\Armor;
 use OpenPGP\Common\Config;
-use OpenPGP\Contracts\Key\Key as KeyInterface;
-use OpenPGP\Contracts\Key\PrivateKey as PrivateKeyInterface;
-use OpenPGP\Contracts\Packet\KeyPacket;
-use OpenPGP\Contracts\Packet\PacketList as PacketListInterface;
-use OpenPGP\Contracts\Packet\SecretKeyPacket;
-use OpenPGP\Contracts\Packet\SubkeyPacket;
-use OpenPGP\Contracts\Packet\UserIdPacket;
+use OpenPGP\Contracts\Key\KeyInterface;
+use OpenPGP\Contracts\Key\PrivateKeyInterface;
+use OpenPGP\Contracts\Packet\KeyPacketInterface;
+use OpenPGP\Contracts\Packet\PacketListInterface;
+use OpenPGP\Contracts\Packet\SecretKeyPacketInterface;
+use OpenPGP\Contracts\Packet\SubkeyPacketInterface;
+use OpenPGP\Contracts\Packet\UserIdPacketInterface;
 use OpenPGP\Enum\AeadAlgorithm;
 use OpenPGP\Enum\ArmorType;
 use OpenPGP\Enum\EcAlgorithm;
@@ -46,9 +46,9 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
      * public and only subkeys hold secret key material (RFC 9580, section
      * 10.2: a transferable secret key may mix public and secret packets).
      *
-     * @var SecretKeyPacket|null
+     * @var SecretKeyPacketInterface|null
      */
-    private readonly ?SecretKeyPacket $secretKeyPacket;
+    private readonly ?SecretKeyPacketInterface $secretKeyPacketInterface;
 
     /**
      * Constructor
@@ -59,10 +59,10 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
     public function __construct(PacketListInterface $packetList)
     {
         parent::__construct($packetList);
-        if ($this->getKeyPacket() instanceof SecretKeyPacket) {
-            $this->secretKeyPacket = $this->getKeyPacket();
-        } elseif ($this->secretSubkeyPackets() !== []) {
-            $this->secretKeyPacket = null;
+        if ($this->getKeyPacketInterface() instanceof SecretKeyPacketInterface) {
+            $this->secretKeyPacketInterface = $this->getKeyPacketInterface();
+        } elseif ($this->secretSubkeyPacketInterfaces() !== []) {
+            $this->secretKeyPacketInterface = null;
         } else {
             throw new \RuntimeException("Key packet is not secret key type.");
         }
@@ -207,7 +207,7 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
     {
         $packets = [];
         foreach ($this->getPackets() as $packet) {
-            if ($packet instanceof SecretKeyPacket) {
+            if ($packet instanceof SecretKeyPacketInterface) {
                 $packets[] = $packet->getPublicKey();
             } else {
                 $packets[] = $packet;
@@ -221,15 +221,15 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
      */
     public function isEncrypted(): bool
     {
-        if ($this->secretKeyPacket === null) {
-            foreach ($this->secretSubkeyPackets() as $packet) {
+        if ($this->secretKeyPacketInterface === null) {
+            foreach ($this->secretSubkeyPacketInterfaces() as $packet) {
                 if ($packet->isEncrypted()) {
                     return true;
                 }
             }
             return false;
         }
-        return $this->secretKeyPacket->isEncrypted();
+        return $this->secretKeyPacketInterface->isEncrypted();
     }
 
     /**
@@ -237,15 +237,15 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
      */
     public function isDecrypted(): bool
     {
-        if ($this->secretKeyPacket === null) {
-            foreach ($this->secretSubkeyPackets() as $packet) {
+        if ($this->secretKeyPacketInterface === null) {
+            foreach ($this->secretSubkeyPacketInterfaces() as $packet) {
                 if (!$packet->isDecrypted()) {
                     return false;
                 }
             }
             return true;
         }
-        return $this->secretKeyPacket->isDecrypted();
+        return $this->secretKeyPacketInterface->isDecrypted();
     }
 
     /**
@@ -254,38 +254,38 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
     public function aeadProtected(): bool
     {
         $packet =
-            $this->secretKeyPacket ?? $this->secretSubkeyPackets()[0];
+            $this->secretKeyPacketInterface ?? $this->secretSubkeyPacketInterfaces()[0];
         return $packet->getAead() instanceof AeadAlgorithm;
     }
 
     /**
      * {@inheritdoc}
      */
-    public function getSecretKeyPacket(): SecretKeyPacket
+    public function getSecretKeyPacketInterface(): SecretKeyPacketInterface
     {
-        if ($this->secretKeyPacket === null) {
+        if ($this->secretKeyPacketInterface === null) {
             throw new \RuntimeException(
                 "The primary key holds no secret key material.",
             );
         }
-        return $this->secretKeyPacket;
+        return $this->secretKeyPacketInterface;
     }
 
     /**
      * Secret key packets of the subkeys.
      *
-     * @return array<SecretKeyPacket>
+     * @return array<SecretKeyPacketInterface>
      */
-    private function secretSubkeyPackets(): array
+    private function secretSubkeyPacketInterfaces(): array
     {
         return array_values(
             array_filter(
                 array_map(
-                    static fn($subkey) => $subkey->getKeyPacket(),
+                    static fn($subkey) => $subkey->getKeyPacketInterface(),
                     $this->getSubkeys(),
                 ),
                 static fn($packet) => $packet instanceof
-                    SecretKeyPacket,
+                    SecretKeyPacketInterface,
             ),
         );
     }
@@ -297,18 +297,18 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
      * available and its primary key binding signature is present and
      * verifies; otherwise the primary key is used if it may sign.
      */
-    public function getSigningKeyPacket(
-        string $keyID = "",
+    public function getSigningKeyPacketInterface(
+        string $keyId = "",
         ?DateTimeInterface $time = null,
-    ): KeyPacket {
-        return $this->findSigningKeyPacket($keyID, $time, true);
+    ): KeyPacketInterface {
+        return $this->findSigningKeyPacketInterface($keyId, $time, true);
     }
 
     /**
      * {@inheritdoc}
      */
-    public function getDecryptionKeyPackets(
-        string $keyID = "",
+    public function getDecryptionKeyPacketInterfaces(
+        string $keyId = "",
         ?DateTimeInterface $time = null,
     ): array {
         $subkeys = $this->getSubkeys();
@@ -320,19 +320,19 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
 
         $keyPackets = [];
         foreach ($subkeys as $subkey) {
-            if (empty($keyID) || hash_equals($keyID, $subkey->getKeyID())) {
+            if (empty($keyId) || hash_equals($keyId, $subkey->getKeyId())) {
                 if (
                     !$subkey->isEncryptionKey() ||
                     $subkey->isRevoked(time: $time)
                 ) {
                     continue;
                 }
-                $keyPackets[] = $subkey->getKeyPacket();
+                $keyPackets[] = $subkey->getKeyPacketInterface();
             }
         }
 
-        if ($this->isEncryptionKey() && $this->secretKeyPacket !== null) {
-            $keyPackets[] = $this->secretKeyPacket;
+        if ($this->isEncryptionKey() && $this->secretKeyPacketInterface !== null) {
+            $keyPackets[] = $this->secretKeyPacketInterface;
         }
 
         return $keyPackets;
@@ -361,9 +361,9 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
         if ($this->getVersion() === 6 && Config::aeadProtect()) {
             $aead = Config::getPreferredAead();
         }
-        $subkeyPackets = $this->getSubkeyPackets();
+        $subkeyPackets = $this->getSubkeyPacketInterfaces();
         foreach ($subkeyPackets as $key => $packet) {
-            if ($packet instanceof SecretKeyPacket) {
+            if ($packet instanceof SecretKeyPacketInterface) {
                 $subkeyPassphrase = $subkeyPassphrases[$key] ?? $passphrase;
                 $subkeyPackets[$key] = $packet->encrypt(
                     $subkeyPassphrase,
@@ -375,8 +375,8 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
 
         return new self(
             new PacketList([
-                $this->secretKeyPacket?->encrypt($passphrase, $symmetric, $aead) ??
-                    $this->getKeyPacket(),
+                $this->secretKeyPacketInterface?->encrypt($passphrase, $symmetric, $aead) ??
+                    $this->getKeyPacketInterface(),
                 ...$this->getRevocationSignatures(),
                 ...$this->getDirectSignatures(),
                 ...$this->getUserPackets(),
@@ -397,9 +397,9 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
                 "Passphrase is required for key decryption.",
             );
         }
-        $subkeyPackets = $this->getSubkeyPackets();
+        $subkeyPackets = $this->getSubkeyPacketInterfaces();
         foreach ($subkeyPackets as $key => $packet) {
-            if ($packet instanceof SecretKeyPacket) {
+            if ($packet instanceof SecretKeyPacketInterface) {
                 $subkeyPassphrase = $subkeyPassphrases[$key] ?? $passphrase;
                 $subkeyPackets[$key] = $packet->decrypt($subkeyPassphrase);
             }
@@ -407,8 +407,8 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
 
         return new self(
             new PacketList([
-                $this->secretKeyPacket?->decrypt($passphrase) ??
-                    $this->getKeyPacket(),
+                $this->secretKeyPacketInterface?->decrypt($passphrase) ??
+                    $this->getKeyPacketInterface(),
                 ...$this->getRevocationSignatures(),
                 ...$this->getDirectSignatures(),
                 ...$this->getUserPackets(),
@@ -423,7 +423,7 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
     public function addUsers(array $userIds): self
     {
         if (empty($userIds)) {
-            throw new \InvalidArgumentException("User IDs are required.");
+            throw new \InvalidArgumentException("User Ids are required.");
         }
 
         $userPackets = $this->getUserPackets();
@@ -433,7 +433,7 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
                 ...[
                     $packet,
                     Signature::createSelfCertificate(
-                        $this->getSecretKeyPacket(),
+                        $this->getSecretKeyPacketInterface(),
                         $packet,
                     ),
                 ],
@@ -443,11 +443,11 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
 
         return new self(
             new PacketList([
-                $this->getSecretKeyPacket(),
+                $this->getSecretKeyPacketInterface(),
                 ...$this->getRevocationSignatures(),
                 ...$this->getDirectSignatures(),
                 ...$userPackets,
-                ...$this->getSubkeyPackets(),
+                ...$this->getSubkeyPacketInterfaces(),
             ]),
         );
     }
@@ -485,19 +485,19 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
             ...[
                 $secretSubkey,
                 Signature::createSubkeyBinding(
-                    $this->getSecretKeyPacket(),
+                    $this->getSecretKeyPacketInterface(),
                     $secretSubkey,
                     $keyExpiry,
                     $forSigning,
                     $time,
                 ),
             ],
-            ...$this->getSubkeyPackets(),
+            ...$this->getSubkeyPacketInterfaces(),
         ];
 
         return new self(
             new PacketList([
-                $this->getSecretKeyPacket(),
+                $this->getSecretKeyPacketInterface(),
                 ...$this->getRevocationSignatures(),
                 ...$this->getDirectSignatures(),
                 ...$this->getUserPackets(),
@@ -559,11 +559,11 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
 
         return new self(
             new PacketList([
-                $this->getSecretKeyPacket(),
+                $this->getSecretKeyPacketInterface(),
                 ...$this->getRevocationSignatures(),
                 ...$this->getDirectSignatures(),
                 ...$userPackets,
-                ...$this->getSubkeyPackets(),
+                ...$this->getSubkeyPacketInterfaces(),
             ]),
         );
     }
@@ -572,14 +572,14 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
      * {@inheritdoc}
      */
     public function revokeSubkey(
-        string $keyID,
+        string $keyId,
         string $revocationReason = "",
         ?RevocationReasonTag $reasonTag = null,
         ?DateTimeInterface $time = null,
     ): self {
         $subkeys = $this->getSubkeys();
         foreach ($subkeys as $key => $subkey) {
-            if (hash_equals($subkey->getKeyID(), $keyID)) {
+            if (hash_equals($subkey->getKeyId(), $keyId)) {
                 $subkeys[$key] = $subkey->revokeBy(
                     $this,
                     $revocationReason,
@@ -598,7 +598,7 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
 
         return new self(
             new PacketList([
-                $this->getSecretKeyPacket(),
+                $this->getSecretKeyPacketInterface(),
                 ...$this->getRevocationSignatures(),
                 ...$this->getDirectSignatures(),
                 ...$this->getUserPackets(),

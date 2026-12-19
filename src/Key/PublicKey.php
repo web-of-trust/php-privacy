@@ -9,10 +9,10 @@
 namespace OpenPGP\Key;
 
 use OpenPGP\Common\Armor;
-use OpenPGP\Contracts\Key\Key as KeyInterface;
-use OpenPGP\Contracts\Key\PublicKey as PublicKeyInterface;
-use OpenPGP\Contracts\Packet\PacketList as PacketListInterface;
-use OpenPGP\Contracts\Packet\PublicKeyPacket;
+use OpenPGP\Contracts\Key\KeyInterface;
+use OpenPGP\Contracts\Key\PublicKeyInterface;
+use OpenPGP\Contracts\Packet\PacketListInterface;
+use OpenPGP\Contracts\Packet\PublicKeyPacketInterface;
 use OpenPGP\Enum\ArmorType;
 use OpenPGP\Enum\KeyVersion;
 use OpenPGP\Enum\PacketTag;
@@ -31,9 +31,9 @@ class PublicKey extends AbstractKey implements PublicKeyInterface
     /**
      * Public key packet
      *
-     * @var PublicKeyPacket
+     * @var PublicKeyPacketInterface
      */
-    private readonly PublicKeyPacket $publicKeyPacket;
+    private readonly PublicKeyPacketInterface $publicKeyPacket;
 
     /**
      * Constructor
@@ -44,7 +44,7 @@ class PublicKey extends AbstractKey implements PublicKeyInterface
     public function __construct(PacketListInterface $packetList)
     {
         parent::__construct($packetList);
-        if ($this->getKeyPacket() instanceof PublicKeyPacket) {
+        if ($this->getKeyPacket() instanceof PublicKeyPacketInterface) {
             $this->publicKeyPacket = $this->getKeyPacket();
         } else {
             throw new \RuntimeException("Key packet is not public key type.");
@@ -192,7 +192,7 @@ class PublicKey extends AbstractKey implements PublicKeyInterface
     /**
      * {@inheritdoc}
      */
-    public function getPublicKeyPacket(): PublicKeyPacket
+    public function getPublicKeyPacket(): PublicKeyPacketInterface
     {
         return $this->publicKeyPacket;
     }
