@@ -11,11 +11,10 @@ namespace OpenPGP\Packet;
 use DateTimeInterface;
 use OpenPGP\Common\Config;
 use OpenPGP\Common\Helper;
-use OpenPGP\Contracts\KeyMaterial\HasEcPublicKey;
-use OpenPGP\Contracts\KeyMaterial\KeyMaterial as KeyMaterialInterface;
-use OpenPGP\Contracts\Packet\KeyPacket;
-use OpenPGP\Contracts\Packet\PublicKeyPacket;
-use OpenPGP\Contracts\Packet\SubkeyPacket;
+use OpenPGP\Contracts\KeyMaterial\HasEcPublicKeyInterface;
+use OpenPGP\Contracts\KeyMaterial\KeyMaterialInterface;
+use OpenPGP\Contracts\Packet\KeyPacketInterface;
+use OpenPGP\Contracts\Packet\SubkeyPacketInterface;
 use OpenPGP\Enum\EcAlgorithm;
 use OpenPGP\Enum\EdDsaCurve;
 use OpenPGP\Enum\HashAlgorithm;
@@ -36,7 +35,7 @@ use phpseclib4\Common\Functions\Strings;
  * @category Packet
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
-class PublicKey extends AbstractPacket implements PublicKeyPacket
+class PublicKey extends AbstractPacket implements KeyPacketInterface
 {
     public const int KEY_ID_SIZE = 8;
 
@@ -66,7 +65,7 @@ class PublicKey extends AbstractPacket implements PublicKeyPacket
         private readonly KeyMaterialInterface $keyMaterial,
     ) {
         parent::__construct(
-            $this instanceof SubkeyPacket
+            $this instanceof SubkeyPacketInterface
                 ? PacketTag::PublicSubkey
                 : PacketTag::PublicKey,
         );
@@ -81,7 +80,7 @@ class PublicKey extends AbstractPacket implements PublicKeyPacket
         $isV6 = $version === KeyVersion::V6->value;
 
         if ($isV6) {
-            if ($keyMaterial instanceof HasEcPublicKey) {
+            if ($keyMaterial instanceof HasEcPublicKeyInterface) {
                 $curve = $keyMaterial->getEcAlgorithm();
                 if ($curve === EcAlgorithm::Ed25519 || $curve === EcAlgorithm::Curve25519) {
                     throw new \InvalidArgumentException(
@@ -188,7 +187,7 @@ class PublicKey extends AbstractPacket implements PublicKeyPacket
     /**
      * {@inheritdoc}
      */
-    public function getPublicKey(): KeyPacket
+    public function getPublicKey(): KeyPacketInterface
     {
         return $this;
     }
@@ -232,7 +231,7 @@ class PublicKey extends AbstractPacket implements PublicKeyPacket
      */
     public function isSubkey(): bool
     {
-        return $this instanceof SubkeyPacket;
+        return $this instanceof SubkeyPacketInterface;
     }
 
     /**
@@ -258,7 +257,7 @@ class PublicKey extends AbstractPacket implements PublicKeyPacket
         ?HashAlgorithm $preferredHash = null,
     ): HashAlgorithm {
         return match (true) {
-            $this->keyMaterial instanceof HasEcPublicKey
+            $this->keyMaterial instanceof HasEcPublicKeyInterface
                 => $this->keyMaterial->getEcAlgorithm()->hashAlgorithm(),
             $this->keyAlgorithm === KeyAlgorithm::Ed25519
                 => EdDsaCurve::Ed25519->hashAlgorithm(),

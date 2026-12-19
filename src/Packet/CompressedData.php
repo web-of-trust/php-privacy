@@ -9,7 +9,7 @@
 namespace OpenPGP\Packet;
 
 use OpenPGP\Common\Config;
-use OpenPGP\Contracts\Packet\PacketList as PacketListInterface;
+use OpenPGP\Contracts\Packet\PacketListInterface;
 use OpenPGP\Enum\CompressionAlgorithm as Algorithm;
 use OpenPGP\Enum\PacketTag;
 

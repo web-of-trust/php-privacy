@@ -12,13 +12,13 @@ use OpenPGP\Enum\SignatureSubpacketType;
 use OpenPGP\Packet\SignatureSubpacket;
 
 /**
- * SignerUserID sub-packet class
+ * PrimaryUserId sub-packet class
  *
  * @package  OpenPGP
  * @category Packet
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
-class SignerUserID extends SignatureSubpacket
+class PrimaryUserId extends SignatureSubpacket
 {
     /**
      * Constructor
@@ -30,19 +30,19 @@ class SignerUserID extends SignatureSubpacket
     public function __construct(string $data, bool $critical = false)
     {
         parent::__construct(
-            SignatureSubpacketType::SignerUserID,
+            SignatureSubpacketType::PrimaryUserId,
             $data,
             $critical,
         );
     }
 
     /**
-     * Get user ID
+     * Is primary user Id
      *
-     * @return string
+     * @return bool
      */
-    public function getUserID(): string
+    public function isPrimaryUserId(): bool
     {
-        return $this->getData();
+        return ord($this->getData()) != 0;
     }
 }

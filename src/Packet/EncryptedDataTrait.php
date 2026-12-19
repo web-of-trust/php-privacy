@@ -9,7 +9,7 @@
 namespace OpenPGP\Packet;
 
 use OpenPGP\Contracts\Packet\PacketListInterface;
-use OpenPGP\Contracts\SessionKey\SessionKey;
+use OpenPGP\Contracts\SessionKey\SessionKeyInterface;
 use OpenPGP\Enum\SymmetricAlgorithm;
 
 /**
@@ -53,7 +53,9 @@ trait EncryptedDataTrait
     /**
      * {@inheritdoc}
      */
-    public function encryptWithSessionKey(SessionKey $sessionKey): self
+    public function encryptWithSessionKey(
+        SessionKeyInterface $sessionKey
+    ): self
     {
         return $this->encrypt(
             $sessionKey->getEncryptionKey(),
@@ -64,7 +66,9 @@ trait EncryptedDataTrait
     /**
      * {@inheritdoc}
      */
-    public function decryptWithSessionKey(SessionKey $sessionKey): self
+    public function decryptWithSessionKey(
+        SessionKeyInterface $sessionKey
+    ): self
     {
         return $this->decrypt(
             $sessionKey->getEncryptionKey(),

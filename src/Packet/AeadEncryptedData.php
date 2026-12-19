@@ -10,9 +10,9 @@ namespace OpenPGP\Packet;
 
 use OpenPGP\Common\Config;
 use OpenPGP\Common\Helper;
-use OpenPGP\Contracts\Packet\AeadEncryptedDataPacket;
-use OpenPGP\Contracts\Packet\PacketList as PacketListInterface;
-use OpenPGP\Contracts\SessionKey\SessionKey;
+use OpenPGP\Contracts\Packet\AeadEncryptedDataPacketInterface;
+use OpenPGP\Contracts\Packet\PacketListInterface;
+use OpenPGP\Contracts\SessionKey\SessionKeyInterface;
 use OpenPGP\Enum\AeadAlgorithm;
 use OpenPGP\Enum\PacketTag;
 use OpenPGP\Enum\SymmetricAlgorithm;
@@ -28,7 +28,7 @@ use OpenPGP\Enum\SymmetricAlgorithm;
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
 class AeadEncryptedData extends AbstractPacket implements
-    AeadEncryptedDataPacket
+    AeadEncryptedDataPacketInterface
 {
     use AeadEncryptedDataTrait, EncryptedDataTrait;
 
@@ -126,12 +126,12 @@ class AeadEncryptedData extends AbstractPacket implements
     /**
      * Encrypt packet list with session key
      *
-     * @param SessionKey $sessionKey
+     * @param SessionKeyInterface $sessionKey
      * @param PacketListInterface $packetList
      * @return self
      */
     public static function encryptPacketsWithSessionKey(
-        SessionKey $sessionKey,
+        SessionKeyInterface $sessionKey,
         PacketListInterface $packetList,
     ): self {
         return self::encryptPackets(

@@ -11,17 +11,17 @@ namespace OpenPGP\Packet;
 use DateTimeInterface;
 use OpenPGP\Common\Config;
 use OpenPGP\Common\Helper;
-use OpenPGP\Contracts\Common\NotationData;
-use OpenPGP\Contracts\Key\Key;
-use OpenPGP\Contracts\KeyMaterial\PublicKeyMaterial;
-use OpenPGP\Contracts\KeyMaterial\SecretKeyMaterial;
-use OpenPGP\Contracts\Packet\LiteralData;
-use OpenPGP\Contracts\Packet\KeyPacket;
-use OpenPGP\Contracts\Packet\SignaturePacket;
-use OpenPGP\Contracts\Packet\SecretKeyPacket;
-use OpenPGP\Contracts\Packet\SubkeyPacket;
+use OpenPGP\Contracts\Common\NotationDataInterface;
+use OpenPGP\Contracts\Key\KeyInterface;
+use OpenPGP\Contracts\KeyMaterial\VerificationKeyMaterialInterface;
+use OpenPGP\Contracts\KeyMaterial\SigningKeyMaterialInterface;
+use OpenPGP\Contracts\Packet\LiteralDataInterface;
+use OpenPGP\Contracts\Packet\KeyPacketInterface;
+use OpenPGP\Contracts\Packet\SignaturePacketInterface;
+use OpenPGP\Contracts\Packet\SecretKeyPacketInterface;
+use OpenPGP\Contracts\Packet\SubkeyPacketInterface;
 use OpenPGP\Contracts\Packet\SubpacketInterface;
-use OpenPGP\Contracts\Packet\UserIdPacket;
+use OpenPGP\Contracts\Packet\UserIdPacketInterface;
 use OpenPGP\Enum\AeadAlgorithm;
 use OpenPGP\Enum\CompressionAlgorithm;
 use OpenPGP\Enum\HashAlgorithm;
@@ -46,7 +46,7 @@ use phpseclib4\Common\Functions\Strings;
  * @category Packet
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
-class Signature extends AbstractPacket implements SignaturePacket
+class Signature extends AbstractPacket implements SignaturePacketInterface
 {
     /**
      * Cutoff dates for hash algorithms with known weaknesses, as Unix
@@ -254,7 +254,7 @@ class Signature extends AbstractPacket implements SignaturePacket
     /**
      * Create signature
      *
-     * @param SecretKeyPacket $signKey
+     * @param SecretKeyPacketInterface $signKey
      * @param SignatureType $signatureType
      * @param string $dataToSign
      * @param HashAlgorithm $hashAlgorithm
@@ -263,7 +263,7 @@ class Signature extends AbstractPacket implements SignaturePacket
      * @return self
      */
     public static function createSignature(
-        SecretKeyPacket $signKey,
+        SecretKeyPacketInterface $signKey,
         SignatureType $signatureType,
         string $dataToSign,
         HashAlgorithm $hashAlgorithm = HashAlgorithm::Sha256,
@@ -275,14 +275,14 @@ class Signature extends AbstractPacket implements SignaturePacket
         $hashAlgorithm = $signKey->getPreferredHash($hashAlgorithm);
         Helper::assertHash($hashAlgorithm);
 
-        // RFC 9580, section 5.2.3.12: the issuer key ID subpacket
+        // RFC 9580, section 5.2.3.12: the issuer key Id subpacket
         // MUST NOT be included for a key of a version greater than 4.
         $hashedSubpackets = [
             Signature\SignatureCreationTime::fromTime($time ?? new \DateTime()),
-            Signature\IssuerFingerprint::fromKeyPacket($signKey),
+            Signature\IssuerFingerprint::fromKeyPacketInterface($signKey),
             ...($version > KeyVersion::V4->value
                 ? []
-                : [Signature\IssuerKeyID::fromKeyID($signKey->getKeyID())]),
+                : [Signature\IssuerKeyId::fromKeyId($signKey->getKeyId())]),
             ...$subpackets,
         ];
 
@@ -291,8 +291,8 @@ class Signature extends AbstractPacket implements SignaturePacket
         if ($isV6) {
             $salt = random_bytes($hashAlgorithm->saltSize());
         } else {
-            $hashedSubpackets[] = Signature\NotationData::fromNotation(
-                Signature\NotationData::SALT_NOTATION,
+            $hashedSubpackets[] = Signature\NotationDataInterface::fromNotation(
+                Signature\NotationDataInterface::SALT_NOTATION,
                 random_bytes($hashAlgorithm->saltSize()),
             );
         }
@@ -326,13 +326,13 @@ class Signature extends AbstractPacket implements SignaturePacket
     /**
      * Create direct key signature
      *
-     * @param SecretKeyPacket $signKey
+     * @param SecretKeyPacketInterface $signKey
      * @param int $keyExpiry
      * @param DateTimeInterface $time
      * @return self
      */
     public static function createDirectKeySignature(
-        SecretKeyPacket $signKey,
+        SecretKeyPacketInterface $signKey,
         int $keyExpiry = 0,
         ?DateTimeInterface $time = null,
     ): self {
@@ -353,16 +353,16 @@ class Signature extends AbstractPacket implements SignaturePacket
     /**
      * Create self signature
      *
-     * @param SecretKeyPacket $signKey
-     * @param UserIdPacket $userID
+     * @param SecretKeyPacketInterface $signKey
+     * @param UserIdPacketInterface $userId
      * @param bool $isPrimaryUser
      * @param int $keyExpiry
      * @param DateTimeInterface $time
      * @return self
      */
     public static function createSelfCertificate(
-        SecretKeyPacket $signKey,
-        UserIdPacket $userID,
+        SecretKeyPacketInterface $signKey,
+        UserIdPacketInterface $userId,
         bool $isPrimaryUser = false,
         int $keyExpiry = 0,
         ?DateTimeInterface $time = null,
@@ -372,7 +372,7 @@ class Signature extends AbstractPacket implements SignaturePacket
                 ? self::keySignatureProperties($signKey->getVersion())
                 : [];
         if ($isPrimaryUser) {
-            $props[] = new Signature\PrimaryUserID("\x01");
+            $props[] = new Signature\PrimaryUserId("\x01");
         }
         if ($keyExpiry > 0) {
             $props[] = Signature\KeyExpirationTime::fromTime($keyExpiry);
@@ -380,7 +380,7 @@ class Signature extends AbstractPacket implements SignaturePacket
         return self::createSignature(
             $signKey,
             SignatureType::CertGeneric,
-            implode([$signKey->getSignBytes(), $userID->getSignBytes()]),
+            implode([$signKey->getSignBytes(), $userId->getSignBytes()]),
             Config::getPreferredHash(),
             $props,
             $time,
@@ -390,22 +390,22 @@ class Signature extends AbstractPacket implements SignaturePacket
     /**
      * Create cert generic signature
      *
-     * @param SecretKeyPacket $signKey
-     * @param KeyPacket $userKey
-     * @param UserIdPacket $userID
+     * @param SecretKeyPacketInterface $signKey
+     * @param KeyPacketInterface $userKey
+     * @param UserIdPacketInterface $userId
      * @param DateTimeInterface $time
      * @return self
      */
     public static function createCertGeneric(
-        SecretKeyPacket $signKey,
-        KeyPacket $userKey,
-        UserIdPacket $userID,
+        SecretKeyPacketInterface $signKey,
+        KeyPacketInterface $userKey,
+        UserIdPacketInterface $userId,
         ?DateTimeInterface $time = null,
     ): self {
         return self::createSignature(
             $signKey,
             SignatureType::CertGeneric,
-            implode([$userKey->getSignBytes(), $userID->getSignBytes()]),
+            implode([$userKey->getSignBytes(), $userId->getSignBytes()]),
             Config::getPreferredHash(),
             [
                 Signature\KeyFlags::fromFlags(
@@ -419,18 +419,18 @@ class Signature extends AbstractPacket implements SignaturePacket
     /**
      * Create cert revocation signature
      *
-     * @param SecretKeyPacket $signKey
-     * @param KeyPacket $userKey
-     * @param UserIdPacket $userID
+     * @param SecretKeyPacketInterface $signKey
+     * @param KeyPacketInterface $userKey
+     * @param UserIdPacketInterface $userId
      * @param string $revocationReason
      * @param RevocationReasonTag $reasonTag
      * @param DateTimeInterface $time
      * @return self
      */
     public static function createCertRevocation(
-        SecretKeyPacket $signKey,
-        KeyPacket $userKey,
-        UserIdPacket $userID,
+        SecretKeyPacketInterface $signKey,
+        KeyPacketInterface $userKey,
+        UserIdPacketInterface $userId,
         string $revocationReason = "",
         ?RevocationReasonTag $reasonTag = null,
         ?DateTimeInterface $time = null,
@@ -438,7 +438,7 @@ class Signature extends AbstractPacket implements SignaturePacket
         return self::createSignature(
             $signKey,
             SignatureType::CertRevocation,
-            implode([$userKey->getSignBytes(), $userID->getSignBytes()]),
+            implode([$userKey->getSignBytes(), $userId->getSignBytes()]),
             Config::getPreferredHash(),
             [
                 Signature\RevocationReason::fromRevocation(
@@ -453,16 +453,16 @@ class Signature extends AbstractPacket implements SignaturePacket
     /**
      * Create key revocation signature
      *
-     * @param SecretKeyPacket $signKey
-     * @param KeyPacket $keyPacket
+     * @param SecretKeyPacketInterface $signKey
+     * @param KeyPacketInterface $keyPacket
      * @param string $revocationReason
      * @param RevocationReasonTag $reasonTag
      * @param DateTimeInterface $time
      * @return self
      */
     public static function createKeyRevocation(
-        SecretKeyPacket $signKey,
-        KeyPacket $keyPacket,
+        SecretKeyPacketInterface $signKey,
+        KeyPacketInterface $keyPacket,
         string $revocationReason = "",
         ?RevocationReasonTag $reasonTag = null,
         ?DateTimeInterface $time = null,
@@ -485,16 +485,16 @@ class Signature extends AbstractPacket implements SignaturePacket
     /**
      * Create subkey binding signature
      *
-     * @param SecretKeyPacket $signKey
-     * @param SubkeyPacket $subkey
+     * @param SecretKeyPacketInterface $signKey
+     * @param SubkeyPacketInterface $subkey
      * @param int $keyExpiry
      * @param bool $forSigning
      * @param DateTimeInterface $time
      * @return self
      */
     public static function createSubkeyBinding(
-        SecretKeyPacket $signKey,
-        SubkeyPacket $subkey,
+        SecretKeyPacketInterface $signKey,
+        SubkeyPacketInterface $subkey,
         int $keyExpiry = 0,
         bool $forSigning = false,
         ?DateTimeInterface $time = null,
@@ -507,7 +507,7 @@ class Signature extends AbstractPacket implements SignaturePacket
             $subpackets[] = Signature\KeyFlags::fromFlags(
                 KeyFlag::SignData->value,
             );
-            if ($subkey instanceof SecretKeyPacket) {
+            if ($subkey instanceof SecretKeyPacketInterface) {
                 $subpackets[] = Signature\EmbeddedSignature::fromSignature(
                     self::createSignature(
                         $subkey,
@@ -541,18 +541,18 @@ class Signature extends AbstractPacket implements SignaturePacket
     /**
      * Create subkey revocation signature
      *
-     * @param SecretKeyPacket $signKey
-     * @param KeyPacket $primaryKey
-     * @param SubkeyPacket $subkey
+     * @param SecretKeyPacketInterface $signKey
+     * @param KeyPacketInterface $primaryKey
+     * @param SubkeyPacketInterface $subkey
      * @param string $revocationReason
      * @param RevocationReasonTag $reasonTag
      * @param DateTimeInterface $time
      * @return self
      */
     public static function createSubkeyRevocation(
-        SecretKeyPacket $signKey,
-        KeyPacket $primaryKey,
-        SubkeyPacket $subkey,
+        SecretKeyPacketInterface $signKey,
+        KeyPacketInterface $primaryKey,
+        SubkeyPacketInterface $subkey,
         string $revocationReason = "",
         ?RevocationReasonTag $reasonTag = null,
         ?DateTimeInterface $time = null,
@@ -575,19 +575,19 @@ class Signature extends AbstractPacket implements SignaturePacket
     /**
      * Create literal data signature
      *
-     * @param SecretKeyPacket $signKey
-     * @param LiteralData $literalData
+     * @param SecretKeyPacketInterface $signKey
+     * @param LiteralDataInterface $literalData
      * @param array $recipients
-     * @param NotationData $notationData
+     * @param NotationDataInterface $notationData
      * @param DateTimeInterface $time
      * @param HashAlgorithm $hashAlgorithm
      * @return self
      */
-    public static function createLiteralData(
-        SecretKeyPacket $signKey,
-        LiteralData $literalData,
+    public static function createLiteralDataInterface(
+        SecretKeyPacketInterface $signKey,
+        LiteralDataInterface $literalData,
         array $recipients = [],
-        ?NotationData $notationData = null,
+        ?NotationDataInterface $notationData = null,
         ?DateTimeInterface $time = null,
         ?HashAlgorithm $hashAlgorithm = null,
     ): self {
@@ -599,10 +599,10 @@ class Signature extends AbstractPacket implements SignaturePacket
         if ($signKey->getVersion() === KeyVersion::V6->value) {
             foreach ($recipients as $recipient) {
                 if ($recipient instanceof Key) {
-                    $recipient = $recipient->getKeyPacket();
+                    $recipient = $recipient->getKeyPacketInterface();
                 }
-                if ($recipient instanceof KeyPacket) {
-                    $subpackets[] = Signature\IntendedRecipientFingerprint::fromKeyPacket(
+                if ($recipient instanceof KeyPacketInterface) {
+                    $subpackets[] = Signature\IntendedRecipientFingerprint::fromKeyPacketInterface(
                         $recipient,
                     );
                 } elseif (is_string($recipient)) {
@@ -612,8 +612,8 @@ class Signature extends AbstractPacket implements SignaturePacket
                 }
             }
         }
-        if ($notationData instanceof NotationData) {
-            $subpackets[] = Signature\NotationData::fromNotation(
+        if ($notationData instanceof NotationDataInterface) {
+            $subpackets[] = Signature\NotationDataInterface::fromNotation(
                 $notationData->getNotationName(),
                 $notationData->getNotationValue(),
                 $notationData->isHumanReadable(),
@@ -645,7 +645,7 @@ class Signature extends AbstractPacket implements SignaturePacket
     {
         $common = null;
         foreach ($recipients as $recipient) {
-            if (!($recipient instanceof Key)) {
+            if (!($recipient instanceof KeyInterface)) {
                 continue;
             }
             $preferences = (
@@ -697,7 +697,7 @@ class Signature extends AbstractPacket implements SignaturePacket
      * {@inheritdoc}
      */
     public function verify(
-        KeyPacket $verifyKey,
+        KeyPacketInterface $verifyKey,
         string $dataToVerify,
         ?DateTimeInterface $time = null,
     ): bool {
@@ -777,7 +777,7 @@ class Signature extends AbstractPacket implements SignaturePacket
         }
 
         $keyMaterial = $verifyKey->getKeyMaterial();
-        if ($keyMaterial instanceof PublicKeyMaterial) {
+        if ($keyMaterial instanceof VerificationKeyMaterialInterface) {
             return $keyMaterial->verify(
                 $this->hashAlgorithm,
                 $message,
@@ -997,8 +997,8 @@ class Signature extends AbstractPacket implements SignaturePacket
     }
 
     /**
-     * Get the key IDs this signature names as its issuer: from every issuer
-     * key ID subpacket and every issuer fingerprint subpacket, in either
+     * Get the key Ids this signature names as its issuer: from every issuer
+     * key Id subpacket and every issuer fingerprint subpacket, in either
      * area (RFC 9580, sections 5.2.3.12 and 5.2.3.35). They are hints; a
      * signature may name more than one key, and not all of them need to
      * be right.
@@ -1006,39 +1006,39 @@ class Signature extends AbstractPacket implements SignaturePacket
      * @param bool $toHex
      * @return array
      */
-    public function getIssuerKeyIDs(bool $toHex = false): array
+    public function getIssuerKeyIds(bool $toHex = false): array
     {
-        $keyIDs = [];
+        $keyIds = [];
         foreach ([...$this->hashedSubpackets, ...$this->unhashedSubpackets] as $subpacket) {
-            if ($subpacket instanceof Signature\IssuerKeyID) {
-                $keyIDs[] = $subpacket->getKeyID();
+            if ($subpacket instanceof Signature\IssuerKeyId) {
+                $keyIds[] = $subpacket->getKeyId();
             } elseif ($subpacket instanceof Signature\IssuerFingerprint) {
                 $fingerprint = $subpacket->getKeyFingerprint();
-                $keyIDs[] = match (strlen($fingerprint)) {
+                $keyIds[] = match (strlen($fingerprint)) {
                     32 => substr($fingerprint, 0, PublicKey::KEY_ID_SIZE),
                     20 => substr($fingerprint, 12, PublicKey::KEY_ID_SIZE),
                     default => "",
                 };
             }
         }
-        $keyIDs = array_values(
-            array_unique(array_filter($keyIDs, static fn($keyID) => $keyID !== "")),
+        $keyIds = array_values(
+            array_unique(array_filter($keyIds, static fn($keyId) => $keyId !== "")),
         );
-        return $toHex ? array_map(Strings::bin2hex(...), $keyIDs) : $keyIDs;
+        return $toHex ? array_map(Strings::bin2hex(...), $keyIds) : $keyIds;
     }
 
     /**
      * Whether this signature may have been issued by the given key: one of
      * its issuer subpackets names the key, or it has none.
      *
-     * @param KeyPacket $keyPacket
+     * @param KeyPacketInterface $keyPacket
      * @return bool
      */
-    public function isIssuedBy(KeyPacket $keyPacket): bool
+    public function isIssuedBy(KeyPacketInterface $keyPacket): bool
     {
-        $keyIDs = $this->getIssuerKeyIDs();
-        return empty($keyIDs) ||
-            in_array($keyPacket->getKeyID(), $keyIDs, true);
+        $keyIds = $this->getIssuerKeyIds();
+        return empty($keyIds) ||
+            in_array($keyPacket->getKeyId(), $keyIds, true);
     }
 
     /**
@@ -1060,21 +1060,21 @@ class Signature extends AbstractPacket implements SignaturePacket
     /**
      * {@inheritdoc}
      */
-    public function getIssuerKeyID(bool $toHex = false): string
+    public function getIssuerKeyId(bool $toHex = false): string
     {
-        $type = SignatureSubpacketType::IssuerKeyID;
-        $issuerKeyID =
+        $type = SignatureSubpacketType::IssuerKeyId;
+        $issuerKeyId =
             self::getSubpacket($this->hashedSubpackets, $type) ??
             self::getSubpacket($this->unhashedSubpackets, $type);
-        if (!($issuerKeyID instanceof Signature\IssuerKeyID)) {
+        if (!($issuerKeyId instanceof Signature\IssuerKeyId)) {
             $issuerFingerprint = $this->getIssuerFingerprint();
-            $keyID =
+            $keyId =
                 $this->version === KeyVersion::V6->value
                     ? substr($issuerFingerprint, 0, PublicKey::KEY_ID_SIZE)
                     : substr($issuerFingerprint, 12, PublicKey::KEY_ID_SIZE);
-            $issuerKeyID = new Signature\IssuerKeyID($keyID);
+            $issuerKeyId = new Signature\IssuerKeyId($keyId);
         }
-        return $issuerKeyID->getKeyID($toHex);
+        return $issuerKeyId->getKeyId($toHex);
     }
 
     /**
@@ -1085,7 +1085,7 @@ class Signature extends AbstractPacket implements SignaturePacket
         return array_filter(
             $this->hashedSubpackets,
             static fn($subpacket) => $subpacket->getType() ===
-                SignatureSubpacketType::NotationData->value,
+                SignatureSubpacketType::NotationDataInterface->value,
         );
     }
 
@@ -1147,25 +1147,25 @@ class Signature extends AbstractPacket implements SignaturePacket
     /**
      * {@inheritdoc}
      */
-    public function isPrimaryUserID(): bool
+    public function isPrimaryUserId(): bool
     {
         $subpacket = self::getSubpacket(
             $this->hashedSubpackets,
-            SignatureSubpacketType::PrimaryUserID,
+            SignatureSubpacketType::PrimaryUserId,
         );
-        return $subpacket instanceof Signature\PrimaryUserID
-            ? $subpacket->isPrimaryUserID()
+        return $subpacket instanceof Signature\PrimaryUserId
+            ? $subpacket->isPrimaryUserId()
             : false;
     }
 
     /**
      * {@inheritdoc}
      */
-    public function getPolicyURI(): ?SubpacketInterface
+    public function getPolicyUri(): ?SubpacketInterface
     {
         return self::getSubpacket(
             $this->hashedSubpackets,
-            SignatureSubpacketType::PolicyURI,
+            SignatureSubpacketType::PolicyUri,
         );
     }
 
@@ -1183,11 +1183,11 @@ class Signature extends AbstractPacket implements SignaturePacket
     /**
      * {@inheritdoc}
      */
-    public function getSignerUserID(): ?SubpacketInterface
+    public function getSignerUserId(): ?SubpacketInterface
     {
         return self::getSubpacket(
             $this->hashedSubpackets,
-            SignatureSubpacketType::SignerUserID,
+            SignatureSubpacketType::SignerUserId,
         );
     }
 
@@ -1399,13 +1399,13 @@ class Signature extends AbstractPacket implements SignaturePacket
     }
 
     private static function signMessage(
-        SecretKeyPacket $signKey,
+        SecretKeyPacketInterface $signKey,
         HashAlgorithm $hash,
         string $message,
     ): string {
-        $keyMaterial = $signKey->getSecretKeyMaterial();
+        $keyMaterial = $signKey->getKeyMaterial();
         if (
-            $keyMaterial instanceof SecretKeyMaterial
+            $keyMaterial instanceof SigningKeyMaterialInterface
         ) {
             return match ($signKey->getKeyAlgorithm()) {
                 KeyAlgorithm::RsaEncryptSign,
@@ -1510,7 +1510,7 @@ class Signature extends AbstractPacket implements SignaturePacket
      */
     private static function isUnderstood(SubpacketInterface $subpacket): bool
     {
-        if ($subpacket instanceof Signature\NotationData) {
+        if ($subpacket instanceof Signature\NotationDataInterface) {
             return false;
         }
         $type = SignatureSubpacketType::tryFrom($subpacket->getType());

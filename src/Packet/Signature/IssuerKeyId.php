@@ -13,14 +13,14 @@ use OpenPGP\Packet\SignatureSubpacket;
 use phpseclib4\Common\Functions\Strings;
 
 /**
- * IssuerKeyID sub-packet class
- * Giving the issuer key ID.
+ * IssuerKeyId sub-packet class
+ * Giving the issuer key Id.
  *
  * @package  OpenPGP
  * @category Packet
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
-class IssuerKeyID extends SignatureSubpacket
+class IssuerKeyId extends SignatureSubpacket
 {
     /**
      * Constructor
@@ -32,24 +32,24 @@ class IssuerKeyID extends SignatureSubpacket
     public function __construct(string $data, bool $critical = false)
     {
         parent::__construct(
-            SignatureSubpacketType::IssuerKeyID,
+            SignatureSubpacketType::IssuerKeyId,
             $data,
             $critical,
         );
     }
 
     /**
-     * From key ID
+     * From key Id
      *
-     * @param string $keyID
+     * @param string $keyId
      * @param bool $critical
      * @return self
      */
-    public static function fromKeyID(
-        string $keyID,
+    public static function fromKeyId(
+        string $keyId,
         bool $critical = false,
     ): self {
-        return new self($keyID, $critical);
+        return new self($keyId, $critical);
     }
 
     /**
@@ -64,12 +64,12 @@ class IssuerKeyID extends SignatureSubpacket
     }
 
     /**
-     * Get key ID
+     * Get key Id
      *
      * @param bool $toHex
      * @return string
      */
-    public function getKeyID(bool $toHex = false): string
+    public function getKeyId(bool $toHex = false): string
     {
         return $toHex ? Strings::bin2hex($this->getData()) : $this->getData();
     }

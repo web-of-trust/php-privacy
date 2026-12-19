@@ -78,7 +78,7 @@ interface KeyInterface extends ArmorableInterface, PacketContainerInterface
     function getFingerprint(bool $toHex = false): string;
 
     /**
-     * Get key ID
+     * Get key Id
      *
      * @param bool $toHex
      * @return string
@@ -114,7 +114,7 @@ interface KeyInterface extends ArmorableInterface, PacketContainerInterface
     function getLatestDirectSignature(): ?SignaturePacketInterface;
 
     /**
-     * Return last created key packet or key packet by given keyID
+     * Return last created key packet or key packet by given keyId
      * that is available for signing or verification
      *
      * @param string $keyId
@@ -127,7 +127,7 @@ interface KeyInterface extends ArmorableInterface, PacketContainerInterface
     ): KeyPacket;
 
     /**
-     * Return last created key packet or key packet by given keyID
+     * Return last created key packet or key packet by given keyId
      * that is available for encryption or decryption
      *
      * @param string $keyId
@@ -222,11 +222,11 @@ interface KeyInterface extends ArmorableInterface, PacketContainerInterface
      * Verify key.
      * Checks for revocation signatures, expiration time and valid self signature.
      *
-     * @param string $userID
+     * @param string $userId
      * @param DateTimeInterface $time
      * @return bool
      */
-    function verify(string $userID = "", ?DateTimeInterface $time = null): bool;
+    function verify(string $userId = "", ?DateTimeInterface $time = null): bool;
 
     /**
      * Certify by private key.

@@ -9,7 +9,7 @@
 namespace OpenPGP\Packet;
 
 use OpenPGP\Common\Helper;
-use OpenPGP\Contracts\Packet\Packet;
+use OpenPGP\Contracts\Packet\PacketInterface;
 use OpenPGP\Enum\PacketTag;
 
 /**
@@ -19,7 +19,7 @@ use OpenPGP\Enum\PacketTag;
  * @category Packet
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
-abstract class AbstractPacket implements Packet
+abstract class AbstractPacket implements PacketInterface
 {
     public const int PARTIAL_MIN_SIZE = 512;
     public const int PARTIAL_MAX_SIZE = 1024;

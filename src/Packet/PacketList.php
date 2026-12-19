@@ -8,8 +8,8 @@
 
 namespace OpenPGP\Packet;
 
-use OpenPGP\Contracts\Packet\Packet;
-use OpenPGP\Contracts\Packet\PacketList as PacketListInterface;
+use OpenPGP\Contracts\Packet\PacketInterface;
+use OpenPGP\Contracts\Packet\PacketListInterface;
 use OpenPGP\Enum\KeyAlgorithm;
 use OpenPGP\Enum\KeyVersion;
 use OpenPGP\Enum\PacketTag;
@@ -46,7 +46,7 @@ class PacketList implements PacketListInterface
         $this->packets = array_values(
             array_filter(
                 $packets,
-                static fn($packet) => $packet instanceof Packet,
+                static fn($packet) => $packet instanceof PacketInterface,
             ),
         );
     }

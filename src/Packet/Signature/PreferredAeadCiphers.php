@@ -8,7 +8,9 @@
 
 namespace OpenPGP\Packet\Signature;
 
-use OpenPGP\Enum\{AeadAlgorithm, SignatureSubpacketType, SymmetricAlgorithm};
+use OpenPGP\Enum\AeadAlgorithm;
+use OpenPGP\Enum\SignatureSubpacketType;
+use OpenPGP\Enum\SymmetricAlgorithm;
 use OpenPGP\Packet\SignatureSubpacket;
 use phpseclib4\Common\Functions\Strings;
 

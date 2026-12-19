@@ -79,7 +79,7 @@ interface KeyGeneratorInterface
     function withKeyExpiry(int $keyExpiry): self;
 
     /**
-     * Add the specified user ID.
+     * Add the specified user Id.
      *
      * @param string $userId
      * @return self

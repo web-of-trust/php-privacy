@@ -9,11 +9,11 @@
 namespace OpenPGP\Packet;
 
 use OpenPGP\Common\Helper;
-use OpenPGP\Contracts\Packet\KeyPacket;
-use OpenPGP\Contracts\Packet\SecretKeyPacket;
-use OpenPGP\Contracts\SessionKey\EncryptedSessionKey;
-use OpenPGP\Contracts\SessionKey\SessionKeyCryptor;
-use OpenPGP\Contracts\SessionKey\SessionKey as SessionKeyInterfaice;
+use OpenPGP\Contracts\Packet\KeyPacketInterface;
+use OpenPGP\Contracts\Packet\SecretKeyPacketInterface;
+use OpenPGP\Contracts\SessionKey\EncryptedSessionKeyInterface;
+use OpenPGP\Contracts\SessionKey\SessionKeyCryptorInterface;
+use OpenPGP\Contracts\SessionKey\SessionKeyInterfaice;
 use OpenPGP\Enum\KeyAlgorithm;
 use OpenPGP\Enum\KeyVersion;
 use OpenPGP\Enum\MontgomeryCurve;
@@ -31,8 +31,8 @@ use phpseclib4\Common\Functions\Strings;
  * @category Packet
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
-class PublicKeyEncryptedSessionKey extends AbstractPacket implements
-    EncryptedSessionKey
+class PublicKeyEncryptedSessionKeyInterface extends AbstractPacket implements
+    EncryptedSessionKeyInterface
 {
     public const int VERSION_3 = 3;
     public const int VERSION_6 = 6;
@@ -44,7 +44,7 @@ class PublicKeyEncryptedSessionKey extends AbstractPacket implements
      * @param int $keyVersion
      * @param string $keyFingerprint
      * @param KeyAlgorithm $keyAlgorithm
-     * @param SessionKeyCryptor $sessionKeyCryptor
+     * @param SessionKeyCryptorInterface $sessionKeyCryptor
      * @param SessionKeyInterfaice $sessionKey
      * @return self
      */
@@ -54,10 +54,10 @@ class PublicKeyEncryptedSessionKey extends AbstractPacket implements
         private readonly int $keyVersion,
         private readonly string $keyFingerprint,
         private readonly KeyAlgorithm $keyAlgorithm,
-        private readonly SessionKeyCryptor $sessionKeyCryptor,
+        private readonly SessionKeyCryptorInterface $sessionKeyCryptor,
         private readonly ?SessionKeyInterfaice $sessionKey = null,
     ) {
-        parent::__construct(PacketTag::PublicKeyEncryptedSessionKey);
+        parent::__construct(PacketTag::PublicKeyEncryptedSessionKeyInterface);
         if ($version !== self::VERSION_3 && $version !== self::VERSION_6) {
             throw new \InvalidArgumentException(
                 "Version {$version} of the PKESK packet is unsupported.",
@@ -139,13 +139,13 @@ class PublicKeyEncryptedSessionKey extends AbstractPacket implements
      * A v3 PKESK packet precedes a v1 SEIPD packet and a v6 PKESK packet
      * a v2 SEIPD packet (RFC 9580, section 10.3.2.1).
      *
-     * @param KeyPacket $keyPacket
+     * @param KeyPacketInterface $keyPacket
      * @param SessionKeyInterfaice $sessionKey
      * @param int $version
      * @return self
      */
     public static function encryptSessionKey(
-        KeyPacket $keyPacket,
+        KeyPacketInterface $keyPacket,
         SessionKeyInterfaice $sessionKey,
         ?int $version = null,
     ): self {
@@ -159,7 +159,7 @@ class PublicKeyEncryptedSessionKey extends AbstractPacket implements
             $keyPacket->getVersion(),
             $keyPacket->getFingerprint(),
             $keyPacket->getKeyAlgorithm(),
-            self::produceSessionKeyCryptor($sessionKey, $keyPacket, $version),
+            self::produceSessionKeyCryptorInterface($sessionKey, $keyPacket, $version),
             $sessionKey,
         );
     }
@@ -244,9 +244,9 @@ class PublicKeyEncryptedSessionKey extends AbstractPacket implements
     /**
      * Get session key cryptor
      *
-     * @return SessionKeyCryptor
+     * @return SessionKeyCryptorInterface
      */
-    public function getSessionKeyCryptor(): SessionKeyCryptor
+    public function getSessionKeyCryptorInterface(): SessionKeyCryptorInterface
     {
         return $this->sessionKeyCryptor;
     }
@@ -262,10 +262,10 @@ class PublicKeyEncryptedSessionKey extends AbstractPacket implements
     /**
      * Decrypts session key
      *
-     * @param SecretKeyPacket $secretKey
+     * @param SecretKeyPacketInterface $secretKey
      * @return self
      */
-    public function decrypt(SecretKeyPacket $secretKey): self
+    public function decrypt(SecretKeyPacketInterface $secretKey): self
     {
         if ($this->sessionKey instanceof SessionKeyInterfaice) {
             return $this;
@@ -283,7 +283,7 @@ class PublicKeyEncryptedSessionKey extends AbstractPacket implements
     }
 
     private function decryptSessionKey(
-        SecretKeyPacket $secretKey,
+        SecretKeyPacketInterface $secretKey,
     ): SessionKeyInterfaice {
         switch ($this->keyAlgorithm) {
             case KeyAlgorithm::RsaEncryptSign:
@@ -324,15 +324,15 @@ class PublicKeyEncryptedSessionKey extends AbstractPacket implements
         }
     }
 
-    private static function produceSessionKeyCryptor(
+    private static function produceSessionKeyCryptorInterface(
         SessionKeyInterfaice $sessionKey,
-        KeyPacket $keyPacket,
+        KeyPacketInterface $keyPacket,
         int $version,
-    ): SessionKeyCryptor {
+    ): SessionKeyCryptorInterface {
         return match ($keyPacket->getKeyAlgorithm()) {
             KeyAlgorithm::RsaEncryptSign,
             KeyAlgorithm::RsaEncrypt
-                => SessionKey\RsaSessionKeyCryptor::encryptSessionKey(
+                => SessionKey\RsaSessionKeyCryptorInterface::encryptSessionKey(
                 $version === self::VERSION_3
                     ? $sessionKey->toBytesWithChecksum()
                     : implode([
@@ -341,7 +341,7 @@ class PublicKeyEncryptedSessionKey extends AbstractPacket implements
                     ]),
                 $keyPacket->getPublicKey()->getKeyMaterial(),
             ),
-            KeyAlgorithm::Ecdh => SessionKey\EcDhSessionKeyCryptor::encryptSessionKey(
+            KeyAlgorithm::Ecdh => SessionKey\EcDhSessionKeyCryptorInterface::encryptSessionKey(
                 $version === self::VERSION_3
                     ? $sessionKey->toBytesWithChecksum()
                     : implode([
@@ -352,7 +352,7 @@ class PublicKeyEncryptedSessionKey extends AbstractPacket implements
             ),
             KeyAlgorithm::X25519,
             KeyAlgorithm::X448
-                => SessionKey\MontgomerySessionKeyCryptor::encryptSessionKey(
+                => SessionKey\MontgomerySessionKeyCryptorInterface::encryptSessionKey(
                 $sessionKey->getEncryptionKey(),
                 $keyPacket->getPublicKey()->getKeyMaterial(),
                 $version === self::VERSION_3
@@ -361,7 +361,7 @@ class PublicKeyEncryptedSessionKey extends AbstractPacket implements
             ),
             KeyAlgorithm::MlKem768X25519,
             KeyAlgorithm::MlKem1024X448
-                => SessionKey\MlKemSessionKeyCryptor::encryptSessionKey(
+                => SessionKey\MlKemSessionKeyCryptorInterface::encryptSessionKey(
                 $sessionKey->getEncryptionKey(),
                 $keyPacket->getPublicKey()->getKeyMaterial(),
                 $version === self::VERSION_3
@@ -378,28 +378,28 @@ class PublicKeyEncryptedSessionKey extends AbstractPacket implements
         string $bytes,
         KeyAlgorithm $keyAlgorithm,
         int $version = self::VERSION_6,
-    ): SessionKeyCryptor {
+    ): SessionKeyCryptorInterface {
         return match ($keyAlgorithm) {
             KeyAlgorithm::RsaEncryptSign,
             KeyAlgorithm::RsaEncrypt
-                => SessionKey\RsaSessionKeyCryptor::fromBytes($bytes),
-            KeyAlgorithm::Ecdh => SessionKey\EcDhSessionKeyCryptor::fromBytes($bytes),
-            KeyAlgorithm::X25519 => SessionKey\MontgomerySessionKeyCryptor::fromBytes(
+                => SessionKey\RsaSessionKeyCryptorInterface::fromBytes($bytes),
+            KeyAlgorithm::Ecdh => SessionKey\EcDhSessionKeyCryptorInterface::fromBytes($bytes),
+            KeyAlgorithm::X25519 => SessionKey\MontgomerySessionKeyCryptorInterface::fromBytes(
                 $bytes,
                 MontgomeryCurve::Curve25519,
                 $version === self::VERSION_3,
             ),
-            KeyAlgorithm::X448 => SessionKey\MontgomerySessionKeyCryptor::fromBytes(
+            KeyAlgorithm::X448 => SessionKey\MontgomerySessionKeyCryptorInterface::fromBytes(
                 $bytes,
                 MontgomeryCurve::Curve448,
                 $version === self::VERSION_3,
             ),
-            KeyAlgorithm::MlKem768X25519 => SessionKey\MlKemSessionKeyCryptor::fromBytes(
+            KeyAlgorithm::MlKem768X25519 => SessionKey\MlKemSessionKeyCryptorInterface::fromBytes(
                 $bytes,
                 MontgomeryCurve::Curve25519,
                 $version === self::VERSION_3,
             ),
-            KeyAlgorithm::MlKem1024X448 => SessionKey\MlKemSessionKeyCryptor::fromBytes(
+            KeyAlgorithm::MlKem1024X448 => SessionKey\MlKemSessionKeyCryptorInterface::fromBytes(
                 $bytes,
                 MontgomeryCurve::Curve448,
                 $version === self::VERSION_3,

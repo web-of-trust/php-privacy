@@ -16,7 +16,7 @@ use OpenPGP\Enum\RevocationReasonTag;
 
 /**
  * OpenPGP user interface
- * that represents an user ID or attribute packet and the relevant signatures.
+ * that represents an user Id or attribute packet and the relevant signatures.
  *
  * @package    OpenPGP
  * @subpackage Key
@@ -33,7 +33,7 @@ interface UserInterface extends PacketContainerInterface
     function getMainKey(): KeyInterface;
 
     /**
-     * Get user ID packet
+     * Get user Id packet
      *
      * @return UserIdPacketInterface
      */
@@ -68,11 +68,11 @@ interface UserInterface extends PacketContainerInterface
     function getLatestSelfCertification(): ?SignaturePacketInterface;
 
     /**
-     * Get user ID
+     * Get user Id
      *
      * @return string
      */
-    function getUserID(): string;
+    function getUserId(): string;
 
     /**
      * Return user is primary

@@ -9,7 +9,7 @@
 namespace OpenPGP\Contracts\Packet;
 
 /**
- * User ID packet interface
+ * User Id packet interface
  *
  * @package    OpenPGP
  * @subpackage Contracts
@@ -18,11 +18,11 @@ namespace OpenPGP\Contracts\Packet;
  */
 interface UserIdPacketInterface extends ForSigningInterface, PacketInterface {
     /**
-     * Get user ID
+     * Get user Id
      *
      * @return string
      */
-    function getUserID(): string;
+    function getUserId(): string;
 
     /**
      * Get user name

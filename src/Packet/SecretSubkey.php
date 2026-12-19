@@ -10,8 +10,8 @@ namespace OpenPGP\Packet;
 
 use DateTimeInterface;
 use OpenPGP\Contracts\Common\S2k;
-use OpenPGP\Contracts\KeyMaterial\KeyMaterial;
-use OpenPGP\Contracts\Packet\SubkeyPacket;
+use OpenPGP\Contracts\KeyMaterial\KeyMaterialInterface;
+use OpenPGP\Contracts\Packet\SubkeyPacketInterface;
 use OpenPGP\Enum\AeadAlgorithm;
 use OpenPGP\Enum\EcAlgorithm;
 use OpenPGP\Enum\KeyAlgorithm;
@@ -28,14 +28,14 @@ use OpenPGP\Enum\SymmetricAlgorithm;
  * @category Packet
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
-class SecretSubkey extends SecretKey implements SubkeyPacket
+class SecretSubkey extends SecretKey implements SubkeyPacketInterface
 {
     /**
      * Constructor
      *
      * @param PublicSubkey $publicKey
      * @param string $keyData
-     * @param KeyMaterial $keyMaterial
+     * @param KeyMaterialInterface $keyMaterial
      * @param S2kUsage $s2kUsage
      * @param SymmetricAlgorithm $symmetric
      * @param S2k $s2k
@@ -46,7 +46,7 @@ class SecretSubkey extends SecretKey implements SubkeyPacket
     public function __construct(
         PublicSubkey $publicKey,
         #[\SensitiveParameter] string $keyData = "",
-        ?KeyMaterial $keyMaterial = null,
+        ?KeyMaterialInterface $keyMaterial = null,
         S2kUsage $s2kUsage = S2kUsage::None,
         SymmetricAlgorithm $symmetric = SymmetricAlgorithm::Aes256,
         ?S2k $s2k = null,

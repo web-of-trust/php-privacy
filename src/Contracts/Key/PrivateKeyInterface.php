@@ -57,12 +57,12 @@ interface PrivateKeyInterface extends KeyInterface
     /**
      * Get array of key packets that is available for decryption
      *
-     * @param string $keyID
+     * @param string $keyId
      * @param DateTimeInterface $time
      * @return array
      */
     function getDecryptionKeyPackets(
-        string $keyID = "",
+        string $keyId = "",
         ?DateTimeInterface $time = null,
     ): array;
 
@@ -92,13 +92,13 @@ interface PrivateKeyInterface extends KeyInterface
     function decrypt(string $passphrase, array $subkeyPassphrases = []): self;
 
     /**
-     * Add userIDs to the key.
-     * Return a clone of the key object with the new userIDs added.
+     * Add userIds to the key.
+     * Return a clone of the key object with the new userIds added.
      *
-     * @param array $userIDs
+     * @param array $userIds
      * @return self
      */
-    function addUsers(array $userIDs): self;
+    function addUsers(array $userIds): self;
 
     /**
      * Generate a new OpenPGP subkey

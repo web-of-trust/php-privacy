@@ -131,8 +131,8 @@ class SubpacketReader
                     $reader->getData(),
                     $critical,
                 ),
-                SignatureSubpacketType::IssuerKeyID
-                    => new Signature\IssuerKeyID($reader->getData(), $critical),
+                SignatureSubpacketType::IssuerKeyId
+                    => new Signature\IssuerKeyId($reader->getData(), $critical),
                 SignatureSubpacketType::NotationData
                     => new Signature\NotationData(
                     $reader->getData(),
@@ -158,12 +158,12 @@ class SubpacketReader
                     $reader->getData(),
                     $critical,
                 ),
-                SignatureSubpacketType::PrimaryUserID
-                    => new Signature\PrimaryUserID(
+                SignatureSubpacketType::PrimaryUserId
+                    => new Signature\PrimaryUserId(
                     $reader->getData(),
                     $critical,
                 ),
-                SignatureSubpacketType::PolicyURI => new Signature\PolicyURI(
+                SignatureSubpacketType::PolicyUri => new Signature\PolicyUri(
                     $reader->getData(),
                     $critical,
                 ),
@@ -171,8 +171,8 @@ class SubpacketReader
                     $reader->getData(),
                     $critical,
                 ),
-                SignatureSubpacketType::SignerUserID
-                    => new Signature\SignerUserID(
+                SignatureSubpacketType::SignerUserId
+                    => new Signature\SignerUserId(
                     $reader->getData(),
                     $critical,
                 ),

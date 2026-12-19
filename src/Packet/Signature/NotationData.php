@@ -8,9 +8,9 @@
 
 namespace OpenPGP\Packet\Signature;
 
+use OpenPGP\Contracts\Common\NotationDataInterface;
 use OpenPGP\Enum\SignatureSubpacketType;
 use OpenPGP\Packet\SignatureSubpacket;
-use OpenPGP\Type\NotationDataInterface;
 
 /**
  * NotationData sub-packet class.

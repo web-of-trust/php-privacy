@@ -8,7 +8,7 @@
 
 namespace OpenPGP\Packet;
 
-use OpenPGP\Contracts\Packet\SubkeyPacket;
+use OpenPGP\Contracts\Packet\SubkeyPacketInterface;
 
 /**
  * Implementation an OpenPGP sub public key packet (Tag 14).
@@ -19,7 +19,7 @@ use OpenPGP\Contracts\Packet\SubkeyPacket;
  * @category Packet
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
-class PublicSubkey extends PublicKey implements SubkeyPacket
+class PublicSubkey extends PublicKey implements SubkeyPacketInterface
 {
     /**
      * {@inheritdoc}

@@ -68,9 +68,9 @@ enum SignatureSubpacketType: int
     case RevocationKey = 0x0C;
 
     /**
-     * Issuer Key ID
+     * Issuer Key Id
      */
-    case IssuerKeyID = 0x10;
+    case IssuerKeyId = 0x10;
 
     /**
      * Notation Data
@@ -98,14 +98,14 @@ enum SignatureSubpacketType: int
     case PreferredKeyServer = 0x18;
 
     /**
-     * Primary User ID
+     * Primary User Id
      */
-    case PrimaryUserID = 0x19;
+    case PrimaryUserId = 0x19;
 
     /**
-     * Policy URI
+     * Policy Uri
      */
-    case PolicyURI = 0x1A;
+    case PolicyUri = 0x1A;
 
     /**
      * Key Flags
@@ -113,9 +113,9 @@ enum SignatureSubpacketType: int
     case KeyFlags = 0x1B;
 
     /**
-     * Signer's User ID
+     * Signer's User Id
      */
-    case SignerUserID = 0x1C;
+    case SignerUserId = 0x1C;
 
     /**
      * Reason for Revocation

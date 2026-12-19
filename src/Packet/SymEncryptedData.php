@@ -10,9 +10,9 @@ namespace OpenPGP\Packet;
 
 use OpenPGP\Common\Config;
 use OpenPGP\Common\Helper;
-use OpenPGP\Contracts\Packet\EncryptedDataPacket;
-use OpenPGP\Contracts\Packet\PacketList as PacketListInterface;
-use OpenPGP\Contracts\SessionKey\SessionKey;
+use OpenPGP\Contracts\Packet\EncryptedDataPacketInterface;
+use OpenPGP\Contracts\Packet\PacketListInterface;
+use OpenPGP\Contracts\SessionKey\SessionKeyInterface;
 use OpenPGP\Enum\PacketTag;
 use OpenPGP\Enum\SymmetricAlgorithm;
 
@@ -26,7 +26,7 @@ use OpenPGP\Enum\SymmetricAlgorithm;
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
 class SymEncryptedData extends AbstractPacket implements
-    EncryptedDataPacket
+    EncryptedDataPacketInterface
 {
     use EncryptedDataTrait;
 
@@ -83,12 +83,12 @@ class SymEncryptedData extends AbstractPacket implements
     /**
      * Encrypt packet list with session key
      *
-     * @param SessionKey $sessionKey
+     * @param SessionKeyInterface $sessionKey
      * @param PacketListInterface $packetList
      * @return self
      */
     public static function encryptPacketsWithSessionKey(
-        SessionKey $sessionKey,
+        SessionKeyInterface $sessionKey,
         PacketListInterface $packetList,
     ): self {
         return self::encryptPackets(

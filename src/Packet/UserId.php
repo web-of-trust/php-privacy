@@ -8,19 +8,19 @@
 
 namespace OpenPGP\Packet;
 
-use OpenPGP\Contracts\Packet\UserIdPacket;
+use OpenPGP\Contracts\Packet\UserIdPacketInterface;
 use OpenPGP\Enum\PacketTag;
 
 /**
- * User ID packet class
+ * User Id packet class
  *
- * Implementation of the User ID packet (Tag 13)
+ * Implementation of the User Id packet (Tag 13)
  *
  * @package  OpenPGP
  * @category Packet
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
-class UserId extends AbstractPacket implements UserIdPacket
+class UserId extends AbstractPacket implements UserIdPacketInterface
 {
     private readonly string $name;
 
@@ -31,12 +31,12 @@ class UserId extends AbstractPacket implements UserIdPacket
     /**
      * Constructor
      *
-     * @param string $userID
+     * @param string $userId
      * @return self
      */
-    public function __construct(private readonly string $userID)
+    public function __construct(private readonly string $userId)
     {
-        parent::__construct(PacketTag::UserID);
+        parent::__construct(PacketTag::UserId);
         $this->name = $this->extractName();
         $this->email = $this->extractEmail();
         $this->comment = $this->extractComment();
@@ -55,7 +55,7 @@ class UserId extends AbstractPacket implements UserIdPacket
      */
     public function toBytes(): string
     {
-        return $this->userID;
+        return $this->userId;
     }
 
     /**
@@ -65,17 +65,17 @@ class UserId extends AbstractPacket implements UserIdPacket
     {
         return implode([
             "\xb4",
-            pack("N", strlen($this->userID)),
-            $this->userID,
+            pack("N", strlen($this->userId)),
+            $this->userId,
         ]);
     }
 
     /**
      * {@inheritdoc}
      */
-    public function getUserID(): string
+    public function getUserId(): string
     {
-        return $this->userID;
+        return $this->userId;
     }
 
     /**
@@ -105,7 +105,7 @@ class UserId extends AbstractPacket implements UserIdPacket
     private function extractName(): string
     {
         $nameChars = [];
-        $chars = str_split($this->userID);
+        $chars = str_split($this->userId);
         foreach ($chars as $char) {
             if ($char === "(" || $char === "<") {
                 break;
@@ -117,19 +117,19 @@ class UserId extends AbstractPacket implements UserIdPacket
 
     private function extractEmail(): string
     {
-        preg_match("/[\w\.-]+@[\w\.-]+\.\w{2,4}/", $this->userID, $matches);
+        preg_match("/[\w\.-]+@[\w\.-]+\.\w{2,4}/", $this->userId, $matches);
         return $matches[0] ?? "";
     }
 
     private function extractComment(): string
     {
         if (
-            str_contains($this->userID, "(") &&
-            str_contains($this->userID, ")")
+            str_contains($this->userId, "(") &&
+            str_contains($this->userId, ")")
         ) {
-            $start = (int) strpos($this->userID, "(") + 1;
-            $end = (int) strpos($this->userID, ")");
-            return substr($this->userID, $start, $end - $start);
+            $start = (int) strpos($this->userId, "(") + 1;
+            $end = (int) strpos($this->userId, ")");
+            return substr($this->userId, $start, $end - $start);
         }
         return "";
     }

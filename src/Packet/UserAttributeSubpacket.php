@@ -9,7 +9,7 @@
 namespace OpenPGP\Packet;
 
 use OpenPGP\Common\Helper;
-use OpenPGP\Contracts\Packet\UserSubpacket;
+use OpenPGP\Contracts\Packet\UserSubpacketInterface;
 
 /**
  * User attribute subpacket class
@@ -18,7 +18,7 @@ use OpenPGP\Contracts\Packet\UserSubpacket;
  * @category Packet
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
-class UserAttributeSubpacket implements UserSubpacket
+class UserAttributeSubpacket implements UserSubpacketInterface
 {
     /**
      * Constructor

@@ -8,7 +8,7 @@
 
 namespace OpenPGP\Packet;
 
-use OpenPGP\Contracts\Packet\UserIdPacket;
+use OpenPGP\Contracts\Packet\UserIdPacketInterface;
 use OpenPGP\Enum\PacketTag;
 
 /**
@@ -20,7 +20,7 @@ use OpenPGP\Enum\PacketTag;
  * @category Packet
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
-class UserAttribute extends AbstractPacket implements UserIdPacket
+class UserAttribute extends AbstractPacket implements UserIdPacketInterface
 {
     private readonly array $attributes;
 

@@ -12,13 +12,13 @@ use OpenPGP\Enum\SignatureSubpacketType;
 use OpenPGP\Packet\SignatureSubpacket;
 
 /**
- * PolicyURI sub-packet class
+ * PolicyUri sub-packet class
  *
  * @package  OpenPGP
  * @category Packet
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
-class PolicyURI extends SignatureSubpacket
+class PolicyUri extends SignatureSubpacket
 {
     /**
      * Constructor
@@ -30,7 +30,7 @@ class PolicyURI extends SignatureSubpacket
     public function __construct(string $data, bool $critical = false)
     {
         parent::__construct(
-            SignatureSubpacketType::PolicyURI,
+            SignatureSubpacketType::PolicyUri,
             $data,
             $critical,
         );

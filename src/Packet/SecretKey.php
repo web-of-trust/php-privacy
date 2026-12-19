@@ -13,13 +13,13 @@ use OpenPGP\Common\Argon2S2k;
 use OpenPGP\Common\Config;
 use OpenPGP\Common\GenericS2k;
 use OpenPGP\Common\Helper;
-use OpenPGP\Contracts\Common\S2k;
-use OpenPGP\Contracts\KeyMaterial\KeyMaterial as KeyMaterialInterface;
-use OpenPGP\Contracts\KeyMaterial\SecretKeyMaterial;
-use OpenPGP\Contracts\Packet\KeyPacket;
-use OpenPGP\Contracts\Packet\PublicKeyPacket;
-use OpenPGP\Contracts\Packet\SecretKeyPacket;
-use OpenPGP\Contracts\Packet\SubkeyPacket;
+use OpenPGP\Contracts\Common\S2kInterface;
+use OpenPGP\Contracts\KeyMaterial\KeyMaterialInterface;
+use OpenPGP\Contracts\KeyMaterial\SecretKeyMaterialInterface;
+use OpenPGP\Contracts\Packet\KeyPacketInterface;
+use OpenPGP\Contracts\Packet\PublicKeyPacketInterface;
+use OpenPGP\Contracts\Packet\SecretKeyPacketInterface;
+use OpenPGP\Contracts\Packet\SubkeyPacketInterface;
 use OpenPGP\Enum\AeadAlgorithm;
 use OpenPGP\Enum\EcAlgorithm;
 use OpenPGP\Enum\EdDsaCurve;
@@ -44,34 +44,34 @@ use OpenPGP\KeyMaterial;
  * @category Packet
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
-class SecretKey extends AbstractPacket implements SecretKeyPacket
+class SecretKey extends AbstractPacket implements SecretKeyPacketInterface
 {
     private const string HASH_ALGO = "sha1";
 
     /**
      * Constructor
      *
-     * @param PublicKeyPacket $publicKey
+     * @param PublicKeyPacketInterface $publicKey
      * @param S2kUsage $s2kUsage
      * @param string $keyData
      * @param KeyMaterialInterface $keyMaterial
      * @param SymmetricAlgorithm $symmetric
-     * @param S2k $s2k
+     * @param S2kInterface $s2k
      * @param string $iv
      * @return self
      */
     public function __construct(
-        private readonly PublicKeyPacket $publicKey,
+        private readonly PublicKeyPacketInterface $publicKey,
         #[\SensitiveParameter] private readonly string $keyData = "",
         private readonly ?KeyMaterialInterface $keyMaterial = null,
         private readonly S2kUsage $s2kUsage = S2kUsage::None,
         private readonly SymmetricAlgorithm $symmetric = SymmetricAlgorithm::Plaintext,
-        private readonly ?S2k $s2k = null,
+        private readonly ?S2kInterface $s2k = null,
         private readonly ?AeadAlgorithm $aead = null,
         private readonly string $iv = "",
     ) {
         parent::__construct(
-            $this instanceof SubkeyPacket
+            $this instanceof SubkeyPacketInterface
                 ? PacketTag::SecretSubkey
                 : PacketTag::SecretKey,
         );
@@ -253,7 +253,7 @@ class SecretKey extends AbstractPacket implements SecretKeyPacket
      */
     public function isSubkey(): bool
     {
-        return $this instanceof SubkeyPacket;
+        return $this instanceof SubkeyPacketInterface;
     }
 
     /**
@@ -276,9 +276,9 @@ class SecretKey extends AbstractPacket implements SecretKeyPacket
     /**
      * {@inheritdoc}
      */
-    public function getSecretKeyMaterial(): ?SecretKeyMaterial
+    public function getSecretKeyMaterialInterface(): ?SecretKeyMaterialInterface
     {
-        return $this->keyMaterial instanceof SecretKeyMaterial
+        return $this->keyMaterial instanceof SecretKeyMaterialInterface
             ? $this->keyMaterial
             : null;
     }
@@ -286,7 +286,7 @@ class SecretKey extends AbstractPacket implements SecretKeyPacket
     /**
      * {@inheritdoc}
      */
-    public function getPublicKey(): KeyPacket
+    public function getPublicKey(): KeyPacketInterface
     {
         return $this->publicKey;
     }
@@ -296,7 +296,7 @@ class SecretKey extends AbstractPacket implements SecretKeyPacket
      */
     public function isEncrypted(): bool
     {
-        return $this->s2k instanceof S2k &&
+        return $this->s2k instanceof S2kInterface &&
             $this->s2kUsage !== S2kUsage::None;
     }
 
@@ -398,9 +398,9 @@ class SecretKey extends AbstractPacket implements SecretKeyPacket
     /**
      * Get string 2 key
      *
-     * @return S2k
+     * @return S2kInterface
      */
-    public function getS2K(): ?S2k
+    public function getS2K(): ?S2kInterface
     {
         return $this->s2k;
     }
@@ -437,12 +437,12 @@ class SecretKey extends AbstractPacket implements SecretKeyPacket
      * Decode secret key packet
      *
      * @param string $bytes
-     * @param PublicKeyPacket $publicKey
+     * @param PublicKeyPacketInterface $publicKey
      * @return array
      */
     protected static function decode(
         #[\SensitiveParameter] string $bytes,
-        PublicKeyPacket $publicKey,
+        PublicKeyPacketInterface $publicKey,
     ): array {
         $offset = strlen($publicKey->toBytes());
         $isV6 = $publicKey->getVersion() === KeyVersion::V6->value;
@@ -539,42 +539,42 @@ class SecretKey extends AbstractPacket implements SecretKeyPacket
             KeyAlgorithm::RsaEncryptSign,
             KeyAlgorithm::RsaEncrypt,
             KeyAlgorithm::RsaSign
-                => KeyMaterial\RsaSecretKeyMaterial::generate($rsaKeySize),
-            KeyAlgorithm::Ecdh => KeyMaterial\EcDhSecretKeyMaterial::generate($curve),
-            KeyAlgorithm::EcDsa => KeyMaterial\EcDsaSecretKeyMaterial::generate($curve),
+                => KeyMaterial\RsaSecretKeyMaterialInterface::generate($rsaKeySize),
+            KeyAlgorithm::Ecdh => KeyMaterial\EcDhSecretKeyMaterialInterface::generate($curve),
+            KeyAlgorithm::EcDsa => KeyMaterial\EcDsaSecretKeyMaterialInterface::generate($curve),
             KeyAlgorithm::EdDsaLegacy
-                => KeyMaterial\EdDsaLegacySecretKeyMaterial::generate(),
-            KeyAlgorithm::X25519 => KeyMaterial\MontgomerySecretKeyMaterial::generate(
+                => KeyMaterial\EdDsaLegacySecretKeyMaterialInterface::generate(),
+            KeyAlgorithm::X25519 => KeyMaterial\MontgomerySecretKeyMaterialInterface::generate(
                 MontgomeryCurve::Curve25519
             ),
-            KeyAlgorithm::X448 => KeyMaterial\MontgomerySecretKeyMaterial::generate(
+            KeyAlgorithm::X448 => KeyMaterial\MontgomerySecretKeyMaterialInterface::generate(
                 MontgomeryCurve::Curve448
             ),
-            KeyAlgorithm::Ed25519 => KeyMaterial\EdDsaSecretKeyMaterial::generate(
+            KeyAlgorithm::Ed25519 => KeyMaterial\EdDsaSecretKeyMaterialInterface::generate(
                 EdDsaCurve::Ed25519
             ),
-            KeyAlgorithm::Ed448 => KeyMaterial\EdDsaSecretKeyMaterial::generate(
+            KeyAlgorithm::Ed448 => KeyMaterial\EdDsaSecretKeyMaterialInterface::generate(
                 EdDsaCurve::Ed448
             ),
-            KeyAlgorithm::MlDsa65Ed25519 => KeyMaterial\MlDsaSecretKeyMaterial::generate(
+            KeyAlgorithm::MlDsa65Ed25519 => KeyMaterial\MlDsaSecretKeyMaterialInterface::generate(
                 EdDsaCurve::Ed25519
             ),
-            KeyAlgorithm::MlDsa87Ed448 => KeyMaterial\MlDsaSecretKeyMaterial::generate(
+            KeyAlgorithm::MlDsa87Ed448 => KeyMaterial\MlDsaSecretKeyMaterialInterface::generate(
                 EdDsaCurve::Ed448
             ),
-            KeyAlgorithm::SlhDsaShake128s => KeyMaterial\SlhDsaSecretKeyMaterial::generate(
+            KeyAlgorithm::SlhDsaShake128s => KeyMaterial\SlhDsaSecretKeyMaterialInterface::generate(
                 SlhDsaAlgorithm::SlhDsaShake128s
             ),
-            KeyAlgorithm::SlhDsaShake128f => KeyMaterial\SlhDsaSecretKeyMaterial::generate(
+            KeyAlgorithm::SlhDsaShake128f => KeyMaterial\SlhDsaSecretKeyMaterialInterface::generate(
                 SlhDsaAlgorithm::SlhDsaShake128f
             ),
-            KeyAlgorithm::SlhDsaShake256s => KeyMaterial\SlhDsaSecretKeyMaterial::generate(
+            KeyAlgorithm::SlhDsaShake256s => KeyMaterial\SlhDsaSecretKeyMaterialInterface::generate(
                 SlhDsaAlgorithm::SlhDsaShake256s
             ),
-            KeyAlgorithm::MlKem768X25519 => KeyMaterial\MlKemSecretKeyMaterial::generate(
+            KeyAlgorithm::MlKem768X25519 => KeyMaterial\MlKemSecretKeyMaterialInterface::generate(
                 MontgomeryCurve::Curve25519
             ),
-            KeyAlgorithm::MlKem1024X448 => KeyMaterial\MlKemSecretKeyMaterial::generate(
+            KeyAlgorithm::MlKem1024X448 => KeyMaterial\MlKemSecretKeyMaterialInterface::generate(
                 MontgomeryCurve::Curve448
             ),
             default => throw new \RuntimeException(
@@ -697,7 +697,7 @@ class SecretKey extends AbstractPacket implements SecretKeyPacket
      *
      * @param string $passphrase
      * @param SymmetricAlgorithm $symmetric
-     * @param S2k $s2k
+     * @param S2kInterface $s2k
      * @param AeadAlgorithm $aead
      * @param string $packetTag
      * @param int $version
@@ -706,7 +706,7 @@ class SecretKey extends AbstractPacket implements SecretKeyPacket
     private static function produceEncryptionKey(
         #[\SensitiveParameter] string $passphrase,
         SymmetricAlgorithm $symmetric,
-        ?S2k $s2k = null,
+        ?S2kInterface $s2k = null,
         ?AeadAlgorithm $aead = null,
         string $packetTag = "",
         int $version = 6,
@@ -744,78 +744,78 @@ class SecretKey extends AbstractPacket implements SecretKeyPacket
                 KeyAlgorithm::RsaEncryptSign,
                 KeyAlgorithm::RsaEncrypt,
                 KeyAlgorithm::RsaSign
-                    => KeyMaterial\RsaSecretKeyMaterial::fromBytes(
+                    => KeyMaterial\RsaSecretKeyMaterialInterface::fromBytes(
                     $bytes,
                     $publicKey->getKeyMaterial(),
                 ),
-                KeyAlgorithm::Dsa => KeyMaterial\DsaSecretKeyMaterial::fromBytes(
+                KeyAlgorithm::Dsa => KeyMaterial\DsaSecretKeyMaterialInterface::fromBytes(
                     $bytes,
                     $publicKey->getKeyMaterial(),
                 ),
-                KeyAlgorithm::Ecdh => KeyMaterial\EcDHSecretKeyMaterial::fromBytes(
+                KeyAlgorithm::Ecdh => KeyMaterial\EcDHSecretKeyMaterialInterface::fromBytes(
                     $bytes,
                     $publicKey->getKeyMaterial(),
                 ),
-                KeyAlgorithm::EcDsa => KeyMaterial\EcDsaSecretKeyMaterial::fromBytes(
+                KeyAlgorithm::EcDsa => KeyMaterial\EcDsaSecretKeyMaterialInterface::fromBytes(
                     $bytes,
                     $publicKey->getKeyMaterial(),
                 ),
                 KeyAlgorithm::EdDsaLegacy
-                    => KeyMaterial\EdDsaLegacySecretKeyMaterial::fromBytes(
+                    => KeyMaterial\EdDsaLegacySecretKeyMaterialInterface::fromBytes(
                     $bytes,
                     $publicKey->getKeyMaterial(),
                 ),
-                KeyAlgorithm::X25519 => KeyMaterial\MontgomerySecretKeyMaterial::fromBytes(
+                KeyAlgorithm::X25519 => KeyMaterial\MontgomerySecretKeyMaterialInterface::fromBytes(
                     substr($bytes, 0, MontgomeryCurve::Curve25519->payloadSize()),
                     $publicKey->getKeyMaterial(),
                 ),
-                KeyAlgorithm::X448 => KeyMaterial\MontgomerySecretKeyMaterial::fromBytes(
+                KeyAlgorithm::X448 => KeyMaterial\MontgomerySecretKeyMaterialInterface::fromBytes(
                     substr($bytes, 0, MontgomeryCurve::Curve448->payloadSize()),
                     $publicKey->getKeyMaterial(),
                 ),
-                KeyAlgorithm::Ed25519 => KeyMaterial\EdDsaSecretKeyMaterial::fromBytes(
+                KeyAlgorithm::Ed25519 => KeyMaterial\EdDsaSecretKeyMaterialInterface::fromBytes(
                     $bytes,
                     $publicKey->getKeyMaterial(),
                     EdDsaCurve::Ed25519,
                 ),
                 KeyAlgorithm::MlKem768X25519
-                    => KeyMaterial\MlKem768X25519SecretKeyMaterial::fromBytes(
+                    => KeyMaterial\MlKem768X25519SecretKeyMaterialInterface::fromBytes(
                     $bytes,
                     $publicKey->getKeyMaterial(),
                 ),
-                KeyAlgorithm::Ed448 => KeyMaterial\EdDsaSecretKeyMaterial::fromBytes(
+                KeyAlgorithm::Ed448 => KeyMaterial\EdDsaSecretKeyMaterialInterface::fromBytes(
                     $bytes,
                     $publicKey->getKeyMaterial(),
                     EdDsaCurve::Ed448,
                 ),
-                KeyAlgorithm::MlDsa65Ed25519 => KeyMaterial\MlDsaSecretKeyMaterial::fromBytes(
+                KeyAlgorithm::MlDsa65Ed25519 => KeyMaterial\MlDsaSecretKeyMaterialInterface::fromBytes(
                     $bytes,
                     $publicKey->getKeyMaterial(),
                 ),
-                KeyAlgorithm::MlDsa87Ed448 => KeyMaterial\MlDsaSecretKeyMaterial::fromBytes(
+                KeyAlgorithm::MlDsa87Ed448 => KeyMaterial\MlDsaSecretKeyMaterialInterface::fromBytes(
                     $bytes,
                     $publicKey->getKeyMaterial(),
                 ),
-                KeyAlgorithm::SlhDsaShake128s => KeyMaterial\SlhDsaSecretKeyMaterial::fromBytes(
+                KeyAlgorithm::SlhDsaShake128s => KeyMaterial\SlhDsaSecretKeyMaterialInterface::fromBytes(
                     $bytes,
                     SlhDsaAlgorithm::SlhDsaShake128s,
                     $publicKey->getKeyMaterial(),
                 ),
-                KeyAlgorithm::SlhDsaShake128f => KeyMaterial\SlhDsaSecretKeyMaterial::fromBytes(
+                KeyAlgorithm::SlhDsaShake128f => KeyMaterial\SlhDsaSecretKeyMaterialInterface::fromBytes(
                     $bytes,
                     SlhDsaAlgorithm::SlhDsaShake128f,
                     $publicKey->getKeyMaterial(),
                 ),
-                KeyAlgorithm::SlhDsaShake256s => KeyMaterial\SlhDsaSecretKeyMaterial::fromBytes(
+                KeyAlgorithm::SlhDsaShake256s => KeyMaterial\SlhDsaSecretKeyMaterialInterface::fromBytes(
                     $bytes,
                     SlhDsaAlgorithm::SlhDsaShake256s,
                     $publicKey->getKeyMaterial(),
                 ),
-                KeyAlgorithm::MlKem768X25519 => KeyMaterial\MlKemSecretKeyMaterial::fromBytes(
+                KeyAlgorithm::MlKem768X25519 => KeyMaterial\MlKemSecretKeyMaterialInterface::fromBytes(
                     $bytes,
                     $publicKey->getKeyMaterial(),
                 ),
-                KeyAlgorithm::MlKem1024X448 => KeyMaterial\MlKemSecretKeyMaterial::fromBytes(
+                KeyAlgorithm::MlKem1024X448 => KeyMaterial\MlKemSecretKeyMaterialInterface::fromBytes(
                     $bytes,
                     $publicKey->getKeyMaterial(),
                 ),

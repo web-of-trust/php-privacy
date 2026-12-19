@@ -8,7 +8,8 @@
 
 namespace OpenPGP\Packet\Signature;
 
-use OpenPGP\Enum\{AeadAlgorithm, SignatureSubpacketType};
+use OpenPGP\Enum\AeadAlgorithm;
+use OpenPGP\Enum\SignatureSubpacketType;
 use OpenPGP\Packet\SignatureSubpacket;
 
 /**

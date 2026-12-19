@@ -76,12 +76,12 @@ interface SubkeyInterface extends PacketContainerInterface
     function getFingerprint(bool $toHex = false): string;
 
     /**
-     * Get key ID
+     * Get key Id
      *
      * @param bool $toHex
      * @return string
      */
-    function getKeyID(bool $toHex = false): string;
+    function getKeyId(bool $toHex = false): string;
 
     /**
      * Get key strength

@@ -9,7 +9,7 @@
 namespace OpenPGP\Packet;
 
 use OpenPGP\Common\Helper;
-use OpenPGP\Contracts\Packet\Subpacket;
+use OpenPGP\Contracts\Packet\SubpacketInterface;
 use OpenPGP\Enum\SignatureSubpacketType;
 
 /**
@@ -19,7 +19,7 @@ use OpenPGP\Enum\SignatureSubpacketType;
  * @category Packet
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
-class SignatureSubpacket implements Subpacket
+class SignatureSubpacket implements SubpacketInterface
 {
     /**
      * Constructor

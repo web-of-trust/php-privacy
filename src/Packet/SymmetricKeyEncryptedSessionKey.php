@@ -12,9 +12,9 @@ use OpenPGP\Common\Argon2S2k;
 use OpenPGP\Common\Config;
 use OpenPGP\Common\GenericS2k;
 use OpenPGP\Common\Helper;
-use OpenPGP\Contracts\Common\S2k;
-use OpenPGP\Contracts\SessionKey\EncryptedSessionKey;
-use OpenPGP\Contracts\SessionKey\SessionKey as SessionKeyInterface;
+use OpenPGP\Contracts\Common\S2kInterface;
+use OpenPGP\Contracts\SessionKey\EncryptedSessionKeyInterface;
+use OpenPGP\Contracts\SessionKey\SessionKeyInterface;
 use OpenPGP\Enum\AeadAlgorithm;
 use OpenPGP\Enum\PacketTag;
 use OpenPGP\Enum\S2kType;
@@ -30,8 +30,8 @@ use OpenPGP\SessionKey\SessionKey
  * @category Packet
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
-class SymmetricKeyEncryptedSessionKey extends AbstractPacket implements
-    EncryptedSessionKey
+class SymmetricKeyEncryptedSessionKeyInterface extends AbstractPacket implements
+    EncryptedSessionKeyInterface
 {
     private const int VERSION_4 = 4;
     private const int VERSION_5 = 5;
@@ -41,7 +41,7 @@ class SymmetricKeyEncryptedSessionKey extends AbstractPacket implements
      * Constructor
      *
      * @param int $version
-     * @param S2k $s2k
+     * @param S2kInterface $s2k
      * @param SymmetricAlgorithm $symmetric
      * @param AeadAlgorithm $aead
      * @param string $iv
@@ -51,14 +51,14 @@ class SymmetricKeyEncryptedSessionKey extends AbstractPacket implements
      */
     public function __construct(
         private readonly int $version,
-        private readonly S2k $s2k,
+        private readonly S2kInterface $s2k,
         private readonly SymmetricAlgorithm $symmetric = SymmetricAlgorithm::Aes256,
         private readonly ?AeadAlgorithm $aead = null,
         private readonly string $iv = "",
         private readonly string $encrypted = "",
         private readonly ?SessionKeyInterface $sessionKey = null,
     ) {
-        parent::__construct(PacketTag::SymmetricKeyEncryptedSessionKey);
+        parent::__construct(PacketTag::SymmetricKeyEncryptedSessionKeyInterface);
         if (
             $version != self::VERSION_4 &&
             $version != self::VERSION_5 &&
@@ -165,7 +165,7 @@ class SymmetricKeyEncryptedSessionKey extends AbstractPacket implements
         if ($sessionKey instanceof SessionKeyInterface) {
             if ($aeadProtect) {
                 $aData = implode([
-                    "\xC0" | PacketTag::SymmetricKeyEncryptedSessionKey->value,
+                    "\xC0" | PacketTag::SymmetricKeyEncryptedSessionKeyInterface->value,
                     chr($version),
                     $symmetric->value,
                     $aead->value,
@@ -217,9 +217,9 @@ class SymmetricKeyEncryptedSessionKey extends AbstractPacket implements
     /**
      * Get string 2 key
      *
-     * @return S2k
+     * @return S2kInterface
      */
-    public function getS2k(): S2k
+    public function getS2k(): S2kInterface
     {
         return $this->s2k;
     }

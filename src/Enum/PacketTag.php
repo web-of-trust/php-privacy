@@ -81,7 +81,7 @@ enum PacketTag: string
     /**
      * UID - User ID Packet
      */
-    case UserID = "\x0D";
+    case UserId = "\x0D";
 
     /**
      * PUBSUBKEY - Public Subkey Packet
