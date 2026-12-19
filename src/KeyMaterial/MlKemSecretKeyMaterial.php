@@ -34,13 +34,13 @@ class MlKemSecretKeyMaterial extends MontgomerySecretKeyMaterial
      *
      * @param PrivateKey $privateKey
      * @param DecapsKeyInterface $decapsulationKey
-     * @param KeyMaterial $publicMaterial
+     * @param MlKemPublicKeyMaterial $publicMaterial
      * @return self
      */
     public function __construct(
         PrivateKey $privateKey,
         private readonly DecapsKeyInterface $decapsulationKey,
-        KeyMaterial $publicMaterial,
+        MlKemPublicKeyMaterial $publicMaterial,
     ) {
         parent::__construct($privateKey, $publicMaterial);
     }
@@ -49,12 +49,12 @@ class MlKemSecretKeyMaterial extends MontgomerySecretKeyMaterial
      * Read key material from bytes
      *
      * @param string $bytes
-     * @param KeyMaterial $publicMaterial
+     * @param MlKemPublicKeyMaterial $publicMaterial
      * @return self
      */
     public static function fromBytes(
         string $bytes,
-        KeyMaterial $publicMaterial,
+        MlKemPublicKeyMaterial $publicMaterial,
     ): self {
         $curveName = $publicMaterial->getPublicKey()->getCurve();
         $curve = constant(MontgomeryCurve::class . "::" . $curveName);
@@ -127,25 +127,21 @@ class MlKemSecretKeyMaterial extends MontgomerySecretKeyMaterial
      */
     public function isValid(): bool
     {
-        $publicMaterial = $this->getPublicMaterial();
-        if ($publicMaterial instanceof MlKemPublicKeyMaterial) {
-            $curveName = $publicMaterial->getPublicKey()->getCurve();
-            $curve = constant(MontgomeryCurve::class . "::" . $curveName);
-            $seed = $this->decapsulationKey->bytes();
+        $curveName = $publicMaterial->getPublicKey()->getCurve();
+        $curve = constant(MontgomeryCurve::class . "::" . $curveName);
+        $seed = $this->decapsulationKey->bytes();
 
-            [$decapsKey, $encapsKey] = match ($curve) {
-                MontgomeryCurve::Curve25519 => Compat::mlkem768_seed_keypair($seed),
-                MontgomeryCurve::Curve448 => Compat::mlkem1024_seed_keypair($seed),
-            };
+        [$decapsKey, $encapsKey] = match ($curve) {
+            MontgomeryCurve::Curve25519 => Compat::mlkem768_seed_keypair($seed),
+            MontgomeryCurve::Curve448 => Compat::mlkem1024_seed_keypair($seed),
+        };
 
-            $isValid = hash_equals(
-                $encapsKey->bytes(),
-                $publicMaterial->getEncapsulationKey()->bytes(),
-            );
+        $isValid = hash_equals(
+            $encapsKey->bytes(),
+            $publicMaterial->getEncapsulationKey()->bytes(),
+        );
 
-            return $isValid && parent::isValid();
-        }
-        return false;
+        return $isValid && parent::isValid();
     }
 
     /**

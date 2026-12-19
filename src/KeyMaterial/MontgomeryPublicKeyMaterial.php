@@ -53,7 +53,7 @@ class MontgomeryPublicKeyMaterial implements
     /**
      * {@inheritdoc}
      */
-    public function getEcPublicKey(): EcPublicKey
+    public function getPublicKey(): PublicKey
     {
         return $this->publicKey;
     }
@@ -61,15 +61,7 @@ class MontgomeryPublicKeyMaterial implements
     /**
      * {@inheritdoc}
      */
-    public function getKeyLength(): int
-    {
-        return $this->publicKey->getLength();
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function getPublicKey(): PublicKey
+    public function getEcPublicKey(): EcPublicKey
     {
         return $this->publicKey;
     }
@@ -80,6 +72,14 @@ class MontgomeryPublicKeyMaterial implements
     public function getPublicMaterial(): KeyMaterial
     {
         return $this;
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function getKeyLength(): int
+    {
+        return $this->publicKey->getLength();
     }
 
     /**

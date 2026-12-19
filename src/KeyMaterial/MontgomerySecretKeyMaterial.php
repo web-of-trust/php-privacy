@@ -15,6 +15,7 @@ use phpseclib4\Crypt\Common\PrivateKey;
 use phpseclib4\Crypt\Common\PublicKey;
 use phpseclib4\Crypt\EC;
 use phpseclib4\Crypt\EC\PrivateKey as EcPrivateKey;
+use phpseclib4\Crypt\EC\PublicKey as EcPublicKey;
 use phpseclib4\Crypt\EC\Formats\Keys\MontgomeryPrivate;
 
 /**
@@ -31,12 +32,12 @@ class MontgomerySecretKeyMaterial implements
      * Constructor
      *
      * @param EcPrivateKey $privateKey
-     * @param KeyMaterial $publicMaterial
+     * @param MontgomeryPublicKeyMaterial $publicMaterial
      * @return self
      */
     public function __construct(
         private readonly EcPrivateKey $privateKey,
-        private readonly KeyMaterial $publicMaterial,
+        private readonly MontgomeryPublicKeyMaterial $publicMaterial,
     ) {
     }
 
@@ -49,7 +50,7 @@ class MontgomerySecretKeyMaterial implements
      */
     public static function fromBytes(
         #[\SensitiveParameter] string $bytes,
-        KeyMaterial $publicMaterial,
+        MontgomeryPublicKeyMaterial $publicMaterial,
     ): self {
         $privateKey = EC::loadPrivateKeyFormat(
             "MontgomeryPrivate",
@@ -76,14 +77,6 @@ class MontgomerySecretKeyMaterial implements
     /**
      * {@inheritdoc}
      */
-    public function getEcPrivateKey(): EcPrivateKey
-    {
-        return $this->privateKey;
-    }
-
-    /**
-     * {@inheritdoc}
-     */
     public function getPrivateKey(): PrivateKey
     {
         return $this->privateKey;
@@ -93,6 +86,22 @@ class MontgomerySecretKeyMaterial implements
      * {@inheritdoc}
      */
     public function getPublicKey(): PublicKey
+    {
+        return $this->privateKey->getPublicKey();
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function getEcPrivateKey(): EcPrivateKey
+    {
+        return $this->privateKey;
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function getEcPublicKey(): EcPublicKey
     {
         return $this->privateKey->getPublicKey();
     }
@@ -128,15 +137,12 @@ class MontgomerySecretKeyMaterial implements
      */
     public function isValid(): bool
     {
-        if ($this->publicMaterial instanceof MontgomeryPublicKeyMaterial) {
-            $curveName = $this->publicMaterial->getPublicKey()->getCurve();
-            $curve = constant(MontgomeryCurve::class . "::" . $curveName);
-            return hash_equals(
-                self::encodedPublicKey($this->privateKey, $curve->payloadSize()),
-                $this->publicMaterial->getPublicKey()->getEncodedCoordinates(),
-            );
-        }
-        return false;
+        $curveName = $this->publicMaterial->getPublicKey()->getCurve();
+        $curve = constant(MontgomeryCurve::class . "::" . $curveName);
+        return hash_equals(
+            self::encodedPublicKey($this->privateKey, $curve->payloadSize()),
+            $this->publicMaterial->getPublicKey()->getEncodedCoordinates(),
+        );
     }
 
     /**

@@ -9,14 +9,16 @@
 namespace OpenPGP\KeyMaterial;
 
 use OpenPGP\Common\Helper;
+use OpenPGP\Contracts\KeyMaterial\HasRsaPrivateKey;
 use OpenPGP\Contracts\KeyMaterial\KeyMaterial;
-use OpenPGP\Contracts\KeyMaterial\SecretKeyMaterial;
+use OpenPGP\Contracts\KeyMaterial\SigningKeyMaterial;
 use OpenPGP\Enum\HashAlgorithm;
 use OpenPGP\Enum\RsaKeySize;
 use phpseclib4\Crypt\Common\PrivateKey;
 use phpseclib4\Crypt\Common\PublicKey;
 use phpseclib4\Crypt\RSA;
 use phpseclib4\Crypt\RSA\PrivateKey as RsaPrivateKey;
+use phpseclib4\Crypt\RSA\PublicKey as RsaPublicKey;
 use phpseclib4\Math\BigInteger;
 
 /**
@@ -26,7 +28,7 @@ use phpseclib4\Math\BigInteger;
  * @category KeyMaterial
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
-class RsaSecretKeyMaterial implements SecretKeyMaterial
+class RsaSecretKeyMaterial implements HasRsaPrivateKey, SigningKeyMaterial
 {
     private readonly array $parameters;
 
@@ -34,12 +36,12 @@ class RsaSecretKeyMaterial implements SecretKeyMaterial
      * Constructor
      *
      * @param RsaPrivateKey $privateKey
-     * @param KeyMaterial $publicMaterial
+     * @param RsaPublicKeyMaterial $publicMaterial
      * @return self
      */
     public function __construct(
         private readonly RsaPrivateKey $privateKey,
-        private readonly KeyMaterial $publicMaterial,
+        private readonly RsaPublicKeyMaterial $publicMaterial,
     ) {
         $this->parameters = $privateKey->toArray();
     }
@@ -48,12 +50,12 @@ class RsaSecretKeyMaterial implements SecretKeyMaterial
      * Read key material from bytes
      *
      * @param string $bytes
-     * @param KeyMaterial $publicMaterial
+     * @param RsaPublicKeyMaterial $publicMaterial
      * @return self
      */
     public static function fromBytes(
         #[\SensitiveParameter] string $bytes,
-        KeyMaterial $publicMaterial,
+        RsaPublicKeyMaterial $publicMaterial,
     ): self {
         $exponent = Helper::readMPI($bytes);
 
@@ -114,6 +116,22 @@ class RsaSecretKeyMaterial implements SecretKeyMaterial
     /**
      * {@inheritdoc}
      */
+    public function getPrivateKey(): RsaPrivateKey
+    {
+        return $this->privateKey;
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function getPublicKey(): RsaPublicKey
+    {
+        return $this->privateKey->getPublicKey();
+    }
+
+    /**
+     * {@inheritdoc}
+     */
     public function getPublicMaterial(): KeyMaterial
     {
         return $this->publicMaterial;
@@ -140,46 +158,43 @@ class RsaSecretKeyMaterial implements SecretKeyMaterial
      */
     public function isValid(): bool
     {
-        if ($this->publicMaterial instanceof RsaPublicKeyMaterial) {
-            $one = new BigInteger(1);
-            $two = new BigInteger(2);
+        $one = new BigInteger(1);
+        $two = new BigInteger(2);
 
-            $exponent = $this->parameters["d"];
-            $primeP = $this->parameters["primes"][1];
-            $primeQ = $this->parameters["primes"][2];
-            $coefficient = $primeP->modInverse($primeQ);
+        $exponent = $this->parameters["d"];
+        $primeP = $this->parameters["primes"][1];
+        $primeQ = $this->parameters["primes"][2];
+        $coefficient = $primeP->modInverse($primeQ);
 
-            $params = $this->publicMaterial->getParameters();
-            $modulus = $params["n"];
-            $publicExponent = $params["e"];
+        $params = $this->publicMaterial->getParameters();
+        $modulus = $params["n"];
+        $publicExponent = $params["e"];
 
-            // expect pq = n
-            if (!$primeP->multiply($primeQ)->equals($modulus)) {
-                return false;
-            }
-
-            // expect p*u = 1 mod q
-            [, $c] = $primeP->multiply($coefficient)->divide($primeQ);
-            if (!$c->equals($one)) {
-                return false;
-            }
-
-            $nSizeOver3 = (int) floor(
-                $modulus->getLength() / 3,
-            );
-            $r = BigInteger::randomRange(
-                $one,
-                $two->bitwise_leftShift($nSizeOver3),
-            );
-            $rde = $r
-                ->multiply($exponent)
-                ->multiply($publicExponent);
-
-            [, $p] = $rde->divide($primeP->subtract($one));
-            [, $q] = $rde->divide($primeQ->subtract($one));
-            return $p->equals($r) && $q->equals($r);
+        // expect pq = n
+        if (!$primeP->multiply($primeQ)->equals($modulus)) {
+            return false;
         }
-        return false;
+
+        // expect p*u = 1 mod q
+        [, $c] = $primeP->multiply($coefficient)->divide($primeQ);
+        if (!$c->equals($one)) {
+            return false;
+        }
+
+        $nSizeOver3 = (int) floor(
+            $modulus->getLength() / 3,
+        );
+        $r = BigInteger::randomRange(
+            $one,
+            $two->bitwise_leftShift($nSizeOver3),
+        );
+        $rde = $r
+            ->multiply($exponent)
+            ->multiply($publicExponent);
+
+        [, $p] = $rde->divide($primeP->subtract($one));
+        [, $q] = $rde->divide($primeQ->subtract($one));
+        return $p->equals($r) && $q->equals($r);
     }
 
     /**

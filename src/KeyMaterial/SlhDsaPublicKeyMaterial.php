@@ -8,13 +8,13 @@
 
 namespace OpenPGP\KeyMaterial;
 
+use OpenPGP\Contracts\KeyMaterial\HasVerificationKey;
 use OpenPGP\Contracts\KeyMaterial\KeyMaterial;
-use OpenPGP\Contracts\KeyMaterial\PublicKeyMaterial;
-use OpenPGP\Cryptor\Asymmetric\SlhDsa\PublicKey as SlhDsaPublicKey;
+use OpenPGP\Contracts\KeyMaterial\VerificationKeyMaterial;
 use OpenPGP\Enum\HashAlgorithm;
 use OpenPGP\Enum\SlhDsaAlgorithm;
-use phpseclib4\Crypt\Common\PublicKey;
-use ParagonIE\PQCrypto\SLHDSA;
+use ParagonIE\PQCrypto\Compat;
+use ParagonIE\PQCrypto\VerificationKeyInterface;
 
 /**
  * Post-quantum SLH-DSA public key material class
@@ -23,16 +23,20 @@ use ParagonIE\PQCrypto\SLHDSA;
  * @category KeyMaterial
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
-class SlhDsaPublicKeyMaterial implements PublicKeyMaterial
+class SlhDsaPublicKeyMaterial implements
+    HasVerificationKey,
+    VerificationKeyMaterial
 {
     /**
      * Constructor
      *
-     * @param SlhDsaPublicKey $publicKey
+     * @param SlhDsaAlgorithm $algorithm
+     * @param VerificationKeyInterface $verificationKey
      * @return self
      */
     public function __construct(
-        private readonly SlhDsaPublicKey $publicKey,
+        protected readonly SlhDsaAlgorithm $algorithm,
+        private readonly VerificationKeyInterface $verificationKey,
     ) {
     }
 
@@ -40,36 +44,35 @@ class SlhDsaPublicKeyMaterial implements PublicKeyMaterial
      * Read key material from bytes
      *
      * @param string $bytes
-     * @param SlhDsaAlgorithm $algo
+     * @param SlhDsaAlgorithm $algorithm
      * @return self
      */
     public static function fromBytes(
-        string $bytes, SlhDsaAlgorithm $algo
+        string $bytes, SlhDsaAlgorithm $algorithm
     ): self
     {
-        $slh = $algo->SLHDSA();
-        return new self(new SlhDsaPublicKey(
-            $algo,
-            $slh->importVerifyingKey(
-                substr($bytes, 0, $algo->publicSize())
-            )
+        $slh = $algorithm->SLHDSA();
+        return new self($algorithm, $slh->importVerifyingKey(
+            substr($bytes, 0, $algorithm->publicSize())
         ));
     }
 
     /**
-     * {@inheritdoc}
+     * Get SLH-DSA algorithm
+     *
+     * @return SlhDsaAlgorithm
      */
-    public function getKeyLength(): int
+    public function getSlhDsaAlgorithm(): SlhDsaAlgorithm
     {
-        return $this->publicKey->getBitSize();
+        return $this->algorithm;
     }
 
     /**
      * {@inheritdoc}
      */
-    public function getPublicKey(): PublicKey
+    public function getVerifyingKey(): VerificationKeyInterface
     {
-        return $this->publicKey;
+        return $this->verificationKey;
     }
 
     /**
@@ -78,6 +81,14 @@ class SlhDsaPublicKeyMaterial implements PublicKeyMaterial
     public function getPublicMaterial(): KeyMaterial
     {
         return $this;
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function getKeyLength(): int
+    {
+        return $this->algorithm->publicSize() * 8;
     }
 
     /**
@@ -101,7 +112,7 @@ class SlhDsaPublicKeyMaterial implements PublicKeyMaterial
      */
     public function toBytes(): string
     {
-        return $this->publicKey->toString();
+        return $this->verificationKey->bytes();
     }
 
     /**
@@ -119,6 +130,13 @@ class SlhDsaPublicKeyMaterial implements PublicKeyMaterial
                 "SLH-DSA does not support {$hash->name} hash algorithm.",
             );
         }
-        return $this->publicKey->verify($hash->hash($message), $signature);
+        $slh = $this->algorithm->SLHDSA();
+        return Compat::slhdsa_verify(
+            $this->verificationKey,
+            $slh->importSignature($signature),
+            $hash->hash($message),
+            $this->algorithm->hash(),
+            $this->algorithm->speed()
+        );
     }
 }

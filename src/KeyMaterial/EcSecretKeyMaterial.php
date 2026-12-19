@@ -12,13 +12,13 @@ use OpenPGP\Common\Helper;
 use OpenPGP\Contracts\KeyMaterial\HasEcPrivateKey;
 use OpenPGP\Contracts\KeyMaterial\KeyMaterial;
 use OpenPGP\Enum\EcAlgorithm;
-use phpseclib4\Crypt\Common\AsymmetricKey;
 use phpseclib4\Crypt\Common\PrivateKey;
 use phpseclib4\Crypt\Common\PublicKey;
 use phpseclib4\Crypt\EC;
 use phpseclib4\Crypt\EC\Curves\Curve25519;
 use phpseclib4\Crypt\EC\Curves\Ed25519;
 use phpseclib4\Crypt\EC\PrivateKey as EcPrivateKey;
+use phpseclib4\Crypt\EC\PublicKey as EcPublicKey;
 use phpseclib4\Crypt\EC\Formats\Keys\MontgomeryPrivate;
 use phpseclib4\Crypt\EC\Formats\Keys\PKCS8;
 use phpseclib4\Math\BigInteger;
@@ -42,12 +42,12 @@ abstract class EcSecretKeyMaterial implements
      * Constructor
      *
      * @param BigInteger $d
-     * @param KeyMaterial $publicMaterial
+     * @param EcPublicKeyMaterial $publicMaterial
      * @return self
      */
     public function __construct(
         private readonly BigInteger $d,
-        private readonly KeyMaterial $publicMaterial,
+        private readonly EcPublicKeyMaterial $publicMaterial,
     ) {
         $format = "PKCS8";
         $params = $publicMaterial->getParameters();
@@ -86,14 +86,6 @@ abstract class EcSecretKeyMaterial implements
     /**
      * {@inheritdoc}
      */
-    public function getEcPrivateKey(): EcPrivateKey
-    {
-        return $this->privateKey;
-    }
-
-    /**
-     * {@inheritdoc}
-     */
     public function getPrivateKey(): PrivateKey
     {
         return $this->privateKey;
@@ -103,6 +95,22 @@ abstract class EcSecretKeyMaterial implements
      * {@inheritdoc}
      */
     public function getPublicKey(): PublicKey
+    {
+        return $this->privateKey->getPublicKey();
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function getEcPrivateKey(): EcPrivateKey
+    {
+        return $this->privateKey;
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function getEcPublicKey(): EcPublicKey
     {
         return $this->privateKey->getPublicKey();
     }

@@ -9,7 +9,7 @@
 namespace OpenPGP\KeyMaterial;
 
 use OpenPGP\Common\Helper;
-use OpenPGP\Contracts\KeyMaterial\PublicKeyMaterial;
+use OpenPGP\Contracts\KeyMaterial\VerificationKeyMaterial;
 use OpenPGP\Enum\HashAlgorithm;
 use phpseclib4\Crypt\EC\Curves\Ed25519;
 
@@ -21,7 +21,7 @@ use phpseclib4\Crypt\EC\Curves\Ed25519;
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
 class EdDsaLegacyPublicKeyMaterial extends EcPublicKeyMaterial implements
-    PublicKeyMaterial
+    VerificationKeyMaterial
 {
     /**
      * Read key material from bytes

@@ -10,13 +10,14 @@ namespace OpenPGP\KeyMaterial;
 
 use OpenPGP\Contracts\KeyMaterial\HasEcPrivateKey;
 use OpenPGP\Contracts\KeyMaterial\KeyMaterial;
-use OpenPGP\Contracts\KeyMaterial\SecretKeyMaterial;
+use OpenPGP\Contracts\KeyMaterial\SigningKeyMaterial;
 use OpenPGP\Enum\EdDsaCurve;
 use OpenPGP\Enum\HashAlgorithm;
 use phpseclib4\Crypt\Common\PrivateKey;
 use phpseclib4\Crypt\Common\PublicKey;
 use phpseclib4\Crypt\EC;
 use phpseclib4\Crypt\EC\PrivateKey as EcPrivateKey;
+use phpseclib4\Crypt\EC\PublicKey as EcPublicKey;
 use phpseclib4\Crypt\EC\Formats\Keys\PKCS8;
 
 /**
@@ -27,18 +28,18 @@ use phpseclib4\Crypt\EC\Formats\Keys\PKCS8;
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
 class EdDsaSecretKeyMaterial implements
-    HasEcPrivateKey, SecretKeyMaterial
+    HasEcPrivateKey, SigningKeyMaterial
 {
     /**
      * Constructor
      *
      * @param EcPrivateKey $privateKey
-     * @param KeyMaterial $publicMaterial
+     * @param EdDsaPublicKeyMaterial $publicMaterial
      * @return self
      */
     public function __construct(
         private readonly EcPrivateKey $privateKey,
-        private readonly KeyMaterial $publicMaterial,
+        private readonly EdDsaPublicKeyMaterial $publicMaterial,
     ) {
     }
 
@@ -46,12 +47,12 @@ class EdDsaSecretKeyMaterial implements
      * Read key material from bytes
      *
      * @param string $bytes
-     * @param KeyMaterial $publicMaterial
+     * @param EdDsaPublicKeyMaterial $publicMaterial
      * @return self
      */
     public static function fromBytes(
         #[\SensitiveParameter] string $bytes,
-        KeyMaterial $publicMaterial,
+        EdDsaPublicKeyMaterial $publicMaterial,
     ): self {
         $params = $publicMaterial->getParameters();
         $curve = $params["curve"];
@@ -84,18 +85,10 @@ class EdDsaSecretKeyMaterial implements
         } while (strlen($secret) !== $size);
         return new self(
             $privateKey,
-            new EdDSAPublicKeyMaterial(
+            new EdDsaPublicKeyMaterial(
                 $privateKey->getPublicKey(),
             ),
         );
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function getEcPrivateKey(): EcPrivateKey
-    {
-        return $this->privateKey;
     }
 
     /**
@@ -110,6 +103,22 @@ class EdDsaSecretKeyMaterial implements
      * {@inheritdoc}
      */
     public function getPublicKey(): PublicKey
+    {
+        return $this->privateKey->getPublicKey();
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function getEcPrivateKey(): EcPrivateKey
+    {
+        return $this->privateKey;
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function getEcPublicKey(): EcPublicKey
     {
         return $this->privateKey->getPublicKey();
     }
@@ -143,13 +152,10 @@ class EdDsaSecretKeyMaterial implements
      */
     public function isValid(): bool
     {
-        if ($this->publicMaterial instanceof EdDsaPublicKeyMaterial) {
-            return hash_equals(
-                $this->privateKey->getEncodedCoordinates(),
-                $this->publicMaterial->getPublicKey()->getEncodedCoordinates(),
-            );
-        }
-        return false;
+        return hash_equals(
+            $this->privateKey->getEncodedCoordinates(),
+            $this->publicMaterial->getPublicKey()->getEncodedCoordinates(),
+        );
     }
 
     /**

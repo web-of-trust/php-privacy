@@ -18,7 +18,7 @@ use OpenPGP\Enum\HashAlgorithm;
  * @category   KeyMaterial
  * @author     Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
-interface SigningKeyMaterial
+interface SigningKeyMaterial extends KeyMaterial
 {
     /**
      * Sign a message and return signature

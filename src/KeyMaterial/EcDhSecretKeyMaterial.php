@@ -9,7 +9,6 @@
 namespace OpenPGP\KeyMaterial;
 
 use OpenPGP\Common\Helper;
-use OpenPGP\Contracts\KeyMaterial\KeyMaterial;
 use OpenPGP\Enum\EcAlgorithm;
 use OpenPGP\Enum\MontgomeryCurve;
 use phpseclib4\Crypt\EC;
@@ -28,12 +27,12 @@ class EcDhSecretKeyMaterial extends ECSecretKeyMaterial
      * Read key material from bytes
      *
      * @param string $bytes
-     * @param KeyMaterial $publicMaterial
+     * @param EcDhPublicKeyMaterial $publicMaterial
      * @return self
      */
     public static function fromBytes(
         #[\SensitiveParameter] string $bytes,
-        KeyMaterial $publicMaterial,
+        EcDhPublicKeyMaterial $publicMaterial,
     ): self {
         return new self(Helper::readMPI($bytes), $publicMaterial);
     }

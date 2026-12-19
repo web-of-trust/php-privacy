@@ -9,8 +9,9 @@
 namespace OpenPGP\KeyMaterial;
 
 use OpenPGP\Common\Helper;
+use OpenPGP\Contracts\KeyMaterial\HasRsaPublicKey;
 use OpenPGP\Contracts\KeyMaterial\KeyMaterial;
-use OpenPGP\Contracts\KeyMaterial\PublicKeyMaterial;
+use OpenPGP\Contracts\KeyMaterial\VerificationKeyMaterial;
 use OpenPGP\Enum\HashAlgorithm;
 use OpenPGP\Enum\RsaKeySize;
 use phpseclib4\Crypt\Common\PublicKey;
@@ -24,7 +25,8 @@ use phpseclib4\Crypt\RSA\PublicKey as RsaPublicKey;
  * @category KeyMaterial
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
-class RsaPublicKeyMaterial implements PublicKeyMaterial
+class RsaPublicKeyMaterial implements
+    HasRsaPublicKey, VerificationKeyMaterial
 {
     private readonly array $parameters;
 
@@ -77,6 +79,14 @@ class RsaPublicKeyMaterial implements PublicKeyMaterial
      * {@inheritdoc}
      */
     public function getPublicKey(): PublicKey
+    {
+        return $this->publicKey;
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function getRsaPublicKey(): RsaPublicKey
     {
         return $this->publicKey;
     }

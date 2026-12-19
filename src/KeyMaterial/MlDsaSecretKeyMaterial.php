@@ -8,12 +8,12 @@
 
 namespace OpenPGP\KeyMaterial;
 
-use OpenPGP\Contracts\KeyMaterial\KeyMaterial;
-use OpenPGP\Contracts\KeyMaterial\MlDsaSecretKeyMaterial;
+use OpenPGP\Contracts\KeyMaterial\HasSigningKey;
 use OpenPGP\Enum\EdDsaCurve;
 use OpenPGP\Enum\HashAlgorithm;
 use ParagonIE\PQCrypto\Compat;
 use ParagonIE\PQCrypto\SigningKeyInterface;
+use ParagonIE\PQCrypto\VerificationKeyInterface;
 use ParagonIE\PQCrypto\MLDSA65\SigningKey as MlDsa65SigningKey;
 use ParagonIE\PQCrypto\MLDSA87\SigningKey as MlDsa87SigningKey;
 use phpseclib4\Crypt\EC;
@@ -28,20 +28,20 @@ use phpseclib4\Crypt\EC\Formats\Keys\PKCS8;
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
 class MlDsaSecretKeyMaterial extends EdDsaSecretKeyMaterial
-    implements MlDsaSecretKeyMaterial
+    implements HasSigningKey
 {
     /**
      * Constructor
      *
      * @param PrivateKey $privateKey
      * @param SigningKeyInterface $signingKey
-     * @param KeyMaterial $publicMaterial
+     * @param MlDsaPublicKeyMaterial $publicMaterial
      * @return self
      */
     public function __construct(
         PrivateKey $privateKey,
         private readonly SigningKeyInterface $signingKey,
-        KeyMaterial $publicMaterial,
+        MlDsaPublicKeyMaterial $publicMaterial,
     ) {
         parent::__construct($privateKey, $publicMaterial);
     }
@@ -50,12 +50,12 @@ class MlDsaSecretKeyMaterial extends EdDsaSecretKeyMaterial
      * Read key material from bytes
      *
      * @param string $bytes
-     * @param KeyMaterial $publicMaterial
+     * @param MlDsaPublicKeyMaterial $publicMaterial
      * @return self
      */
     public static function fromBytes(
         string $bytes,
-        KeyMaterial $publicMaterial,
+        MlDsaPublicKeyMaterial $publicMaterial,
     ): self {
         $params = $publicMaterial->getParameters();
         $curve = $params["curve"];
@@ -126,6 +126,14 @@ class MlDsaSecretKeyMaterial extends EdDsaSecretKeyMaterial
     /**
      * {@inheritdoc}
      */
+    public function getVerificationKey(): VerificationKeyInterface
+    {
+        return $this->signingKey->getVerificationKey();
+    }
+
+    /**
+     * {@inheritdoc}
+     */
     public function getParameters(): array
     {
         return [
@@ -139,17 +147,13 @@ class MlDsaSecretKeyMaterial extends EdDsaSecretKeyMaterial
      */
     public function isValid(): bool
     {
-        $publicMaterial = $this->getPublicMaterial();
-        if ($publicMaterial instanceof MlDsaPublicKeyMaterial) {
-            $verificationKey = $publicMaterial->getVerificationKey();
-            $isValid = hash_equals(
-                $verificationKey->bytes(),
-                $this->signingKey->getVerificationKey()->bytes(),
-            );
+        $verificationKey = $this->getPublicMaterial()->getVerificationKey();
+        $isValid = hash_equals(
+            $verificationKey->bytes(),
+            $this->signingKey->getVerificationKey()->bytes(),
+        );
 
-            return $isValid && parent::isValid();
-        }
-        return false;
+        return $isValid && parent::isValid();
     }
 
     /**

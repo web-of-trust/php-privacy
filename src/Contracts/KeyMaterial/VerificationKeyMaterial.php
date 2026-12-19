@@ -18,7 +18,7 @@ use OpenPGP\Enum\HashAlgorithm;
  * @category   KeyMaterial
  * @author     Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
-interface VerificationKeyMaterial
+interface VerificationKeyMaterial extends KeyMaterial
 {
     /**
      * Verify a signature with message
