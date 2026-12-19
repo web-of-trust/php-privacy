@@ -183,11 +183,9 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
         foreach ($userIds as $userId) {
             $generator->addUserId($userId);
         }
-        if (!$signOnly) {
-            $generator->withSubkeyKeyAlgorithm($subkeyAlgorithm)
-                ->withSubkeyRsaKeySize($rsaKeySize)
-                ->withSubkeyEcAlgorithm($subkeyEcAlgorithm);
-        }
+        $generator->withSubkeyKeyAlgorithm($subkeyAlgorithm)
+            ->withSubkeyRsaKeySize($rsaKeySize)
+            ->withSubkeyEcAlgorithm($subkeyEcAlgorithm);
         return $generator->generate($signOnly, $time);
     }
 

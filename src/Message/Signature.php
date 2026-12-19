@@ -255,18 +255,6 @@ class Signature implements SignatureInterface
                             $dataToVerify,
                             $time,
                         );
-                        // RFC 9580, section 12.5: "An implementation MUST NOT
-                        // sign or verify using DSA keys."
-                        if (
-                            !$isVerified &&
-                            $keyPacket->getKeyAlgorithm() === KeyAlgorithm::Dsa &&
-                            !Config::allowDsa()
-                        ) {
-                            throw new \RuntimeException(
-                                "DSA keys cannot verify (RFC 9580, section 12.5). " .
-                                    "Turn on Config::setAllowDsa() to check old DSA signatures.",
-                            );
-                        }
                     } catch (\Throwable $e) {
                         $this->verificationErrors[] = $e;
                         $verificationError = $e->getMessage();

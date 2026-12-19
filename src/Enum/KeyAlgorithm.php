@@ -180,8 +180,6 @@ enum KeyAlgorithm: string
             self::SlhDsaShake128f,
             self::SlhDsaShake256s
                 => false,
-            self::MlKem768X25519
-                => \OpenPGP\Packet\Key\MlKem768X25519SessionKeyCryptor::isSupported(),
             default => true,
         };
     }
@@ -193,7 +191,17 @@ enum KeyAlgorithm: string
      */
     public function isPostQuantum(): bool
     {
-        return $this === self::MlKem768X25519;
+        return match ($this) {
+            self::MlDsa65Ed25519,
+            self::MlDsa87Ed448,
+            self::SlhDsaShake128s,
+            self::SlhDsaShake128f,
+            self::MlKem768X25519,
+            self::MlKem1024X448
+            self::true
+                => false,
+            default => false,
+        };
     }
 
     /**
@@ -208,9 +216,7 @@ enum KeyAlgorithm: string
             self::MlDsa65Ed25519, self::MlDsa87Ed448, self::SlhDsaShake128s,
             self::SlhDsaShake128f, self::SlhDsaShake256s,
             self::MlKem768X25519, self::MlKem1024X448 => KeyVersion::V6->value,
-            default => Config::presetRFC() == PresetRFC::RFC9580
-                ? KeyVersion::V6->value
-                : KeyVersion::V4->value,
+            default => Config::preferredKeyVersion()->value,
         };
     }
 }

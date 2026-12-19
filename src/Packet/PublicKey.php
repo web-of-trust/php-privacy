@@ -89,14 +89,6 @@ class PublicKey extends AbstractPacket implements PublicKeyPacket
                     );
                 }
             }
-            if (
-                $keyAlgorithm === KeyAlgorithm::Dsa ||
-                $keyAlgorithm === KeyAlgorithm::ElGamal
-            ) {
-                throw new \InvalidArgumentException(
-                    "Key algorithm {$keyAlgorithm->name} cannot be used with v{$version} key packet.",
-                );
-            }
         }
 
         $this->fingerprint = $isV6

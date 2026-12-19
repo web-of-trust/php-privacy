@@ -12,7 +12,7 @@ use OpenPGP\Enum\AeadAlgorithm;
 use OpenPGP\Enum\CompressionAlgorithm;
 use OpenPGP\Enum\EncryptionKeySelection;
 use OpenPGP\Enum\HashAlgorithm;
-use OpenPGP\Enum\PresetRFC;
+use OpenPGP\Enum\KeyVersion;
 use OpenPGP\Enum\SymmetricAlgorithm;
 
 /**
@@ -42,7 +42,7 @@ final class Config
 
     private static AeadAlgorithm $preferredAead = AeadAlgorithm::Ocb;
 
-    private static PresetRFC $presetRFC = PresetRFC::RFC4880;
+    private static KeyVersion $preferredKeyVersion = KeyVersion::V4;
 
     private static int $s2kItCount = 224;
 
@@ -75,8 +75,6 @@ final class Config
     private static string $argon2FfiLibrary = "libargon2.so.1";
 
     private static bool $checkMessageGrammar = true;
-
-    private static bool $allowDsa = false;
 
     private static int $maxDecompressedSize = 67108864;
 
@@ -169,29 +167,29 @@ final class Config
     }
 
     /**
-     * Get preset RFC.
+     * Get preferred key version.
      *
-     * @return PresetRFC
+     * @return KeyVersion
      */
-    public static function presetRFC(): PresetRFC
+    public static function preferredKeyVersion(): KeyVersion
     {
-        return self::$presetRFC;
+        return self::$preferredKeyVersion;
     }
 
     /**
-     * Preset RFC4880.
+     * Set V4 key version.
      */
-    public static function presetRFC4880(): void
+    public static function V4KeyVersion(): void
     {
-        self::$presetRFC = PresetRFC::RFC4880;
+        self::$preferredKeyVersion = KeyVersion::V4;
     }
 
     /**
-     * Preset RFC9580.
+     * Set V6 key version.
      */
-    public static function presetRFC9580(): void
+    public static function V6KeyVersion(): void
     {
-        self::$presetRFC = PresetRFC::RFC9580;
+        self::$presetRFC = KeyVersion::V6;
     }
 
     /**
@@ -545,29 +543,6 @@ final class Config
     public static function checkMessageGrammar(): bool
     {
         return self::$checkMessageGrammar;
-    }
-
-    /**
-     * Whether DSA keys may sign and verify. RFC 9580, section 12.5: "An
-     * implementation MUST NOT sign or verify using DSA keys." Turn it on
-     * only to read old signatures that must still be checked.
-     *
-     * @return bool
-     */
-    public static function allowDsa(): bool
-    {
-        return self::$allowDsa;
-    }
-
-    /**
-     * Set whether DSA keys may sign and verify.
-     *
-     * @param bool $allowDsa
-     * @return void
-     */
-    public static function setAllowDsa(bool $allowDsa): void
-    {
-        self::$allowDsa = $allowDsa;
     }
 
     /**

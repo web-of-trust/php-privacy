@@ -35,7 +35,7 @@ class KeyGenerator implements KeyGeneratorInterface
 
     private EcAlgorithm $ecAlgorithm = EcAlgorithm::Ed25519;
 
-    private string $passphrase;
+    private ?string $passphrase = null;
 
     private int $keyExpiry = 0;
 
@@ -47,7 +47,7 @@ class KeyGenerator implements KeyGeneratorInterface
 
     private EcAlgorithm $subkeyEcAlgorithm = EcAlgorithm::Curve25519;
 
-    private string $subkeyPassphrase;
+    private ?string $subkeyPassphrase = null;
 
     /**
      * {@inheritdoc}
@@ -103,7 +103,8 @@ class KeyGenerator implements KeyGeneratorInterface
         }
 
         if (!$signOnly) {
-            $subkeyPassphrase = $this->subkeyPassphrase ?? $this->passphrase;
+            $subkeyPassphrase = empty($this->subkeyPassphrase) ?
+                $this->passphrase : $this->subkeyPassphrase;
             $secretSubkey = SecretSubkey::generate(
                 $this->subkeyKeyAlgorithm,
                 $this->subkeyRsaKeySize,
@@ -162,7 +163,7 @@ class KeyGenerator implements KeyGeneratorInterface
      */
     public function withPassphrase(#[\SensitiveParameter] string $passphrase): KeyGenerator
     {
-        $this->passphrase = $passphrase;
+        $this->passphrase = trim($passphrase);
         return $this;
     }
 
@@ -213,7 +214,7 @@ class KeyGenerator implements KeyGeneratorInterface
 
     public function withSubkeyPassphrase(#[\SensitiveParameter] string $passphrase): KeyGenerator
     {
-        $this->subkeyPassphrase = $passphrase;
+        $this->subkeyPassphrase = trim($passphrase);
         return $this;
     }
 }
