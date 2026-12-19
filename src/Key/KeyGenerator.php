@@ -10,8 +10,8 @@ namespace OpenPGP\Key;
 
 use DateTimeInterface;
 use OpenPGP\Common\Config;
-use OpenPGP\Contracts\Key\KeyGenerator as KeyGeneratorInterface;
-use OpenPGP\Contracts\Key\PrivateKey as PrivateKeyInterface;
+use OpenPGP\Contracts\Key\KeyGeneratorInterface;
+use OpenPGP\Contracts\Key\PrivateKeyInterface;
 use OpenPGP\Enum\EcAlgorithm;
 use OpenPGP\Enum\KeyAlgorithm;
 use OpenPGP\Enum\RsaKeySize;
