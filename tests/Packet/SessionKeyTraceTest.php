@@ -4,8 +4,8 @@ namespace OpenPGP\Tests\Packet;
 
 use OpenPGP\Common\Helper;
 use OpenPGP\Enum\{Ecc, KeyType};
-use OpenPGP\Packet\Key\{KeyWrapper, SessionKey};
 use OpenPGP\Packet\{PacketList, PublicKeyEncryptedSessionKey};
+use OpenPGP\SessionKey\{KeyWrapper, SessionKey};
 use OpenPGP\OpenPGP;
 use OpenPGP\Tests\OpenPGPTestCase;
 

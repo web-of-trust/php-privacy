@@ -3,12 +3,12 @@
 namespace OpenPGP\Tests\Message;
 
 use OpenPGP\Common\Config;
+use OpenPGP\Contracts\Message\SignatureInterface;
 use OpenPGP\Enum\{KeyType, SignatureType};
 use OpenPGP\Message\Signature;
 use OpenPGP\Packet\{LiteralData, PacketList};
 use OpenPGP\Packet\Signature as SignaturePacket;
 use OpenPGP\Packet\Signature\SignatureExpirationTime;
-use OpenPGP\Type\SignatureInterface;
 use OpenPGP\OpenPGP;
 use OpenPGP\Tests\OpenPGPTestCase;
 

@@ -11,8 +11,8 @@ use OpenPGP\Packet\Key\{
     RSASessionKeyCryptor,
 };
 use OpenPGP\Tests\OpenPGPTestCase;
-use phpseclib3\Crypt\RSA;
-use phpseclib3\Crypt\RSA\Formats\Keys\PKCS8;
+use phpseclib4\Crypt\RSA;
+use phpseclib4\Crypt\RSA\Formats\Keys\PKCS8;
 
 /**
  * Testcase class for the minimum RSA key length (RFC 9580, section 12.4):

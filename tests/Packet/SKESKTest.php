@@ -9,7 +9,7 @@ use OpenPGP\Packet\LiteralData;
 use OpenPGP\Packet\PacketList;
 use OpenPGP\Packet\SymmetricKeyEncryptedSessionKey;
 use OpenPGP\Packet\SymEncryptedIntegrityProtectedData;
-use OpenPGP\Packet\Key\SessionKey;
+use OpenPGP\SessionKey\SessionKey;
 use OpenPGP\Tests\OpenPGPTestCase;
 
 /**

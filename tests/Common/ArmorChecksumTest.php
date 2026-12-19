@@ -3,10 +3,10 @@
 namespace OpenPGP\Tests\Common;
 
 use OpenPGP\Common\{Armor, Config};
+use OpenPGP\Contracts\Key\PrivateKeyInterface;
 use OpenPGP\Enum\{ArmorType, Ecc, KeyType};
 use OpenPGP\Key\PublicKey;
 use OpenPGP\OpenPGP;
-use OpenPGP\Type\PrivateKeyInterface;
 use OpenPGP\Tests\OpenPGPTestCase;
 
 /**

@@ -7,8 +7,8 @@ use OpenPGP\Packet\PacketList;
 use OpenPGP\Packet\PublicKeyEncryptedSessionKey;
 use OpenPGP\Packet\SymEncryptedIntegrityProtectedData;
 use OpenPGP\Packet\SecretSubkey;
-use OpenPGP\Packet\Key\MontgomerySessionKeyCryptor;
-use OpenPGP\Packet\Key\SessionKey;
+use OpenPGP\SessionKey\MontgomerySessionKeyCryptor;
+use OpenPGP\SessionKey\SessionKey;
 use OpenPGP\Tests\OpenPGPTestCase;
 
 /**

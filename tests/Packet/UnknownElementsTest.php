@@ -3,12 +3,12 @@
 namespace OpenPGP\Tests\Packet;
 
 use OpenPGP\Common\Config;
+use OpenPGP\Contracts\Key\PrivateKeyInterface;
 use OpenPGP\Enum\{Ecc, HashAlgorithm, KeyType, LiteralFormat, SignatureType};
 use OpenPGP\Key\PublicKey;
 use OpenPGP\Message\Signature as MessageSignature;
 use OpenPGP\OpenPGP;
 use OpenPGP\Packet\{LiteralData, PacketList, Signature, SignatureSubpacket};
-use OpenPGP\Type\PrivateKeyInterface;
 use OpenPGP\Tests\OpenPGPTestCase;
 
 /**

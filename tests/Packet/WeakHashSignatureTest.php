@@ -2,10 +2,10 @@
 
 namespace OpenPGP\Tests\Packet;
 
+use OpenPGP\Contracts\Packet\SecretKeyPacketInterface;
 use OpenPGP\Enum\{HashAlgorithm, KeyType, SignatureType};
 use OpenPGP\Packet\Signature;
 use OpenPGP\Packet\Signature\{IssuerKeyID, SignatureCreationTime};
-use OpenPGP\Type\SecretKeyPacketInterface;
 use OpenPGP\OpenPGP;
 use OpenPGP\Tests\OpenPGPTestCase;
 

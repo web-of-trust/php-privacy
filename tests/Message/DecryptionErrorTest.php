@@ -3,6 +3,7 @@
 namespace OpenPGP\Tests\Message;
 
 use OpenPGP\Common\Config;
+use OpenPGP\Contracts\Key\PrivateKeyInterface;
 use OpenPGP\Enum\KeyAlgorithm;
 use OpenPGP\Message\EncryptedMessage;
 use OpenPGP\OpenPGP;
@@ -10,7 +11,6 @@ use OpenPGP\Packet\{LiteralData, PacketList};
 use OpenPGP\Packet\PublicKeyEncryptedSessionKey as PKESK;
 use OpenPGP\Packet\SymEncryptedIntegrityProtectedData as SEIPD;
 use OpenPGP\Packet\Key\RSASessionKeyCryptor;
-use OpenPGP\Type\PrivateKeyInterface;
 use OpenPGP\Tests\OpenPGPTestCase;
 
 /**

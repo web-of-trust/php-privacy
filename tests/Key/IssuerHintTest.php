@@ -2,6 +2,8 @@
 
 namespace OpenPGP\Tests\Key;
 
+use OpenPGP\Contracts\Key\PrivateKeyInterface;
+use OpenPGP\Contracts\Packet\SecretKeyPacketInterface;
 use OpenPGP\Enum\{
     Ecc,
     HashAlgorithm,
@@ -21,7 +23,6 @@ use OpenPGP\Packet\Signature\{
     SignatureCreationTime,
 };
 use OpenPGP\Tests\OpenPGPTestCase;
-use OpenPGP\Type\{PrivateKeyInterface, SecretKeyPacketInterface};
 
 /**
  * Testcase class for issuer subpackets as hints (RFC 9580, sections

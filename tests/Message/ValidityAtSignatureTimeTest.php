@@ -2,6 +2,8 @@
 
 namespace OpenPGP\Tests\Message;
 
+use OpenPGP\Contracts\Key\{KeyInterface, PrivateKeyInterface};
+use OpenPGP\Contracts\Message\SignatureInterface;
 use OpenPGP\Enum\{
     Ecc,
     HashAlgorithm,
@@ -15,7 +17,6 @@ use OpenPGP\OpenPGP;
 use OpenPGP\Packet\{PacketList, Signature};
 use OpenPGP\Packet\Signature\{KeyFlags, SignatureExpirationTime};
 use OpenPGP\Tests\OpenPGPTestCase;
-use OpenPGP\Type\{KeyInterface, PrivateKeyInterface, SignatureInterface};
 
 /**
  * Testcase class for the validity of the signing key at the time a

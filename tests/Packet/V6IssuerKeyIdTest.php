@@ -43,7 +43,7 @@ class V6IssuerKeyIdTest extends OpenPGPTestCase
                 ...$packet->getUnhashedSubpackets(),
             ]),
         );
-        $this->assertSame($key->getKeyID(), $packet->getIssuerKeyID());
+        $this->assertSame($key->getKeyId(), $packet->getIssuerKeyId());
         $this->assertTrue(
             $signature->verify(
                 [$key->toPublic()],
@@ -87,7 +87,7 @@ class V6IssuerKeyIdTest extends OpenPGPTestCase
             array_filter(
                 $subpackets,
                 static fn($subpacket) => $subpacket->getType() ===
-                    SignatureSubpacketType::IssuerKeyID->value,
+                    SignatureSubpacketType::IssuerKeyId->value,
             ),
         );
     }

@@ -7,7 +7,7 @@ use OpenPGP\Enum\SymmetricAlgorithm;
 use OpenPGP\OpenPGP;
 use OpenPGP\Packet\{LiteralData, PacketList};
 use OpenPGP\Packet\SymEncryptedIntegrityProtectedData;
-use OpenPGP\Packet\Key\SessionKey;
+use OpenPGP\SessionKey\SessionKey;
 use OpenPGP\Tests\OpenPGPTestCase;
 
 /**

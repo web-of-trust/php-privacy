@@ -12,7 +12,7 @@ use OpenPGP\Packet\{
     SymEncryptedIntegrityProtectedData,
     SymmetricKeyEncryptedSessionKey,
 };
-use OpenPGP\Packet\Key\SessionKey;
+use OpenPGP\Key\SessionKey;
 use OpenPGP\Tests\OpenPGPTestCase;
 
 /**

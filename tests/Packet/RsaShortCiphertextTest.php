@@ -4,8 +4,8 @@ namespace OpenPGP\Tests\Packet;
 
 use OpenPGP\Packet\Key\RSASessionKeyCryptor;
 use OpenPGP\Tests\OpenPGPTestCase;
-use phpseclib3\Crypt\RSA;
-use phpseclib3\Math\BigInteger;
+use phpseclib4\Crypt\RSA;
+use phpseclib4\Math\BigInteger;
 
 /**
  * Testcase class for an RSA encrypted session key whose MPI is shorter

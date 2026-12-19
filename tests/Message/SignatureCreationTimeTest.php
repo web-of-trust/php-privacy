@@ -3,11 +3,11 @@
 namespace OpenPGP\Tests\Message;
 
 use OpenPGP\Common\Config;
+use OpenPGP\Contracts\Key\PrivateKeyInterface;
 use OpenPGP\Enum\{Ecc, HashAlgorithm, KeyType, LiteralFormat, SignatureType};
 use OpenPGP\Message\Signature as MessageSignature;
 use OpenPGP\OpenPGP;
 use OpenPGP\Packet\{LiteralData, PacketList, Signature};
-use OpenPGP\Type\PrivateKeyInterface;
 use OpenPGP\Tests\OpenPGPTestCase;
 
 /**

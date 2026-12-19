@@ -1,6 +1,6 @@
 <?php declare(strict_types=1);
 
-namespace OpenPGP\Tests\Packet;
+namespace OpenPGP\Tests\Key;
 
 use OpenPGP\OpenPGP;
 use OpenPGP\Tests\OpenPGPTestCase;

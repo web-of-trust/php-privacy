@@ -2,9 +2,9 @@
 
 namespace OpenPGP\Tests\Message;
 
+use OpenPGP\Contracts\Packet\AeadEncryptedDataPacketInterface as AeadEncryptedData;
 use OpenPGP\Enum\{KeyAlgorithm, KeyType};
 use OpenPGP\Key\{PrivateKey, PublicKey};
-use OpenPGP\Type\AeadEncryptedDataPacketInterface as AeadEncryptedData;
 use OpenPGP\OpenPGP;
 use OpenPGP\Tests\OpenPGPTestCase;
 

@@ -2,6 +2,7 @@
 
 namespace OpenPGP\Tests\Message;
 
+use OpenPGP\Contracts\Key\PrivateKeyInterface;
 use OpenPGP\Enum\{
     AeadAlgorithm,
     Ecc,
@@ -24,7 +25,6 @@ use OpenPGP\Packet\Signature\{
     PreferredHashAlgorithms,
 };
 use OpenPGP\Tests\OpenPGPTestCase;
-use OpenPGP\Type\PrivateKeyInterface;
 
 /**
  * Testcase class for the preferences of the recipient: the hash algorithm

@@ -3,7 +3,7 @@
 namespace OpenPGP\Tests\Packet;
 
 use OpenPGP\Enum\SymmetricAlgorithm;
-use OpenPGP\Packet\Key\SessionKey;
+use OpenPGP\SessionKey\SessionKey;
 use OpenPGP\Tests\OpenPGPTestCase;
 
 /**

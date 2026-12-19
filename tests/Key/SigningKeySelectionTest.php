@@ -2,6 +2,7 @@
 
 namespace OpenPGP\Tests\Key;
 
+use OpenPGP\Contracts\Key\PrivateKeyInterface;
 use OpenPGP\Enum\{
     Ecc,
     HashAlgorithm,
@@ -19,7 +20,6 @@ use OpenPGP\Packet\Signature\{
     SignatureExpirationTime,
 };
 use OpenPGP\Tests\OpenPGPTestCase;
-use OpenPGP\Type\PrivateKeyInterface;
 
 /**
  * Testcase class for the choice of the key to sign with. A signing subkey

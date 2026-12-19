@@ -5,26 +5,26 @@ namespace OpenPGP\Tests\Packet;
 use OpenPGP\Packet\ImageUserAttribute;
 use OpenPGP\Packet\UserAttribute;
 use OpenPGP\Packet\UserAttributeSubpacket;
-use OpenPGP\Packet\UserID;
+use OpenPGP\Packet\UserId;
 use OpenPGP\Tests\OpenPGPTestCase;
 
 /**
  * Testcase class for user id & attribute packet.
  */
-class UserIDTest extends OpenPGPTestCase
+class UserIdTest extends OpenPGPTestCase
 {
-    public function testUserID()
+    public function testUserId()
     {
         $name = $this->faker->unique()->name();
         $email = $this->faker->unique()->safeEmail();
         $comment = $this->faker->unique()->sentence(3);
 
-        $userID = new UserID(implode(" ", [$name, "($comment)", "<$email>"]));
-        $this->assertSame($name, $userID->getName());
-        $this->assertSame($email, $userID->getEmail());
-        $this->assertSame($comment, $userID->getComment());
+        $userId = new UserId(implode(" ", [$name, "($comment)", "<$email>"]));
+        $this->assertSame($name, $userId->getName());
+        $this->assertSame($email, $userId->getEmail());
+        $this->assertSame($comment, $userId->getComment());
 
-        $clone = UserID::fromBytes($userID->toBytes());
+        $clone = UserId::fromBytes($userId->toBytes());
         $this->assertSame($name, $clone->getName());
         $this->assertSame($email, $clone->getEmail());
         $this->assertSame($comment, $clone->getComment());

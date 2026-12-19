@@ -3,8 +3,7 @@
 namespace OpenPGP\Tests\Packet;
 
 use OpenPGP\Enum\KekSize;
-use OpenPGP\Packet\Key\AesKeyWrapper;
-use OpenPGP\Packet\Key\CamelliaKeyWrapper;
+use OpenPGP\SessionKey\KeyWrapper;
 use OpenPGP\Tests\OpenPGPTestCase;
 
 /**
@@ -22,7 +21,7 @@ class KeyWrapperTest extends OpenPGPTestCase
 
     public function testAes128()
     {
-        $aes = new AesKeyWrapper(KekSize::Normal);
+        $aes = KeyWrapper::AesKeyWrapper(KekSize::Normal);
         $wrappedKey128128 =
             "\x1f\xa6\x8b\x0a\x81\x12\xb4\x47\xae\xf3\x4b\xd8\xfb\x5a\x7b\x82\x9d\x3e\x86\x23\x71\xd2\xcf\xe5";
 
@@ -40,7 +39,7 @@ class KeyWrapperTest extends OpenPGPTestCase
 
     public function testAes192()
     {
-        $aes = new AesKeyWrapper(KekSize::Medium);
+        $aes = KeyWrapper::AesKeyWrapper(KekSize::Medium);
         $wrappedKey128192 =
             "\x96\x77\x8b\x25\xae\x6c\xa4\x35\xf9\x2b\x5b\x97\xc0\x50\xae\xd2\x46\x8a\xb8\xa1\x7a\xd8\x4e\x5d";
         $wrappedKey192192 =
@@ -65,7 +64,7 @@ class KeyWrapperTest extends OpenPGPTestCase
 
     public function testAes256()
     {
-        $aes = new AesKeyWrapper(KekSize::High);
+        $aes = KeyWrapper::AesKeyWrapper(KekSize::High);
         $wrappedKey128256 =
             "\x64\xe8\xc3\xf9\xce\x0f\x5b\xa2\x63\xe9\x77\x79\x05\x81\x8a\x2a\x93\xc8\x19\x1e\x7d\x6e\x8a\xe7";
         $wrappedKey192256 =
@@ -97,7 +96,7 @@ class KeyWrapperTest extends OpenPGPTestCase
 
     public function testCamellia128()
     {
-        $camellia = new CamelliaKeyWrapper(KekSize::Normal);
+        $camellia = KeyWrapper::CamelliaKeyWrapper(KekSize::Normal);
         $wrappedKey128 = $camellia->wrap($this->key128, $this->keyData128);
         $unwrappedKey128 = $camellia->unwrap($this->key128, $wrappedKey128);
         $this->assertSame($unwrappedKey128, $this->keyData128);
@@ -111,7 +110,7 @@ class KeyWrapperTest extends OpenPGPTestCase
 
     public function testCamellia192()
     {
-        $camellia = new CamelliaKeyWrapper(KekSize::Medium);
+        $camellia = KeyWrapper::CamelliaKeyWrapper(KekSize::Medium);
         $wrappedKey192 = $camellia->wrap($this->key192, $this->keyData192);
         $unwrappedKey192 = $camellia->unwrap($this->key192, $wrappedKey192);
         $this->assertSame($unwrappedKey192, $this->keyData192);
@@ -125,7 +124,7 @@ class KeyWrapperTest extends OpenPGPTestCase
 
     public function testCamellia256()
     {
-        $camellia = new CamelliaKeyWrapper(KekSize::High);
+        $camellia = KeyWrapper::CamelliaKeyWrapper(KekSize::High);
         $wrappedKey256 = $camellia->wrap($this->key256, $this->keyData256);
         $unwrappedKey256 = $camellia->unwrap($this->key256, $wrappedKey256);
         $this->assertSame($unwrappedKey256, $this->keyData256);

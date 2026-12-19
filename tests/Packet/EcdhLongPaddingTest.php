@@ -2,6 +2,8 @@
 
 namespace OpenPGP\Tests\Packet;
 
+use OpenPGP\Contracts\Key\PrivateKeyInterface;
+use OpenPGP\Contracts\SessionKey\SessionKeyInterface;
 use OpenPGP\Enum\{Ecc, KekSize, KeyType, SymmetricAlgorithm};
 use OpenPGP\Message\EncryptedMessage;
 use OpenPGP\OpenPGP;
@@ -10,9 +12,9 @@ use OpenPGP\Packet\{
     PublicKeyEncryptedSessionKey,
     SymEncryptedIntegrityProtectedData,
 };
-use OpenPGP\Packet\Key\{AesKeyWrapper, ECDHPublicKeyMaterial, SessionKey};
+use OpenPGP\KeyMaterial\EcDhPublicKeyMaterial;
+use OpenPGP\SessionKey\{KeyWrapper, SessionKey};
 use OpenPGP\Tests\OpenPGPTestCase;
-use OpenPGP\Type\{PrivateKeyInterface, SessionKeyInterface};
 
 /**
  * Testcase class for an ECDH session key padded to 40 octets in total,
@@ -122,7 +124,7 @@ class EcdhLongPaddingTest extends OpenPGPTestCase
     ): PublicKeyEncryptedSessionKey {
         $keyPacket = $key->toPublic()->getEncryptionKeyPacket();
         $material = $keyPacket->getKeyMaterial();
-        self::assertInstanceOf(ECDHPublicKeyMaterial::class, $material);
+        self::assertInstanceOf(EcDhPublicKeyMaterial::class, $material);
 
         $recipient = substr($material->getQ()->toBytes(), 1);
         $ephemeralSecret = random_bytes(32);
@@ -165,7 +167,7 @@ class EcdhLongPaddingTest extends OpenPGPTestCase
         if ($whole) {
             $padded = str_repeat(chr($paddedLength), $paddedLength);
         }
-        $wrapped = (new AesKeyWrapper(KekSize::from($kekSize)))->wrap(
+        $wrapped = KeyWrapper::AesKeyWrapper(KekSize::from($kekSize))->wrap(
             $kek,
             $padded,
         );

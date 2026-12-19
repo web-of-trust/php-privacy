@@ -3,6 +3,7 @@
 namespace OpenPGP\Tests\Key;
 
 use OpenPGP\Common\Config;
+use OpenPGP\Contracts\Packet\{KeyPacketInterface, SecretKeyPacketInterface};
 use OpenPGP\Enum\{Ecc, HashAlgorithm, KeyType, SignatureType, SymmetricAlgorithm};
 use OpenPGP\Key\PublicKey;
 use OpenPGP\OpenPGP;
@@ -15,7 +16,6 @@ use OpenPGP\Packet\Signature\{
     KeyFlags,
     PreferredSymmetricAlgorithms,
 };
-use OpenPGP\Type\{KeyPacketInterface, SecretKeyPacketInterface};
 use OpenPGP\Tests\OpenPGPTestCase;
 
 /**

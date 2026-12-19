@@ -2,6 +2,7 @@
 
 namespace OpenPGP\Tests\Message;
 
+use OpenPGP\Contracts\Key\PrivateKeyInterface;
 use OpenPGP\Enum\{
     Ecc,
     HashAlgorithm,
@@ -17,7 +18,6 @@ use OpenPGP\OpenPGP;
 use OpenPGP\Packet\{PacketList, Signature};
 use OpenPGP\Packet\Signature\{KeyFlags, PreferredSymmetricAlgorithms};
 use OpenPGP\Tests\OpenPGPTestCase;
-use OpenPGP\Type\PrivateKeyInterface;
 
 /**
  * Testcase class for a recipient that prefers ciphers that must not be
