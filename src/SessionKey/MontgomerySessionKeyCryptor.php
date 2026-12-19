@@ -9,11 +9,11 @@
 namespace OpenPGP\SessionKey;
 
 use OpenPGP\Common\Helper;
-use OpenPGP\Contracts\KeyMaterial\HasEcPrivateKey;
-use OpenPGP\Contracts\KeyMaterial\HasEcPublicKey;
-use OpenPGP\Contracts\KeyMaterial\KeyMaterial;
-use OpenPGP\Contracts\Packet\SecretKeyPacket;
-use OpenPGP\Contracts\SessionKey\SessionKeyCryptor;
+use OpenPGP\Contracts\KeyMaterial\HasEcPrivateKeyInterface;
+use OpenPGP\Contracts\KeyMaterial\HasEcPublicKeyInterface;
+use OpenPGP\Contracts\KeyMaterial\KeyMaterialInterface;
+use OpenPGP\Contracts\Packet\SecretKeyPacketInterface;
+use OpenPGP\Contracts\SessionKey\SessionKeyCryptorInterface;
 use OpenPGP\Enum\MontgomeryCurve;
 use OpenPGP\Enum\SymmetricAlgorithm;
 use phpseclib4\Crypt\DH;
@@ -28,7 +28,7 @@ use phpseclib4\Crypt\PublicKey;
  * @category SessionKey
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
-class MontgomerySessionKeyCryptor implements SessionKeyCryptor
+class MontgomerySessionKeyCryptor implements SessionKeyCryptorInterface
 {
     /**
      * Constructor
@@ -101,17 +101,17 @@ class MontgomerySessionKeyCryptor implements SessionKeyCryptor
      * Produce cryptor by encrypting session key
      *
      * @param string $sessionKey
-     * @param KeyMaterial $keyMaterial
+     * @param KeyMaterialInterface $keyMaterial
      * @param SymmetricAlgorithm $symmetric - only for a v3 PKESK packet
      * @return self
      */
     public static function encryptSessionKey(
         #[\SensitiveParameter] string $sessionKey,
-        KeyMaterial $keyMaterial,
+        KeyMaterialInterface $keyMaterial,
         ?SymmetricAlgorithm $symmetric = null,
     ): self {
         $publicMaterial = $keyMaterial->getPublicMaterial();
-        if ($publicMaterial instanceof HasEcPublicKey) {
+        if ($publicMaterial instanceof HasEcPublicKeyInterface) {
             $ecPublicKey = $publicMaterial->getEcPublicKey(); 
             $publicCurve = $ecPublicKey->getCurve();
             switch ($publicCurve) {
@@ -225,7 +225,7 @@ class MontgomerySessionKeyCryptor implements SessionKeyCryptor
      * {@inheritdoc}
      */
     public function decryptSessionKey(
-        SecretKeyPacket $secretKey,
+        SecretKeyPacketInterface $secretKey,
     ): string {
         if ($this->symmetricOctet !== null) {
             throw new \InvalidArgumentException(
@@ -234,7 +234,7 @@ class MontgomerySessionKeyCryptor implements SessionKeyCryptor
             );
         }
         $keyMaterial = $secretKey->getKeyMaterial();
-        if ($keyMaterial instanceof HasEcPrivateKey) {
+        if ($keyMaterial instanceof HasEcPrivateKeyInterface) {
             return $this->decrypt($keyMaterial->getEcPrivateKey());
         }
         throw new \InvalidArgumentException(

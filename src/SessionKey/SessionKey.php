@@ -9,7 +9,7 @@
 namespace OpenPGP\SessionKey;
 
 use OpenPGP\Common\Helper;
-use OpenPGP\Contracts\SessionKey\SessionKey as SessionKeyInterface;
+use OpenPGP\Contracts\SessionKey\SessionKeyInterface;
 use OpenPGP\Enum\AeadAlgorithm;
 use OpenPGP\Enum\SymmetricAlgorithm;
 

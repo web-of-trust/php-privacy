@@ -9,10 +9,11 @@
 namespace OpenPGP\SessionKey;
 
 use OpenPGP\Common\Helper;
-use OpenPGP\Contracts\Packet\SecretKeyPacket;
-use OpenPGP\Contracts\SessionKey\SessionKeyCryptor;
-use OpenPGP\KeyMaterial\RsaPublicKeyMaterial;
-use OpenPGP\KeyMaterial\RsaSecretKeyMaterial;
+use OpenPGP\Contracts\Packet\SecretKeyPacketInterface;
+use OpenPGP\Contracts\SessionKey\SessionKeyCryptorInterface;
+use OpenPGP\KeyMaterial\KeyMaterialInterface;
+use OpenPGP\KeyMaterial\RsaPublicKeyMaterialInterface;
+use OpenPGP\KeyMaterial\RsaSecretKeyMaterialInterface;
 use phpseclib4\Crypt\RSA;
 use phpseclib4\Crypt\RSA\PrivateKey;
 use phpseclib4\Crypt\RSA\PublicKey;
@@ -25,7 +26,7 @@ use phpseclib4\Math\BigInteger;
  * @category SessionKey
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
-class RsaSessionKeyCryptor implements SessionKeyCryptor
+class RsaSessionKeyCryptor implements SessionKeyCryptorInterface
 {
     /**
      * Constructor
@@ -50,15 +51,15 @@ class RsaSessionKeyCryptor implements SessionKeyCryptor
      * Produce cryptor by encrypting session key
      *
      * @param string $sessionKey
-     * @param KeyMaterial $KeyMaterial
+     * @param KeyMaterialInterface $KeyMaterial
      * @return self
      */
     public static function encryptSessionKey(
         string $sessionKey,
-        KeyMaterial $KeyMaterial,
+        KeyMaterialInterface $KeyMaterial,
     ): self {
         $publicMaterial = $keyMaterial->getPublicMaterial();
-        if ($publicMaterial instanceof RsaPublicKeyMaterial) {
+        if ($publicMaterial instanceof RsaPublicKeyMaterialInterface) {
             $publicKey = $publicMaterial->getPublicKey(); 
             $encrypted = $publicKey
                 ->withPadding(RSA::ENCRYPTION_PKCS1)
@@ -74,7 +75,7 @@ class RsaSessionKeyCryptor implements SessionKeyCryptor
      * {@inheritdoc}
      */
     public function decryptSessionKey(
-        SecretKeyPacket $secretKey,
+        SecretKeyPacketInterface $secretKey,
     ): string {
         if (
             $secretKey->getLength() <
@@ -85,7 +86,7 @@ class RsaSessionKeyCryptor implements SessionKeyCryptor
             );
         }
         $keyMaterial = $secretKey->getKeyMaterial();
-        if ($keyMaterial instanceof RsaSecretKeyMaterial) {
+        if ($keyMaterial instanceof RsaSecretKeyMaterialInterface) {
             return $this->decrypt($keyMaterial->getPrivateKey());
         }
         throw new \InvalidArgumentException(

@@ -8,13 +8,13 @@
 
 namespace OpenPGP\SessionKey;
 
-use OpenPGP\Contracts\SessionKey\SessionKeyCryptor;
-use OpenPGP\Contracts\KeyMaterial\HasDecapsulationKey;
-use OpenPGP\Contracts\KeyMaterial\HasEncapsulationKey;
-use OpenPGP\Contracts\KeyMaterial\HasEcPrivateKey;
-use OpenPGP\Contracts\KeyMaterial\HasEcPublicKey;
-use OpenPGP\Contracts\KeyMaterial\KeyMaterial;
-use OpenPGP\Contracts\Packet\SecretKeyPacket;
+use OpenPGP\Contracts\SessionKey\SessionKeyCryptorInterface;
+use OpenPGP\Contracts\KeyMaterial\HasDecapsulationKeyInterface;
+use OpenPGP\Contracts\KeyMaterial\HasEncapsulationKeyInterface;
+use OpenPGP\Contracts\KeyMaterial\HasEcPrivateKeyInterface;
+use OpenPGP\Contracts\KeyMaterial\HasEcPublicKeyInterface;
+use OpenPGP\Contracts\KeyMaterial\KeyMaterialInterface;
+use OpenPGP\Contracts\Packet\SecretKeyPacketInterface;
 use OpenPGP\Enum\HashAlgorithm;
 use OpenPGP\Enum\HashAlgorithm;
 use OpenPGP\Enum\KeyAlgorithm;
@@ -30,7 +30,7 @@ use ParagonIE\PQCrypto\Compat;
  * @category SessionKey
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
-class MlKemSessionKeyCryptor implements SessionKeyCryptor
+class MlKemSessionKeyCryptor implements SessionKeyCryptorInterface
 {
     private const string DOM_SEP = "OpenPGPCompositeKDFv1";
 
@@ -117,24 +117,24 @@ class MlKemSessionKeyCryptor implements SessionKeyCryptor
      * Produce cryptor by encrypting session key
      *
      * @param string $sessionKey
-     * @param KeyMaterial $keyPacket
+     * @param KeyMaterialInterface $keyPacket
      * @param SymmetricAlgorithm $symmetric - only for a v3 PKESK packet
      * @return self
      */
     public static function encryptSessionKey(
         string $sessionKey,
-        KeyMaterial $keyMaterial,
+        KeyMaterialInterface $keyMaterial,
         ?SymmetricAlgorithm $symmetric = null,
     ): self {
         $publicMaterial = $keyMaterial->getPublicMaterial();
         if (
-            $publicMaterial instanceof HasEncapsulationKey &&
-            $publicMaterial instanceof HasEcPublicKey
+            $publicMaterial instanceof HasEncapsulationKeyInterface &&
+            $publicMaterial instanceof HasEcPublicKeyInterface
         ) {
             $ccPublicKey = $publicMaterial->getEcPublicKey();
             $curveName = $ccPublicKey->getCurve();
             $curve = constant(MontgomeryCurve::class . "::" . $curveName);
-            [$ecCipher, $sharedSecret] = MontgomerySessionKeyCryptor::generateEphemeral(
+            [$ecCipher, $sharedSecret] = MontgomerySessionKeyCryptorInterface::generateEphemeral(
                 $ccPublicKey
             );
             ['sharedKey' => $mlkemKeyShare, 'ciphertext' => $mlKemCipher] = match ($curve) {
@@ -241,7 +241,7 @@ class MlKemSessionKeyCryptor implements SessionKeyCryptor
      * {@inheritdoc}
      */
     public function decryptSessionKey(
-        SecretKeyPacket $secretKey,
+        SecretKeyPacketInterface $secretKey,
     ): string {
         if ($this->symmetricOctet !== null) {
             throw new \InvalidArgumentException(
@@ -255,20 +255,20 @@ class MlKemSessionKeyCryptor implements SessionKeyCryptor
     /**
      * Decrypt session key by using secret key packet
      *
-     * @param SecretKeyPacket $secretKey
+     * @param SecretKeyPacketInterface $secretKey
      * @return string
      */
-    private function decrypt(SecretKeyPacket $secretKey): string
+    private function decrypt(SecretKeyPacketInterface $secretKey): string
     {
         $keyMaterial = $secretKey->getKeyMaterial();
         if (
-            $keyMaterial instanceof HasDecapsulationKey &&
-            $keyMaterial instanceof HasEcPrivateKey
+            $keyMaterial instanceof HasDecapsulationKeyInterface &&
+            $keyMaterial instanceof HasEcPrivateKeyInterface
         ) {
             $ecPrivatekey = $keyMaterial->getEcPrivatekey();
             $curveName = $ecPrivatekey->getCurve();
             $curve = constant(MontgomeryCurve::class . "::" . $curveName);
-            $eccKeyShare = MontgomerySessionKeyCryptor::computeSecret(
+            $eccKeyShare = MontgomerySessionKeyCryptorInterface::computeSecret(
                 $ecPrivatekey, $this->ecCipher
             );
             $mlkemKeyShare = match ($curve) {

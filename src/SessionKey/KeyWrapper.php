@@ -8,7 +8,7 @@
 
 namespace OpenPGP\Packet\Key;
 
-use OpenPGP\Contracts\SessionKey\KeyWrapper as KeyWrapperInterface;
+use OpenPGP\Contracts\SessionKey\KeyWrapperInterface;
 use OpenPGP\Enum\KekSize;
 use phpseclib4\Crypt\Common\BlockCipher;
 

@@ -9,9 +9,9 @@
 namespace OpenPGP\SessionKey;
 
 use OpenPGP\Common\Helper;
-use OpenPGP\Contracts\Packet\KeyPacket;
-use OpenPGP\Contracts\Packet\SecretKeyPacket;
-use OpenPGP\Contracts\SessionKey\SessionKeyCryptor;
+use OpenPGP\Contracts\Packet\KeyPacketInterface;
+use OpenPGP\Contracts\Packet\SecretKeyPacketInterface;
+use OpenPGP\Contracts\SessionKey\SessionKeyCryptorInterface;
 use OpenPGP\Enum\EcAlgorithm;
 use OpenPGP\Enum\HashAlgorithm;
 use OpenPGP\Enum\KeyAlgorithm;
@@ -34,7 +34,7 @@ use phpseclib4\Math\BigInteger;
  * @category SessionKey
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
-class EcDhSessionKeyCryptor implements SessionKeyCryptor
+class EcDhSessionKeyCryptor implements SessionKeyCryptorInterface
 {
     private const string ANONYMOUS_SENDER = "Anonymous Sender    ";
     private const int PKCS5_BLOCK_SIZE = 8;
@@ -69,12 +69,12 @@ class EcDhSessionKeyCryptor implements SessionKeyCryptor
      * Produce cryptor by encrypting session key
      *
      * @param string $sessionKey
-     * @param KeyPacket $keyPacket
+     * @param KeyPacketInterface $keyPacket
      * @return self
      */
     public static function encryptSessionKey(
         #[\SensitiveParameter] string $sessionKey,
-        KeyPacket $keyPacket,
+        KeyPacketInterface $keyPacket,
     ): self {
         $keyMaterial = $keyPacket->getPublicKey()->getKeyMaterial();
         if ($keyMaterial instanceof EcDhPublicKeyMaterial) {
@@ -160,7 +160,7 @@ class EcDhSessionKeyCryptor implements SessionKeyCryptor
      * {@inheritdoc}
      */
     public function decryptSessionKey(
-        SecretKeyPacket $secretKey,
+        SecretKeyPacketInterface $secretKey,
     ): string {
         return $this->decrypt($secretKey);
     }
@@ -168,10 +168,10 @@ class EcDhSessionKeyCryptor implements SessionKeyCryptor
     /**
      * Decrypt session key by using secret key material
      *
-     * @param SecretKeyPacket $secretKey
+     * @param SecretKeyPacketInterface $secretKey
      * @return string
      */
-    protected function decrypt(SecretKeyPacket $secretKey): string
+    protected function decrypt(SecretKeyPacketInterface $secretKey): string
     {
         $keyMaterial = $secretKey->getKeyMaterial();
         $publicMaterial = $keyMaterial?->getPublicMaterial();
