@@ -18,7 +18,7 @@ use phpseclib4\Crypt\RSA\PrivateKey;
  * @category   KeyMaterial
  * @author     Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
-interface HasRsaPrivateKey extends HasRsaPublicKey
+interface HasRsaPrivateKey extends HasPrivateKey, HasRsaPublicKey
 {
     /**
      * Get phpseclib4 RSA private key

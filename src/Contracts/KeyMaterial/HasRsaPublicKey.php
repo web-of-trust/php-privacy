@@ -18,12 +18,12 @@ use phpseclib4\Crypt\RSA\PublicKey;
  * @category   KeyMaterial
  * @author     Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
-interface HasRsaPublicKey
+interface HasRsaPublicKey extends HasPublicKey
 {
     /**
      * Get phpseclib4 RSA public key
      *
      * @return PublicKey
      */
-    function getEcPublicKey(): PublicKey;
+    function getRsaPublicKey(): PublicKey;
 }

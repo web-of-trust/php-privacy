@@ -18,7 +18,7 @@ use phpseclib4\Crypt\EC\PrivateKey;
  * @category   KeyMaterial
  * @author     Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
-interface HasEcPrivateKey extends HasEcPublicKey
+interface HasEcPrivateKey extends HasPrivateKey, HasEcPublicKey
 {
     /**
      * Get phpseclib4 EC private key
