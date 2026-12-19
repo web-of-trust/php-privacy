@@ -15,8 +15,8 @@ digital signatures, compression, and key management.
 * PHP 8.5.x or later,
 * [phpseclib4](https://github.com/phpseclib/phpseclib) library provides cryptography algorithms,
 * [Argon2](https://github.com/P-H-C/phc-winner-argon2) for Argon2 string-to-key,
-* [pqcrypto-compat](https://github.com/paragonie/pqcrypto_compat) for ML-DSA, ML-KEM Post-Quantum Cryptography,
-* (optional) [ext-pqcrypto](https://github.com/paragonie/ext-pqcrypto) for SLH-DSA Post-Quantum Cryptography (Stateless Hash-Based Signatures),
+* [pqcrypto-compat](https://github.com/paragonie/pqcrypto_compat) for ML-DSA, SLH-DSA, ML-KEM Post-Quantum Cryptography,
+* (optional) [ext-pqcrypto](https://github.com/paragonie/ext-pqcrypto) for better Post-Quantum Cryptography performance,
 * (optional) the FFI extension and libargon2, for Argon2 string-to-key where
   the `argon2` program cannot be used (see below),
 * (optional) PHPUnit to run tests,
