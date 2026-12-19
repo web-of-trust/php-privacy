@@ -34,7 +34,7 @@ final class OpenPGP
      * @param int $keyExpiry
      * @param bool $signOnly
      * @param DateTimeInterface $time
-     * @return Type\PrivateKeyInterface
+     * @return Contracts\Key\PrivateKeyInterface
      */
      public static function generateKey(
         array $userIDs,
@@ -45,7 +45,7 @@ final class OpenPGP
         int $keyExpiry = 0,
         bool $signOnly = false,
         ?DateTimeInterface $time = null
-    ): Type\PrivateKeyInterface
+    ): Contracts\Key\PrivateKeyInterface
     {
         return Key\PrivateKey::generate(
             $userIDs,
@@ -65,11 +65,11 @@ final class OpenPGP
      *
      * @param string $keyData
      * @param bool $armored
-     * @return Type\PrivateKeyInterface
+     * @return Contracts\Key\PrivateKeyInterface
      */
     public static function readPrivateKey(
         #[\SensitiveParameter] string $keyData, bool $armored = true
-    ): Type\PrivateKeyInterface
+    ): Contracts\Key\PrivateKeyInterface
     {
         return $armored ?
             Key\PrivateKey::fromArmored($keyData) :
@@ -82,11 +82,11 @@ final class OpenPGP
      *
      * @param string $keyData
      * @param bool $armored
-     * @return Type\KeyInterface
+     * @return Contracts\Key\KeyInterface
      */
     public static function readPublicKey(
         string $keyData, bool $armored = true
-    ): Type\KeyInterface
+    ): Contracts\Key\KeyInterface
     {
         return $armored ?
             Key\PublicKey::fromArmored($keyData) :
@@ -123,18 +123,18 @@ final class OpenPGP
      * Lock a private key with the given passphrase.
      * The private key must be decrypted.
      *
-     * @param Type\PrivateKeyInterface $privateKey
+     * @param Contracts\Key\PrivateKeyInterface $privateKey
      * @param string $passphrase
      * @param array $subkeyPassphrases
      * @param Enum\SymmetricAlgorithm $symmetric
-     * @return Type\PrivateKeyInterface
+     * @return Contracts\Key\PrivateKeyInterface
      */
     public static function encryptPrivateKey(
-        Type\PrivateKeyInterface $privateKey,
+        Contracts\Key\PrivateKeyInterface $privateKey,
         #[\SensitiveParameter] string $passphrase,
         #[\SensitiveParameter] array $subkeyPassphrases = [],
         ?Enum\SymmetricAlgorithm $symmetric = null
-    ): Type\PrivateKeyInterface
+    ): Contracts\Key\PrivateKeyInterface
     {
         return $privateKey->encrypt(
             $passphrase,
@@ -150,14 +150,14 @@ final class OpenPGP
      * @param string $passphrase
      * @param array $subkeyPassphrases
      * @param bool $armored
-     * @return Type\PrivateKeyInterface
+     * @return Contracts\Key\PrivateKeyInterface
      */
     public static function decryptPrivateKey(
         #[\SensitiveParameter] string $keyData,
         #[\SensitiveParameter] string $passphrase,
         #[\SensitiveParameter] array $subkeyPassphrases = [],
         bool $armored = true
-    ): Type\PrivateKeyInterface
+    ): Contracts\Key\PrivateKeyInterface
     {
         return self::readPrivateKey($keyData, $armored)->decrypt(
             $passphrase, $subkeyPassphrases
@@ -168,16 +168,16 @@ final class OpenPGP
      * Certify an OpenPGP key by a private key.
      * Return clone of the key object with the new certification added.
      *
-     * @param Type\PrivateKeyInterface $privateKey
-     * @param Type\KeyInterface $key
+     * @param Contracts\Key\PrivateKeyInterface $privateKey
+     * @param Contracts\Key\KeyInterface $key
      * @param DateTimeInterface $time
-     * @return Type\KeyInterface
+     * @return Contracts\Key\KeyInterface
      */
     public static function certifyKey(
-        Type\PrivateKeyInterface $privateKey,
-        Type\KeyInterface $key,
+        Contracts\Key\PrivateKeyInterface $privateKey,
+        Contracts\Key\KeyInterface $key,
         ?DateTimeInterface $time = null
-    ): Type\KeyInterface
+    ): Contracts\Key\KeyInterface
     {
         return $privateKey->certifyKey($key, $time);
     }
@@ -186,20 +186,20 @@ final class OpenPGP
      * Revoke an OpenPGP key by a private key.
      * Return clone of the key object with the new revocation signature added.
      *
-     * @param Type\PrivateKeyInterface $privateKey
-     * @param Type\KeyInterface $key
+     * @param Contracts\Key\PrivateKeyInterface $privateKey
+     * @param Contracts\Key\KeyInterface $key
      * @param string $revocationReason
      * @param Enum\RevocationReasonTag $reasonTag
      * @param DateTimeInterface $time
-     * @return Type\KeyInterface
+     * @return Contracts\Key\KeyInterface
      */
     public static function revokeKey(
-        Type\PrivateKeyInterface $privateKey,
-        Type\KeyInterface $key,
+        Contracts\Key\PrivateKeyInterface $privateKey,
+        Contracts\Key\KeyInterface $key,
         string $revocationReason = "",
         ?Enum\RevocationReasonTag $reasonTag = null,
         ?DateTimeInterface $time = null
-    ): Type\KeyInterface
+    ): Contracts\Key\KeyInterface
     {
         return $privateKey->revokeKey(
             $key, $revocationReason, $reasonTag, $time
@@ -212,11 +212,11 @@ final class OpenPGP
      *
      * @param string $signatureData
      * @param bool $armored
-     * @return Type\SignatureInterface
+     * @return Contracts\Message\SignatureInterface
      */
     public static function readSignature(
         string $signatureData, bool $armored = true
-    ): Type\SignatureInterface
+    ): Contracts\Message\SignatureInterface
     {
         return $armored ?
             Message\Signature::fromArmored($signatureData) :
@@ -228,11 +228,11 @@ final class OpenPGP
      * Return a signed message object.
      *
      * @param string $messageData
-     * @return Type\SignedMessageInterface
+     * @return Contracts\Message\SignedMessageInterface
      */
     public static function readSignedMessage(
         string $messageData
-    ): Type\SignedMessageInterface
+    ): Contracts\Message\SignedMessageInterface
     {
         return Message\SignedMessage::fromArmored($messageData);
     }
@@ -243,11 +243,11 @@ final class OpenPGP
      *
      * @param string $messageData
      * @param bool $armored
-     * @return Type\EncryptedMessageInterface
+     * @return Contracts\Message\EncryptedMessageInterface
      */
     public static function readEncryptedMessage(
         string $messageData, bool $armored = true
-    ): Type\EncryptedMessageInterface
+    ): Contracts\Message\EncryptedMessageInterface
     {
         return $armored ?
             Message\EncryptedMessage::fromArmored($messageData) :
@@ -260,11 +260,11 @@ final class OpenPGP
      *
      * @param string $messageData
      * @param bool $armored
-     * @return Type\LiteralMessageInterface
+     * @return Contracts\Message\LiteralMessageInterface
      */
     public static function readLiteralMessage(
         string $messageData, bool $armored = true
-    ): Type\LiteralMessageInterface
+    ): Contracts\Message\LiteralMessageInterface
     {
         return $armored ?
             Message\LiteralMessage::fromArmored($messageData) :
@@ -275,11 +275,11 @@ final class OpenPGP
      * Create new cleartext message object from text.
      *
      * @param string $text
-     * @return Type\CleartextMessageInterface
+     * @return Contracts\Message\CleartextMessageInterface
      */
     public static function createCleartextMessage(
         string $text
-    ): Type\CleartextMessageInterface
+    ): Contracts\Message\CleartextMessageInterface
     {
         return new Message\CleartextMessage($text);
     }
@@ -290,13 +290,13 @@ final class OpenPGP
      * @param string $literalData
      * @param string $filename
      * @param DateTimeInterface $time
-     * @return Type\LiteralMessageInterface
+     * @return Contracts\Message\LiteralMessageInterface
      */
     public static function createLiteralMessage(
         string $literalData,
         string $filename = "",
         ?DateTimeInterface $time = null
-    ): Type\LiteralMessageInterface
+    ): Contracts\Message\LiteralMessageInterface
     {
         return Message\LiteralMessage::fromLiteralData(
             $literalData, $filename, $time
@@ -310,17 +310,17 @@ final class OpenPGP
      * @param string $text
      * @param array $signingKeys
      * @param array $recipients
-     * @param Type\NotationDataInterface $notationData
+     * @param Contracts\Common\NotationDataInterface $notationData
      * @param DateTimeInterface $time
-     * @return Type\SignedMessageInterface
+     * @return Contracts\Message\SignedMessageInterface
      */
     public static function signCleartext(
         string $text,
         array $signingKeys,
         array $recipients = [],
-        ?Type\NotationDataInterface $notationData = null,
+        ?Contracts\Common\NotationDataInterface $notationData = null,
         ?DateTimeInterface $time = null
-    ): Type\SignedMessageInterface
+    ): Contracts\Message\SignedMessageInterface
     {
         return self::createCleartextMessage($text)->sign(
             $signingKeys, $recipients, $notationData, $time
@@ -333,17 +333,17 @@ final class OpenPGP
      * @param string $text
      * @param array $signingKeys
      * @param array $recipients
-     * @param Type\NotationDataInterface $notationData
+     * @param Contracts\Common\NotationDataInterface $notationData
      * @param DateTimeInterface $time
-     * @return Type\SignatureInterface
+     * @return Contracts\Message\SignatureInterface
      */
     public static function signDetachedCleartext(
         string $text,
         array $signingKeys,
         array $recipients = [],
-        ?Type\NotationDataInterface $notationData = null,
+        ?Contracts\Common\NotationDataInterface $notationData = null,
         ?DateTimeInterface $time = null
-    ): Type\SignatureInterface
+    ): Contracts\Message\SignatureInterface
     {
         return self::createCleartextMessage($text)->signDetached(
             $signingKeys, $recipients, $notationData, $time
@@ -353,20 +353,20 @@ final class OpenPGP
     /**
      * Sign a message & return signed literal message.
      *
-     * @param Type\LiteralMessageInterface $message
+     * @param Contracts\Message\LiteralMessageInterface $message
      * @param array $signingKeys
      * @param array $recipients
-     * @param Type\NotationDataInterface $notationData
+     * @param Contracts\Common\NotationDataInterface $notationData
      * @param DateTimeInterface $time
-     * @return Type\LiteralMessageInterface
+     * @return Contracts\Message\LiteralMessageInterface
      */
     public static function sign(
-        Type\LiteralMessageInterface $message,
+        Contracts\Message\LiteralMessageInterface $message,
         array $signingKeys,
         array $recipients = [],
-        ?Type\NotationDataInterface $notationData = null,
+        ?Contracts\Common\NotationDataInterface $notationData = null,
         ?DateTimeInterface $time = null
-    ): Type\LiteralMessageInterface
+    ): Contracts\Message\LiteralMessageInterface
     {
         return $message->sign(
             $signingKeys, $recipients, $notationData, $time
@@ -376,20 +376,20 @@ final class OpenPGP
     /**
      * Sign a message & return detached signature.
      *
-     * @param Type\LiteralMessageInterface $message
+     * @param Contracts\Message\LiteralMessageInterface $message
      * @param array $signingKeys
      * @param array $recipients
-     * @param Type\NotationDataInterface $notationData
+     * @param Contracts\Common\NotationDataInterface $notationData
      * @param DateTimeInterface $time
-     * @return Type\SignatureInterface
+     * @return Contracts\Message\SignatureInterface
      */
     public static function signDetached(
-        Type\LiteralMessageInterface $message,
+        Contracts\Message\LiteralMessageInterface $message,
         array $signingKeys,
         array $recipients = [],
-        ?Type\NotationDataInterface $notationData = null,
+        ?Contracts\Common\NotationDataInterface $notationData = null,
         ?DateTimeInterface $time = null
-    ): Type\SignatureInterface
+    ): Contracts\Message\SignatureInterface
     {
         return $message->signDetached(
             $signingKeys, $recipients, $notationData, $time
@@ -447,26 +447,26 @@ final class OpenPGP
      * At least one of `encryptionKeys`, `passwords`must be specified.
      * If signing keys are specified, those will be used to sign the message.
      *
-     * @param Type\LiteralMessageInterface $message
+     * @param Contracts\Message\LiteralMessageInterface $message
      * @param array $encryptionKeys
      * @param array $passwords
      * @param array $signingKeys
      * @param Enum\SymmetricAlgorithm $symmetric
      * @param Enum\CompressionAlgorithm $compression
-     * @param Type\NotationDataInterface $notationData
+     * @param Contracts\Common\NotationDataInterface $notationData
      * @param DateTimeInterface $time
-     * @return Type\EncryptedMessageInterface
+     * @return Contracts\Message\EncryptedMessageInterface
      */
     public static function encrypt(
-        Type\LiteralMessageInterface $message,
+        Contracts\Message\LiteralMessageInterface $message,
         array $encryptionKeys = [],
         #[\SensitiveParameter] array $passwords = [],
         array $signingKeys = [],
         ?Enum\SymmetricAlgorithm $symmetric = null,
         ?Enum\CompressionAlgorithm $compression = null,
-        ?Type\NotationDataInterface $notationData = null,
+        ?Contracts\Common\NotationDataInterface $notationData = null,
         ?DateTimeInterface $time = null
-    ): Type\EncryptedMessageInterface
+    ): Contracts\Message\EncryptedMessageInterface
     {
         return empty($signingKeys) ?
             $message->compress(
@@ -480,7 +480,7 @@ final class OpenPGP
                 $signingKeys,
                 array_filter(
                     $encryptionKeys,
-                    static fn ($key) => $key instanceof Type\KeyInterface
+                    static fn ($key) => $key instanceof Contracts\Key\KeyInterface
                 ),
                 $notationData,
                 $time
@@ -497,16 +497,16 @@ final class OpenPGP
      * Decrypt a message with the user's private keys, or passwords.
      * One of `decryptionKeys` or `passwords` must be specified.
      *
-     * @param Type\EncryptedMessageInterface $message
+     * @param Contracts\Message\EncryptedMessageInterface $message
      * @param array $decryptionKeys
      * @param array $passwords
-     * @return Type\LiteralMessageInterface
+     * @return Contracts\Message\LiteralMessageInterface
      */
     public static function decrypt(
-        Type\EncryptedMessageInterface $message,
+        Contracts\Message\EncryptedMessageInterface $message,
         array $decryptionKeys = [],
         #[\SensitiveParameter] array $passwords = []
-    ): Type\LiteralMessageInterface
+    ): Contracts\Message\LiteralMessageInterface
     {
         return $message->decrypt($decryptionKeys, $passwords);
     }
@@ -520,14 +520,14 @@ final class OpenPGP
      * @param array $decryptionKeys
      * @param array $passwords
      * @param bool $armored
-     * @return Type\LiteralMessageInterface
+     * @return Contracts\Message\LiteralMessageInterface
      */
     public static function decryptMessage(
         string $messageData,
         array $decryptionKeys = [],
         #[\SensitiveParameter] array $passwords = [],
         bool $armored = true
-    ): Type\LiteralMessageInterface
+    ): Contracts\Message\LiteralMessageInterface
     {
         return self::decrypt(
             self::readEncryptedMessage($messageData, $armored),
@@ -542,12 +542,12 @@ final class OpenPGP
      *
      * @param array $encryptionKeys
      * @param Enum\SymmetricAlgorithm $symmetric
-     * @return Type\SessionKeyInterface
+     * @return Contracts\SessionKey\SessionKeyInterface
      */
     public static function generateSessionKey(
         array $encryptionKeys,
         ?Enum\SymmetricAlgorithm $symmetric = null
-    ): Type\SessionKeyInterface
+    ): Contracts\SessionKey\SessionKeyInterface
     {
         return Message\LiteralMessage::generateSessionKey(
             $encryptionKeys,
@@ -558,16 +558,16 @@ final class OpenPGP
     /**
      * Encrypt a session key either with public keys, passwords, or both at once.
      *
-     * @param Type\SessionKeyInterface $sessionKey
+     * @param Contracts\SessionKey\SessionKeyInterface $sessionKey
      * @param array $encryptionKeys
      * @param array $passwords
-     * @return Type\PacketListInterface
+     * @return Contracts\Packet\PacketListInterface
      */
     public static function encryptSessionKey(
-        Type\SessionKeyInterface $sessionKey,
+        Contracts\SessionKey\SessionKeyInterface $sessionKey,
         array $encryptionKeys = [],
         #[\SensitiveParameter] array $passwords = []
-    ): Type\PacketListInterface
+    ): Contracts\Packet\PacketListInterface
     {
         return Message\LiteralMessage::encryptSessionKey(
             $sessionKey, $encryptionKeys, $passwords
@@ -578,16 +578,16 @@ final class OpenPGP
      * Decrypt encrypted session keys.
      * Using private keys or passwords (not both).
      *
-     * @param Type\PacketListInterface $packetList
+     * @param Contracts\Packet\PacketListInterface $packetList
      * @param array $decryptionKeys
      * @param array $passwords
-     * @return Type\SessionKeyInterface
+     * @return Contracts\SessionKey\SessionKeyInterface
      */
     public static function decryptSessionKey(
-        Type\PacketListInterface $packetList,
+        Contracts\Packet\PacketListInterface $packetList,
         array $decryptionKeys = [],
         #[\SensitiveParameter] array $passwords = []
-    ): Type\SessionKeyInterface
+    ): Contracts\SessionKey\SessionKeyInterface
     {
         return Message\EncryptedMessage::decryptSessionKey(
             $packetList, $decryptionKeys, $passwords
