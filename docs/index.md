@@ -44,12 +44,14 @@ Read the pages in this order:
 
 1. [Installation](installation.md)
 2. [Configuration](configuration.md): every setting, its default and when to change it.
-3. [Key management](key-managerment.md)
-4. [Cleartext signing](cleartext-singing.md)
-5. [Message signing & encryption](message-sign-encrypt.md)
-6. [Reading messages from others](reading-messages-from-others.md):
+3. [Alice and Bob](alice-and-bob.md): the basic words, and seven short
+  scripts from generating keys to refusing a broken message.
+4. [Key management](key-managerment.md)
+5. [Cleartext signing](cleartext-singing.md)
+6. [Message signing & encryption](message-sign-encrypt.md)
+7. [Reading messages from others](reading-messages-from-others.md):
   the limits on compressed data and on the shape of a message,
   and how to catch the exception they throw.
-7. [SOP command line interface](sop.md): `bin/php-privacy-sop`, its subcommands and exit codes.
+8. [SOP command line interface](sop.md): `bin/php-privacy-sop`, its subcommands and exit codes.
 
 Runnable scripts are in [examples](../examples/README.md).

@@ -417,3 +417,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - Skip unusable certificates of a bundle in sop encrypt
 - Read secret keys whose primary key is public
 - Remove the bin/sop wrapper
+
+## 2.3.3 - released 2026-12-30
+[Full Changelog](https://github.com/web-of-trust/php-privacy/compare/2.3.2...2.3.3)
+- Update the docs for the recent fixes
+- Add the Alice and Bob example chain

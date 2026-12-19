@@ -41,15 +41,36 @@ memory of the server: the decompressed data is held in memory.
 Both limits count while the data is decompressed, so the library stops as soon
 as a limit is passed, without decompressing the rest.
 
+## Checks without a setting
+
+Two checks have no setting and are always on:
+
+- A cleartext signed message may carry only the `Hash` armor header before
+  the text (RFC 9580, section 7.1). `OpenPGP::readSignedMessage()` refuses
+  any other header there with an `UnexpectedValueException`: "Only the Hash
+  armor header is permitted in a cleartext signed message."
+- In a version 6 signature or PKESK packet, every MPI must have the bit count
+  of its value and no leading zero octet (RFC 9580, section 3.2). A packet
+  that breaks this is skipped when a message is read, like a packet of an
+  unknown version: such a signature does not verify, and such a session key
+  packet is not used.
+
 ## Catching it
 
-Every check above throws a `RuntimeException`, and so do a wrong password or
-key ("Session key decryption failed.") and a failed integrity check
-("Modification detected.", "Authentication tag mismatch!"). The first line
-of the exception message names the reason; further lines may follow.
+Except for the skipped packets, every check above throws a
+`RuntimeException`, and so does a failed decryption in most cases. With
+passwords only, a wrong password usually gives "Session key decryption
+failed."; a failed integrity check gives "Modification detected." or
+"Authentication tag mismatch!". With a private key, every failure of the
+session key and of the integrity check gives the same "Decryption failed.",
+so that they cannot be told apart (RFC 9580, section 13.5). The first line of
+the exception message names the reason; further lines may follow.
 
-Malformed input that none of these checks covers can end in other exceptions
-or in PHP errors, so code that reads messages from others also catches
+A wrong password can also end in another exception: with the default
+settings, a few in a hundred tries give a `LengthException` ("Key of size
+... does not fit ...") or "Modification detected.". Malformed input that none
+of these checks covers can end in other exceptions or in PHP errors as well,
+so code that reads messages from others also catches
 `\Throwable` around the whole read:
 
 ```php

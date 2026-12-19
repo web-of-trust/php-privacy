@@ -89,7 +89,7 @@ The exit codes follow section 8 of the draft. `bin/php-privacy-sop` uses these:
 | 0 | OK | success |
 | 1 | UNSPECIFIED_FAILURE | mbstring or the Composer autoloader missing, encryption failed |
 | 3 | NO_SIGNATURE | no valid signature (`verify`, `inline-verify`) |
-| 17 | CERT_CANNOT_ENCRYPT | a certificate has no usable encryption key |
+| 17 | CERT_CANNOT_ENCRYPT | a CERTS input holds no certificate that can encrypt (revoked, expired or without an encryption key); unusable certificates of a bundle are skipped |
 | 19 | MISSING_ARG | a required argument is missing |
 | 23 | INCOMPLETE_VERIFICATION | `--verifications-out` without `--verify-with`, or the other way round |
 | 29 | CANNOT_DECRYPT | no key, password or session key decrypts the message |

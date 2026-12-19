@@ -100,6 +100,17 @@ $publicKey = OpenPGP::readPublicKey($armoredPublicKey);
 $privateKey = OpenPGP::decryptPrivateKey($armoredPrivateKey, PASSPHRASE);
 ```
 
+### Keys without the secret primary key
+
+A secret key may come without the secret part of its primary key, for example
+when the primary key is kept offline and only the subkeys are used day to day
+(RFC 9580, section 10.2). `OpenPGP::readPrivateKey()` and
+`OpenPGP::decryptPrivateKey()` read such a key if at least one subkey holds
+secret key material. It signs with a signing subkey and decrypts with its
+encryption subkeys. Certifying, adding user IDs or subkeys and revoking need
+the secret primary key; for these, `getSecretKeyPacket()` throws a
+`RuntimeException`: "The primary key holds no secret key material."
+
 ### Certify a key
 
 Certify a key by using the private key:
