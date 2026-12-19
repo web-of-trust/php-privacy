@@ -10,9 +10,11 @@ namespace OpenPGP\Message;
 
 use DateTimeInterface;
 use OpenPGP\Common\Armor;
-use OpenPGP\Enum\{ArmorType, HashAlgorithm};
+use OpenPGP\Contracts\Message\SignatureInterface;
+use OpenPGP\Contracts\Message\SignedMessageInterface;
+use OpenPGP\Enum\ArmorType;
+use OpenPGP\Enum\HashAlgorithm;
 use OpenPGP\Packet\PacketList;
-use OpenPGP\Type\{SignatureInterface, SignedMessageInterface};
 
 /**
  * OpenPGP signed message class

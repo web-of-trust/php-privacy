@@ -8,14 +8,15 @@
 
 namespace OpenPGP\Message;
 
-use OpenPGP\Packet\{CompressedData, Marker, OnePassSignature, Padding};
-use OpenPGP\Type\{
-    EncryptedDataPacketInterface,
-    EncryptedSessionKeyInterface,
-    LiteralDataInterface,
-    PacketListInterface,
-    SignaturePacketInterface,
-};
+use OpenPGP\Contracts\Packet\EncryptedDataPacketInterface;
+use OpenPGP\Contracts\Packet\LiteralDataInterface;
+use OpenPGP\Contracts\Packet\PacketListInterface;
+use OpenPGP\Contracts\Packet\SignaturePacketInterface;
+use OpenPGP\Contracts\SessionKey\EncryptedSessionKeyInterface;
+use OpenPGP\Packet\CompressedData;
+use OpenPGP\Packet\Marker;
+use OpenPGP\Packet\OnePassSignature;
+use OpenPGP\Packet\Padding;
 
 /**
  * The grammar of an OpenPGP message (RFC 9580, section 10.3).

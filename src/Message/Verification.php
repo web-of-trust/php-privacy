@@ -8,7 +8,8 @@
 
 namespace OpenPGP\Message;
 
-use OpenPGP\Type\{SignaturePacketInterface, VerificationInterface};
+use OpenPGP\Contracts\Packet\SignaturePacketInterface;
+use OpenPGP\Contracts\Message\VerificationInterface;
 use phpseclib4\Common\Functions\Strings;
 
 /**
@@ -23,27 +24,27 @@ class Verification implements VerificationInterface
     /**
      * Constructor
      *
-     * @param string $keyID
+     * @param string $keyId
      * @param SignaturePacketInterface $signaturePacket
      * @param bool $isVerified
      * @param string $verificationError
-     * @param array $userIDs
+     * @param array $userIds
      * @return self
      */
     public function __construct(
-        private readonly string $keyID,
+        private readonly string $keyId,
         private readonly SignaturePacketInterface $signaturePacket,
         private readonly bool $isVerified = false,
         private readonly string $verificationError = "",
-        private readonly array $userIDs = [],
+        private readonly array $userIds = [],
     ) {}
 
     /**
      * {@inheritdoc}
      */
-    public function getKeyID(bool $toHex = false): string
+    public function getKeyId(bool $toHex = false): string
     {
-        return $toHex ? Strings::bin2hex($this->keyID) : $this->keyID;
+        return $toHex ? Strings::bin2hex($this->keyId) : $this->keyId;
     }
 
     /**
@@ -73,8 +74,8 @@ class Verification implements VerificationInterface
     /**
      * {@inheritdoc}
      */
-    public function getUserIDs(): array
+    public function getUserIds(): array
     {
-        return $this->userIDs;
+        return $this->userIds;
     }
 }

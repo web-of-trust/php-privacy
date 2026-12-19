@@ -25,12 +25,12 @@ interface SignatureInterface extends
     ArmorableInterface, PacketContainerInterface
 {
     /**
-     * Get signing key IDs
+     * Get signing key Ids
      *
      * @param bool $toHex
      * @return array
      */
-    function getSigningKeyIDs(bool $toHex = false): array;
+    function getSigningKeyIds(bool $toHex = false): array;
 
     /**
      * Get verification errors

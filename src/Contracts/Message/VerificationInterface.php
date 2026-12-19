@@ -50,7 +50,7 @@ interface VerificationInterface
     function isVerified(): bool;
 
     /**
-     * Get verification user IDs
+     * Get verification user Ids
      *
      * @return array
      */

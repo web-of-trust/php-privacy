@@ -8,25 +8,22 @@
 
 namespace OpenPGP\Message;
 
-use OpenPGP\Common\{Armor, Config};
+use OpenPGP\Common\Armor;
+use OpenPGP\Common\Config;
+use OpenPGP\Contracts\Key\PrivateKeyInterface;
+use OpenPGP\Contracts\Message\EncryptedMessageInterface;
+use OpenPGP\Contracts\Message\LiteralMessageInterface;
+use OpenPGP\Contracts\Packet\EncryptedDataPacketInterface;
+use OpenPGP\Contracts\Packet\PacketListInterface;
+use OpenPGP\Contracts\SessionKey\EncryptedSessionKeyInterface;
+use OpenPGP\Contracts\SessionKey\SessionKeyInterface;
 use OpenPGP\Enum\ArmorType;
-use OpenPGP\Packet\{
-    Marker,
-    PacketList,
-    Padding,
-    PublicKeyEncryptedSessionKey,
-    SymEncryptedIntegrityProtectedData,
-    SymmetricKeyEncryptedSessionKey,
-};
-use OpenPGP\Type\{
-    EncryptedDataPacketInterface,
-    EncryptedMessageInterface,
-    EncryptedSessionKeyInterface,
-    LiteralMessageInterface,
-    PacketListInterface,
-    PrivateKeyInterface,
-    SessionKeyInterface,
-};
+use OpenPGP\Packet\Marker;
+use OpenPGP\Packet\PacketList;
+use OpenPGP\Packet\Padding;
+use OpenPGP\Packet\PublicKeyEncryptedSessionKey;
+use OpenPGP\Packet\SymEncryptedIntegrityProtectedData;
+use OpenPGP\Packet\SymmetricKeyEncryptedSessionKey;
 
 /**
  * OpenPGP encrypted message class
@@ -150,12 +147,12 @@ class EncryptedMessage extends AbstractMessage implements
                 // A key ID of zeros names no recipient (RFC 9580, section
                 // 5.1.8); each decryption key of the right algorithm is tried.
                 $anyRecipient =
-                    $pkesk->getKeyID() ===
-                    str_repeat("\x00", strlen($pkesk->getKeyID()));
+                    $pkesk->getKeyId() ===
+                    str_repeat("\x00", strlen($pkesk->getKeyId()));
                 foreach ($decryptionKeys as $key) {
                     foreach (
                         $key->getDecryptionKeyPackets(
-                            $anyRecipient ? "" : $pkesk->getKeyID(),
+                            $anyRecipient ? "" : $pkesk->getKeyId(),
                         )
                         as $keyPacket
                     ) {
@@ -164,8 +161,8 @@ class EncryptedMessage extends AbstractMessage implements
                                 $keyPacket->getKeyAlgorithm() &&
                             ($anyRecipient ||
                                 hash_equals(
-                                    $pkesk->getKeyID(),
-                                    $keyPacket->getKeyID(),
+                                    $pkesk->getKeyId(),
+                                    $keyPacket->getKeyId(),
                                 ))
                         ) {
                             try {

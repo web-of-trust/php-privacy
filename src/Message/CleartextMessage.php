@@ -10,16 +10,15 @@ namespace OpenPGP\Message;
 
 use DateTimeInterface;
 use OpenPGP\Common\Helper;
+use OpenPGP\Contracts\Common\NotationDataInterface;
+use OpenPGP\Contracts\Key\PrivateKeyInterface;
+use OpenPGP\Contracts\Message\CleartextMessageInterface;
+use OpenPGP\Contracts\Message\SignatureInterface;
+use OpenPGP\Contracts\Message\SignedMessageInterface;
 use OpenPGP\Key\AbstractKey;
-use OpenPGP\Packet\{LiteralData, PacketList};
+use OpenPGP\Packet\LiteralData;
+use OpenPGP\Packet\PacketList;
 use OpenPGP\Packet\Signature as SignaturePacket;
-use OpenPGP\Type\{
-    CleartextMessageInterface,
-    NotationDataInterface,
-    PrivateKeyInterface,
-    SignatureInterface,
-    SignedMessageInterface,
-};
 
 /**
  * Cleartext message class
@@ -103,7 +102,7 @@ class CleartextMessage implements CleartextMessageInterface
             // would not verify.
             if ($key->toPublic()->isRevoked(time: $time)) {
                 throw new \InvalidArgumentException(
-                    "Signing key {$key->getKeyID(true)} is revoked.",
+                    "Signing key {$key->getKeyId(true)} is revoked.",
                 );
             }
             if (
@@ -113,7 +112,7 @@ class CleartextMessage implements CleartextMessageInterface
                 )
             ) {
                 throw new \InvalidArgumentException(
-                    "Signing key {$key->getKeyID(true)} is expired.",
+                    "Signing key {$key->getKeyId(true)} is expired.",
                 );
             }
         }

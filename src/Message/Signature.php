@@ -9,20 +9,24 @@
 namespace OpenPGP\Message;
 
 use DateTimeInterface;
-use OpenPGP\Common\{Armor, Config, Helper};
+use OpenPGP\Common\Armor;
+use OpenPGP\Common\Config;
+use OpenPGP\Common\Helper;
+use OpenPGP\Contracts\Key\KeyInterface;
+use OpenPGP\Contracts\Key\UserInterface;
+use OpenPGP\Contracts\Message\CleartextMessageInterface;
+use OpenPGP\Contracts\Message\SignatureInterface;
+use OpenPGP\Contracts\Packet\KeyPacketInterface;
+use OpenPGP\Contracts\Packet\LiteralDataInterface;
+use OpenPGP\Contracts\Packet\PacketListInterface;
+use OpenPGP\Contracts\Packet\SignaturePacketInterface;
+use OpenPGP\Enum\ArmorType;
+use OpenPGP\Enum\KeyAlgorithm;
+use OpenPGP\Enum\RevocationReasonTag;
+use OpenPGP\Enum\SignatureType;
 use OpenPGP\Key\AbstractKey;
-use OpenPGP\Enum\{ArmorType, KeyAlgorithm, RevocationReasonTag, SignatureType};
-use OpenPGP\Packet\{LiteralData, PacketList};
-use OpenPGP\Type\{
-    CleartextMessageInterface,
-    KeyInterface,
-    KeyPacketInterface,
-    LiteralDataInterface,
-    PacketListInterface,
-    SignatureInterface,
-    SignaturePacketInterface,
-    UserInterface,
-};
+use OpenPGP\Packet\LiteralData;
+use OpenPGP\Packet\PacketList;
 
 /**
  * Signature class
@@ -87,10 +91,10 @@ class Signature implements SignatureInterface
     /**
      * {@inheritdoc}
      */
-    public function getSigningKeyIDs(bool $toHex = false): array
+    public function getSigningKeyIds(bool $toHex = false): array
     {
         return array_map(
-            static fn($packet) => $packet->getIssuerKeyID($toHex),
+            static fn($packet) => $packet->getIssuerKeyId($toHex),
             $this->getPackets(),
         );
     }
@@ -161,21 +165,21 @@ class Signature implements SignatureInterface
                     // The signature may name more than one issuer
                     // (RFC 9580, sections 5.2.3.12 and 5.2.3.35); the key
                     // is looked up by each of them.
-                    $keyIDs =
+                    $keyIds =
                         $packet instanceof \OpenPGP\Packet\Signature &&
-                        !empty($packet->getIssuerKeyIDs())
-                            ? $packet->getIssuerKeyIDs()
-                            : [$packet->getIssuerKeyID()];
+                        !empty($packet->getIssuerKeyIds())
+                            ? $packet->getIssuerKeyIds()
+                            : [$packet->getIssuerKeyId()];
                     // If more than one of them names a signing key of
                     // this certificate, the one that carries the
                     // signature is taken.
                     $lastError = null;
-                    foreach ($keyIDs as $keyID) {
+                    foreach ($keyIds as $keyId) {
                         try {
                             $candidate = $key
                                 ->toPublic()
                                 ->getSigningKeyPacket(
-                                    $keyID,
+                                    $keyId,
                                     $packet->getCreationTime() ?? $time,
                                 );
                         } catch (\Throwable $e) {
@@ -184,7 +188,7 @@ class Signature implements SignatureInterface
                         }
                         $keyPacket ??= $candidate;
                         if (
-                            count($keyIDs) > 1 &&
+                            count($keyIds) > 1 &&
                             self::carries($packet, $candidate, $literalData, $time)
                         ) {
                             $keyPacket = $candidate;
@@ -229,8 +233,8 @@ class Signature implements SignatureInterface
                         // and 5.2.3.31).
                         if (
                             hash_equals(
-                                $keyPacket->getKeyID(),
-                                $key->toPublic()->getKeyID(),
+                                $keyPacket->getKeyId(),
+                                $key->toPublic()->getKeyId(),
                             )
                         ) {
                             self::assertValidAt(
@@ -261,15 +265,15 @@ class Signature implements SignatureInterface
                     }
 
                     $verifications[] = new Verification(
-                        $keyPacket->getKeyID(),
+                        $keyPacket->getKeyId(),
                         $packet,
                         $isVerified,
                         $verificationError,
                         array_map(
-                            static fn($user) => $user->getUserID(),
+                            static fn($user) => $user->getUserId(),
                             array_filter(
                                 $key->getUsers(),
-                                static fn($user) => !empty($user->getUserID()),
+                                static fn($user) => !empty($user->getUserId()),
                             ),
                         ),
                     );
@@ -280,7 +284,7 @@ class Signature implements SignatureInterface
                 // not verified, so a caller that walks the results sees
                 // every signature.
                 $verifications[] = new Verification(
-                    $packet->getIssuerKeyID(),
+                    $packet->getIssuerKeyId(),
                     $packet,
                     false,
                     "No verification key found for the signature.",
@@ -371,7 +375,7 @@ class Signature implements SignatureInterface
             return;
         }
         foreach ($key->getUsers() as $user) {
-            $userBytes = $keyBytes . $user->getUserIDPacket()->getSignBytes();
+            $userBytes = $keyBytes . $user->getUserIdPacket()->getSignBytes();
             $revoked = false;
             foreach ($user->getRevocationCertifications() as $signature) {
                 if ($holds($signature, $userBytes)) {

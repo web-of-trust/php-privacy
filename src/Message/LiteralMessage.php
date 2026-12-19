@@ -9,41 +9,37 @@
 namespace OpenPGP\Message;
 
 use DateTimeInterface;
-use OpenPGP\Common\{Armor, Config, Helper};
-use OpenPGP\Enum\{
-    AeadAlgorithm,
-    ArmorType,
-    CompressionAlgorithm,
-    EncryptionKeySelection,
-    LiteralFormat,
-    SymmetricAlgorithm,
-};
-use OpenPGP\Packet\Signature as SignaturePacket;
-use OpenPGP\Packet\{
-    CompressedData,
-    OnePassSignature,
-    LiteralData,
-    PacketList,
-    Padding,
-    PublicKeyEncryptedSessionKey,
-    SymEncryptedIntegrityProtectedData,
-    SymmetricKeyEncryptedSessionKey,
-};
+use OpenPGP\Common\Armor;
+use OpenPGP\Common\Config;
+use OpenPGP\Common\Helper;
+use OpenPGP\Contracts\Common\NotationDataInterface;
+use OpenPGP\Contracts\Key\KeyInterface;
+use OpenPGP\Contracts\Key\PrivateKeyInterface;
+use OpenPGP\Contracts\Message\EncryptedMessageInterface;
+use OpenPGP\Contracts\Message\LiteralMessageInterface;
+use OpenPGP\Contracts\Message\SignatureInterface;
+use OpenPGP\Contracts\Message\SignedMessageInterface;
+use OpenPGP\Contracts\Packet\LiteralDataInterface;
+use OpenPGP\Contracts\Packet\PacketListInterface;
+use OpenPGP\Contracts\Packet\SignaturePacketInterface;
+use OpenPGP\Contracts\SessionKey\SessionKeyInterface;
+use OpenPGP\Enum\AeadAlgorithm;
+use OpenPGP\Enum\ArmorType;
+use OpenPGP\Enum\CompressionAlgorithm;
+use OpenPGP\Enum\EncryptionKeySelection;
+use OpenPGP\Enum\LiteralFormat;
+use OpenPGP\Enum\SymmetricAlgorithm;
 use OpenPGP\Key\AbstractKey;
-use OpenPGP\Packet\Key\SessionKey;
-use OpenPGP\Type\{
-    EncryptedMessageInterface,
-    KeyInterface,
-    LiteralDataInterface,
-    LiteralMessageInterface,
-    NotationDataInterface,
-    PacketListInterface,
-    PrivateKeyInterface,
-    SessionKeyInterface,
-    SignatureInterface,
-    SignaturePacketInterface,
-    SignedMessageInterface,
-};
+use OpenPGP\Packet\CompressedData;
+use OpenPGP\Packet\OnePassSignature;
+use OpenPGP\Packet\LiteralData;
+use OpenPGP\Packet\PacketList;
+use OpenPGP\Packet\Padding;
+use OpenPGP\Packet\PublicKeyEncryptedSessionKey;
+use OpenPGP\Packet\Signature as SignaturePacket;
+use OpenPGP\Packet\SymEncryptedIntegrityProtectedData;
+use OpenPGP\Packet\SymmetricKeyEncryptedSessionKey;
+use OpenPGP\SessionKey\SessionKey;
 
 /**
  * OpenPGP literal message class
@@ -414,7 +410,7 @@ class LiteralMessage extends AbstractMessage implements
             // would not verify.
             if ($key->toPublic()->isRevoked(time: $time)) {
                 throw new \InvalidArgumentException(
-                    "Signing key {$key->getKeyID(true)} is revoked.",
+                    "Signing key {$key->getKeyId(true)} is revoked.",
                 );
             }
             if (
@@ -424,7 +420,7 @@ class LiteralMessage extends AbstractMessage implements
                 )
             ) {
                 throw new \InvalidArgumentException(
-                    "Signing key {$key->getKeyID(true)} is expired.",
+                    "Signing key {$key->getKeyId(true)} is expired.",
                 );
             }
         }
@@ -490,7 +486,7 @@ class LiteralMessage extends AbstractMessage implements
             // (RFC 9580, section 5.2.3.31).
             if ($key->toPublic()->isRevoked()) {
                 throw new \InvalidArgumentException(
-                    "Encryption key {$key->getKeyID(true)} is revoked.",
+                    "Encryption key {$key->getKeyId(true)} is revoked.",
                 );
             }
             // An expired key is not to be used
@@ -501,7 +497,7 @@ class LiteralMessage extends AbstractMessage implements
                 )
             ) {
                 throw new \InvalidArgumentException(
-                    "Encryption key {$key->getKeyID(true)} is expired.",
+                    "Encryption key {$key->getKeyId(true)} is expired.",
                 );
             }
         }

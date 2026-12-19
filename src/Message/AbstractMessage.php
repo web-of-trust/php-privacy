@@ -9,12 +9,10 @@
 namespace OpenPGP\Message;
 
 use OpenPGP\Common\Armor;
+use OpenPGP\Contracts\Common\ArmorableInterface;
+use OpenPGP\Contracts\Packet\PacketContainerInterface;
+use OpenPGP\Contracts\Packet\PacketListInterface;
 use OpenPGP\Enum\ArmorType;
-use OpenPGP\Type\{
-    ArmorableInterface,
-    PacketContainerInterface,
-    PacketListInterface,
-};
 
 /**
  * OpenPGP abstract message class
