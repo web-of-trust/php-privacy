@@ -11,7 +11,7 @@ namespace OpenPGP\Contracts\KeyMaterial;
 use phpseclib4\Crypt\EC\PublicKey;
 
 /**
- * Has EC public key interface
+ * Has phpseclib4 EC public key interface
  *
  * @package    OpenPGP
  * @subpackage Contracts
@@ -21,13 +21,14 @@ use phpseclib4\Crypt\EC\PublicKey;
 interface HasEcPublicKey
 {
     /**
-     * Get ec algorithm
+     * Get EC algorithm
      *
      * @return EcAlgorithm
      */
     function getEcAlgorithm(): EcAlgorithm;
+
     /**
-     * Get EC public key
+     * Get phpseclib4 EC public key
      *
      * @return PublicKey
      */

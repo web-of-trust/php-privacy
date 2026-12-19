@@ -9,33 +9,17 @@
 namespace OpenPGP\Contracts\KeyMaterial;
 
 use OpenPGP\Enum\HashAlgorithm;
-use phpseclib4\Crypt\Common\PrivateKey;
-use phpseclib4\Crypt\Common\PublicKey;
 
 /**
- * Secret key material interface
+ * Signing key material interface
  *
  * @package    OpenPGP
  * @subpackage Contracts
  * @category   KeyMaterial
  * @author     Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
-interface SecretKeyMaterial extends KeyMaterial
+interface SigningKeyMaterial
 {
-    /**
-     * Get phpseclib4 private key
-     *
-     * @return PrivateKey
-     */
-    function getPrivateKey(): PrivateKey;
-
-    /**
-     * Get phpseclib4 public key
-     *
-     * @return PublicKey
-     */
-    function getPublicKey(): PublicKey;
-
     /**
      * Sign a message and return signature
      *
@@ -45,4 +29,3 @@ interface SecretKeyMaterial extends KeyMaterial
      */
     function sign(HashAlgorithm $hash, string $message): string;
 }
-

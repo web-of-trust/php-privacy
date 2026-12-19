@@ -8,32 +8,22 @@
 
 namespace OpenPGP\Contracts\KeyMaterial;
 
-use OpenPGP\Enum\HashAlgorithm;
 use ParagonIE\PQCrypto\SigningKeyInterface;
 
 /**
- * ML-DSA secret key material interface
+ * Has PQ signing key interface
  *
  * @package    OpenPGP
  * @subpackage Contracts
  * @category   KeyMaterial
  * @author     Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
-interface MlDsaSecretKeyMaterial extends KeyMaterial
+interface HasSigningKey extends HasVerificationKey
 {
     /**
-     * Get ML-DSA signing key
+     * Get PQ signing key
      *
      * @return SigningKeyInterface
      */
     function getSigningKey(): SigningKeyInterface;
-
-    /**
-     * Sign a message and return signature
-     *
-     * @param HashAlgorithm $hash
-     * @param string $message
-     * @return string
-     */
-    function sign(HashAlgorithm $hash, string $message): string;
 }

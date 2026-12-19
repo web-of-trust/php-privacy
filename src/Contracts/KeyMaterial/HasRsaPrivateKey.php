@@ -8,29 +8,22 @@
 
 namespace OpenPGP\Contracts\KeyMaterial;
 
-use OpenPGP\Enum\HashAlgorithm;
+use phpseclib4\Crypt\RSA\PrivateKey;
 
 /**
- * Public key material interface
+ * Has phpseclib4 RSA private key interface
  *
  * @package    OpenPGP
  * @subpackage Contracts
  * @category   KeyMaterial
  * @author     Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
-interface PublicKeyMaterial extends KeyMaterial
+interface HasRsaPrivateKey extends HasRsaPublicKey
 {
     /**
-     * Verify a signature with message
+     * Get phpseclib4 RSA private key
      *
-     * @param HashAlgorithm $hash
-     * @param string $message
-     * @param string $signature
-     * @return bool
+     * @return PrivateKey
      */
-    function verify(
-        HashAlgorithm $hash,
-        string $message,
-        string $signature,
-    ): bool;
+    function getRsaPrivateKey(): PrivateKey;
 }

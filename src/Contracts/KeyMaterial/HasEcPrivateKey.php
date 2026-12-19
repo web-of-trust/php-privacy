@@ -11,17 +11,17 @@ namespace OpenPGP\Contracts\KeyMaterial;
 use phpseclib4\Crypt\EC\PrivateKey;
 
 /**
- * Has EC private key interface
+ * Has phpseclib4 EC private key interface
  *
  * @package    OpenPGP
  * @subpackage Contracts
  * @category   KeyMaterial
  * @author     Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
-interface HasEcPrivateKey
+interface HasEcPrivateKey extends HasEcPublicKey
 {
     /**
-     * Get EC private key
+     * Get phpseclib4 EC private key
      *
      * @return PrivateKey
      */

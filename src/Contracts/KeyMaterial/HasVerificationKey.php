@@ -8,37 +8,22 @@
 
 namespace OpenPGP\Contracts\KeyMaterial;
 
-use OpenPGP\Enum\HashAlgorithm;
 use ParagonIE\PQCrypto\VerificationKeyInterface;
 
 /**
- * ML-DSA public key material interface
+ * Has PQ verification key interface
  *
  * @package    OpenPGP
  * @subpackage Contracts
  * @category   KeyMaterial
  * @author     Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
-interface MlDsaPublicKeyMaterial extends KeyMaterial
+interface HasVerificationKey
 {
     /**
-     * Get ML-DSA verification key
+     * Get PQ verification key
      *
      * @return VerificationKeyInterface
      */
     function getVerificationKey(): VerificationKeyInterface;
-
-    /**
-     * Verify a signature with message
-     *
-     * @param HashAlgorithm $hash
-     * @param string $message
-     * @param string $signature
-     * @return bool
-     */
-    function verify(
-        HashAlgorithm $hash,
-        string $message,
-        string $signature,
-    ): bool;
 }
