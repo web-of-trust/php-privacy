@@ -21,6 +21,14 @@ use OpenPGP\Enum\PacketTag;
 interface Packet extends \Stringable
 {
     /**
+     * Read packet data from byte string
+     *
+     * @param string $bytes
+     * @return self
+     */
+    static function fromBytes(string $bytes): self;
+
+    /**
      * Get packet tag
      *
      * @return PacketTag
