@@ -71,9 +71,7 @@ class UserId extends AbstractPacket implements UserIdPacket
     }
 
     /**
-     * Get user ID
-     *
-     * @return string
+     * {@inheritdoc}
      */
     public function getUserID(): string
     {
@@ -81,9 +79,7 @@ class UserId extends AbstractPacket implements UserIdPacket
     }
 
     /**
-     * Get name
-     *
-     * @return string
+     * {@inheritdoc}
      */
     public function getName(): string
     {
@@ -91,9 +87,7 @@ class UserId extends AbstractPacket implements UserIdPacket
     }
 
     /**
-     * Get email
-     *
-     * @return string
+     * {@inheritdoc}
      */
     public function getEmail(): string
     {
@@ -101,9 +95,7 @@ class UserId extends AbstractPacket implements UserIdPacket
     }
 
     /**
-     * Get comment
-     *
-     * @return string
+     * {@inheritdoc}
      */
     public function getComment(): string
     {

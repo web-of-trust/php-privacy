@@ -127,6 +127,7 @@ class SecretSubkey extends SecretKey implements SubkeyPacket
     /**
      * {@inheritdoc}
      */
+    #[\Override]
     public function encrypt(
         #[\SensitiveParameter] string $passphrase,
         SymmetricAlgorithm $symmetric = SymmetricAlgorithm::Aes256,
@@ -158,6 +159,7 @@ class SecretSubkey extends SecretKey implements SubkeyPacket
     /**
      * {@inheritdoc}
      */
+    #[\Override]
     public function decrypt(#[\SensitiveParameter] string $passphrase): self
     {
         if ($this->isDecrypted()) {

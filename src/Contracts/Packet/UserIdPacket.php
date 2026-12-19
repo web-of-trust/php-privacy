@@ -16,4 +16,32 @@ namespace OpenPGP\Contracts\Packet;
  * @category   Packet
  * @author     Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
-interface UserIDPacket extends ForSigning, Packet {}
+interface UserIDPacket extends ForSigning, Packet {
+    /**
+     * Get user ID
+     *
+     * @return string
+     */
+    function getUserID(): string;
+
+    /**
+     * Get user name
+     *
+     * @return string
+     */
+    function getName(): string;
+
+    /**
+     * Get user email
+     *
+     * @return string
+     */
+    function getEmail(): string;
+
+    /**
+     * Get user comment
+     *
+     * @return string
+     */
+    function getComment(): string;
+}
