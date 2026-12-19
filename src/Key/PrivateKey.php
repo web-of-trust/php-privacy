@@ -103,7 +103,7 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
      * @param string $passphrase
      * @param KeyType $type
      * @param RsaKeySize $rsaKeySize
-     * @param EcAlgorithm $curve
+     * @param EcAlgorithm $ecAlgorithm
      * @param int $keyExpiry
      * @param bool $signOnly
      * @param DateTimeInterface $time
@@ -114,7 +114,7 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
         #[\SensitiveParameter] string $passphrase,
         KeyType $type = KeyType::Curve25519,
         RsaKeySize $rsaKeySize = RsaKeySize::Normal,
-        EcAlgorithm $curve = EcAlgorithm::Secp521r1,
+        EcAlgorithm $ecAlgorithm = EcAlgorithm::Secp521r1,
         int $keyExpiry = 0,
         bool $signOnly = false,
         ?DateTimeInterface $time = null,
@@ -124,17 +124,17 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
                 "UserIds and passphrase are required for key generation.",
             );
         }
-        $subkeyCurve = $curve;
+        $subkeyEcAlgorithm = $ecAlgorithm;
         switch ($type) {
             case KeyType::Rsa:
                 $keyAlgorithm = KeyAlgorithm::RsaEncryptSign;
                 $subkeyAlgorithm = KeyAlgorithm::RsaEncryptSign;
                 break;
             case KeyType::EcAlgorithm:
-                if ($curve === EcAlgorithm::Ed25519 || $curve === EcAlgorithm::Curve25519) {
+                if ($ecAlgorithm === EcAlgorithm::Ed25519 || $ecAlgorithm === EcAlgorithm::Curve25519) {
                     $keyAlgorithm = KeyAlgorithm::EdDsaLegacy;
-                    $curve = EcAlgorithm::Ed25519;
-                    $subkeyCurve = EcAlgorithm::Curve25519;
+                    $ecAlgorithm = EcAlgorithm::Ed25519;
+                    $subkeyEcAlgorithm = EcAlgorithm::Curve25519;
                 } else {
                     $keyAlgorithm = KeyAlgorithm::EcDsa;
                 }
@@ -174,66 +174,21 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
                 break;
         }
 
-        $secretKey = SecretKey::generate(
-            $keyAlgorithm,
-            $rsaKeySize,
-            $curve,
-            $time,
-        );
-
-        $v6Key = $secretKey->getVersion() === 6;
-        $aead =
-            $v6Key && Config::aeadProtect() ? Config::getPreferredAead() : null;
-        $secretKey = $secretKey->encrypt(
-            $passphrase,
-            Config::getPreferredSymmetric(),
-            $aead,
-        );
-
-        $packets = [$secretKey];
-        if ($v6Key) {
-            // Wrap secret key with direct key signature
-            $packets[] = Signature::createDirectKeySignature(
-                $secretKey,
-                $keyExpiry,
-                $time,
-            );
+        $generator = new KeyGenerator();
+        $generator->withPassphrase($passphrase)
+            ->withKeyAlgorithm($keyAlgorithm)
+            ->withRsaKeySize($rsaKeySize)
+            ->withEcAlgorithm($ecAlgorithm)
+            ->withKeyExpiry($keyExpiry);
+        foreach ($userIds as $userId) {
+            $generator->addUserId($userId);
         }
-
-        // Wrap user id with certificate signature
-        $index = 0;
-        foreach ($userIds as $userID) {
-            $packet = new UserId($userID);
-            $packets[] = $packet;
-            $packets[] = Signature::createSelfCertificate(
-                $secretKey,
-                $packet,
-                $index === 0,
-                $keyExpiry,
-                $time,
-            );
-            $index++;
-        }
-
         if (!$signOnly) {
-            $secretSubkey = SecretSubkey::generate(
-                $subkeyAlgorithm,
-                $rsaKeySize,
-                $subkeyCurve,
-                $time,
-            )->encrypt($passphrase, Config::getPreferredSymmetric(), $aead);
-            // Wrap secret subkey with binding signature
-            $packets[] = $secretSubkey;
-            $packets[] = Signature::createSubkeyBinding(
-                $secretKey,
-                $secretSubkey,
-                $keyExpiry,
-                false,
-                $time,
-            );
+            $generator->withSubkeyKeyAlgorithm($subkeyAlgorithm)
+                ->withSubkeyRsaKeySize($rsaKeySize)
+                ->withSubkeyEcAlgorithm($subkeyEcAlgorithm);
         }
-
-        return new self(new PacketList($packets));
+        return $generator->generate($signOnly, $time);
     }
 
     /**
@@ -474,8 +429,8 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
         }
 
         $userPackets = $this->getUserPackets();
-        foreach ($userIds as $userID) {
-            $packet = new UserId($userID);
+        foreach ($userIds as $userId) {
+            $packet = new UserId($userId);
             $userPackets = [
                 ...[
                     $packet,
@@ -579,14 +534,14 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
      * {@inheritdoc}
      */
     public function revokeUser(
-        string $userID,
+        string $userId,
         string $revocationReason = "",
         ?RevocationReasonTag $reasonTag = null,
         ?DateTimeInterface $time = null,
     ): self {
         $users = $this->getUsers();
         foreach ($users as $key => $user) {
-            if (hash_equals($user->getUserId(), $userID)) {
+            if (hash_equals($user->getUserId(), $userId)) {
                 $users[$key] = $user->revokeBy(
                     $this,
                     $revocationReason,

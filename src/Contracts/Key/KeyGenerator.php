@@ -25,11 +25,18 @@ interface KeyGenerator
 {
     /**
      * Generate a new OpenPGP key pair.
+     * Support Rsa, Ecc, Curve25519. Curve448, MlDsa65Ed25519, MlDsa87Ed448,
+     * SlhDsaShake128s, SlhDsaShake128f & SlhDsaShake256s key types.
+     * The generated primary key will have signing capabilities.
+     * One subkey with encryption capabilities is also generated if `signOnly` is false.
      *
      * @param DateTimeInterface $keyAlgorithm
+     * @param bool $signOnly
      * @return PrivateKey
      */
-    function generate(?DateTimeInterface $time = null): PrivateKey;
+    function generate(
+        bool $signOnly = false, ?DateTimeInterface $time = null
+    ): PrivateKey;
 
     /**
      * With the specified key algorithm.
