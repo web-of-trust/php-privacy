@@ -7,47 +7,46 @@ use OpenPGP\Packet\SecretKey;
 use OpenPGP\Packet\Signature;
 use OpenPGP\Tests\OpenPGPTestCase;
 
-if (extension_loaded('pqcrypto')) {
-    /**
-     * Testcase class for Rfc-9980 SLH-DSA signature packets.
-     */
-    class Rfc9980SlhDsaSigningTest extends OpenPGPTestCase
-    {
-        const LITERAL_TEXT = "Testing\n";
+/**
+ * Testcase class for Rfc-9980 SLH-DSA signature packets.
+ */
+class Rfc9980SlhDsaSigningTest extends OpenPGPTestCase
+{
+    const LITERAL_TEXT = "Testing\n";
 
-        private static $slhDsaShake128sPublicKeyData = <<<EOT
+    private static $slhDsaShake128sPublicKeyData = <<<EOT
 Bmd0hYAgAAAAIEDwzRzYcsydjz8NHpNAFtG8tsnpacux8VtDhep9zYa6
 EOT;
 
-        private static $slhDsaShake128fPublicKeyData = <<<EOT
+    private static $slhDsaShake128fPublicKeyData = <<<EOT
 Bmd0hYAhAAAAIAD4AX00yR4RHuuMeOg1L1MaBl8qmNLOEXw3wq2VICnV
 EOT;
 
-        private static $slhDsaShake256sPublicKeyData = <<<EOT
+    private static $slhDsaShake256sPublicKeyData = <<<EOT
 Bmd0hYAiAAAAQCZvpiFm/Nt5byIwwCpCW1T1RqeSEWUwkMvEjzIoQepGEGaUnT26jjwOpYhXsY68
 lRFavd9+sDPx0pwcjSW/VBU=
 EOT;
 
-        private static $slhDsaShake128sSecretKeyData = <<<EOT
+    private static $slhDsaShake128sSecretKeyData = <<<EOT
 Bmd0hYAgAAAAIEDwzRzYcsydjz8NHpNAFtG8tsnpacux8VtDhep9zYa6AL9MtwBm4YVuaXujzoTM
 kfFXb9f5x4NsOprwzFx54PrdQPDNHNhyzJ2PPw0ek0AW0by2yelpy7HxW0OF6n3Nhro=
 EOT;
 
-        private static $slhDsaShake128fSecretKeyData = <<<EOT
+    private static $slhDsaShake128fSecretKeyData = <<<EOT
 Bmd0hYAhAAAAIAD4AX00yR4RHuuMeOg1L1MaBl8qmNLOEXw3wq2VICnVALlwQK0E4fvnSxD55lGA
 jNKSpLjIn6H6lk9lqeS2f6FfAPgBfTTJHhEe64x46DUvUxoGXyqY0s4RfDfCrZUgKdU=
 EOT;
 
-        private static $slhDsaShake256sSecretKeyData = <<<EOT
+    private static $slhDsaShake256sSecretKeyData = <<<EOT
 Bmd0hYAiAAAAQCZvpiFm/Nt5byIwwCpCW1T1RqeSEWUwkMvEjzIoQepGEGaUnT26jjwOpYhXsY68
 lRFavd9+sDPx0pwcjSW/VBUAEVcomZeIAEy444fUzfVN85y3Vy16th5Cf6aNYa9q2Fv/NhK2pmqe
 3Ynx3pMDRRmYpl7Q4c0JKNSi6kIChoII0SZvpiFm/Nt5byIwwCpCW1T1RqeSEWUwkMvEjzIoQepG
 EGaUnT26jjwOpYhXsY68lRFavd9+sDPx0pwcjSW/VBU=
 EOT;
 
-        public function testVerifySlhDsaShake128sSignature()
-        {
-            $signatureData = <<<EOT
+    public function testVerifySlhDsaShake128sSignature()
+    {
+        $signatureData = <<<EOT
 BgEgCAAAACkFgmgR5rkioQbu1NE/w2x45IJ2qTIzM5xN0jD9X29cW4LGPVwLXjYdkgAAAADcbxC1
 gq4vPQLkTMTeX6eHHnaBAr9eCinBMDLoxPW6X71O/A8jDlp9l47DlZWdOd3//50z5C5OvZrT5Lzx
 MnKJNgp58QPtjvyLyOVo8rtw3r5mMI5yPkN5URqJotDZrcAZTxuW1cKCeFeV7MR9cEuN4XtH/WvX
@@ -190,17 +189,17 @@ KVQL8NTX2yQpBKwR4hRuCxt5B5I7ePRw6tVy+IckioXikCu1IdXSlQgxy6wULkjVnQBEqys5KeAY
 2ZFOKBA=
 EOT;
 
-            $publicKey = PublicKey::fromBytes(
-                base64_decode(self::$slhDsaShake128sPublicKeyData)
-            );
-            $signature = Signature::fromBytes(base64_decode($signatureData));
-            $literalData = new LiteralData(self::LITERAL_TEXT);
-            $this->assertTrue($signature->verify($publicKey, $literalData->getSignBytes()));
-        }
+        $publicKey = PublicKey::fromBytes(
+            base64_decode(self::$slhDsaShake128sPublicKeyData)
+        );
+        $signature = Signature::fromBytes(base64_decode($signatureData));
+        $literalData = new LiteralData(self::LITERAL_TEXT);
+        $this->assertTrue($signature->verify($publicKey, $literalData->getSignBytes()));
+    }
 
-        public function testVerifySlhDsaShake128fSignature()
-        {
-            $signatureData = <<<EOT
+    public function testVerifySlhDsaShake128fSignature()
+    {
+        $signatureData = <<<EOT
 BgEhCAAAACkFgmgR5roioQbVTgMHAhFp97iL6yt246rQ4RS+Go+YLXTbqcpR0DU39AAAAAAcuBCX
 4PqyStwyCd6WZJ8MoPPEPhpWOh1DVR5qM3jZ5yhqBXnacQzicJSbcMH4cyaKz5JLfTKExCLd77wc
 fm4WNiF+BXLX6FykABggQiGN375QMZTO+43e1N8g7lt+aiWxg4jnquubAdLPqp/rVny8YvjeIk7s
@@ -505,17 +504,17 @@ XvYUlBXnkcU9r764qAC0KZCOTs8ydbgTvKR/Gas2hgMI/DPj9GwtRRmTTCSGd0JqdMISbvsek1dd
 QQ5Y
 EOT;
 
-            $publicKey = PublicKey::fromBytes(
-                base64_decode(self::$slhDsaShake128fPublicKeyData)
-            );
-            $signature = Signature::fromBytes(base64_decode($signatureData));
-            $literalData = new LiteralData(self::LITERAL_TEXT);
-            $this->assertTrue($signature->verify($publicKey, $literalData->getSignBytes()));
-        }
+        $publicKey = PublicKey::fromBytes(
+            base64_decode(self::$slhDsaShake128fPublicKeyData)
+        );
+        $signature = Signature::fromBytes(base64_decode($signatureData));
+        $literalData = new LiteralData(self::LITERAL_TEXT);
+        $this->assertTrue($signature->verify($publicKey, $literalData->getSignBytes()));
+    }
 
-        public function testVerifySlhDsaShake256sfSignature()
-        {
-            $signatureData = <<<EOT
+    public function testVerifySlhDsaShake256sfSignature()
+    {
+        $signatureData = <<<EOT
 BgEiCgAAACkFgmgR5r8ioQZy//hIY666Z/DR12kRcyR91CdTO51+52ARxvd/LOn6egAAAABXfSBU
 DwdmLNJ8AH3UOPWxKjrqUFUL3ArGwqT4eCLCiez5WVYTqMoiKhfWoJjKlXJ5fzi+QrOWVZ5IHpSt
 razUmm97BhAn3tDuSeqgmNpXLyzYntJIlxKr7r+5PeEwRP6ZPnIRzpHQ4aji3aQuQfllBDw8qEE8
@@ -1043,44 +1042,42 @@ iRbRdMb4/lOEZSwzpomIPjEMfsVWzTgEb+3V4E/X88/ZaYLQkU6xxDlibYyKanrNk42+nsprRzNi
 8Nz8IHwtIR5MsvdM
 EOT;
 
-            $publicKey = PublicKey::fromBytes(
-                base64_decode(self::$slhDsaShake256sPublicKeyData)
-            );
-            $signature = Signature::fromBytes(base64_decode($signatureData));
-            $literalData = new LiteralData(self::LITERAL_TEXT);
-            $this->assertTrue($signature->verify($publicKey, $literalData->getSignBytes()));
-        }
+        $publicKey = PublicKey::fromBytes(
+            base64_decode(self::$slhDsaShake256sPublicKeyData)
+        );
+        $signature = Signature::fromBytes(base64_decode($signatureData));
+        $literalData = new LiteralData(self::LITERAL_TEXT);
+        $this->assertTrue($signature->verify($publicKey, $literalData->getSignBytes()));
+    }
 
-        public function testSignAndVerifyWithSlhDsa()
-        {
-            $message = random_bytes(1024);
-            $keys = [
-                [
-                    self::$slhDsaShake128sSecretKeyData,
-                    self::$slhDsaShake128sPublicKeyData
-                ],
-                [
-                    self::$slhDsaShake128fSecretKeyData,
-                    self::$slhDsaShake128fPublicKeyData,
-                ],
-                [
-                    self::$slhDsaShake256sSecretKeyData,
-                    self::$slhDsaShake256sPublicKeyData,
-                ],
-            ];
-            foreach ($keys as [$secretKeyData, $publicKeyData]) {
-                $secretKey = SecretKey::fromBytes(
-                    base64_decode($secretKeyData)
-                );
-                $publicKey = PublicKey::fromBytes(base64_decode($publicKeyData));
-                $signature = Signature::createSignature(
-                    $secretKey,
-                    SignatureType::Standalone,
-                    $message
-                );
-                $this->assertTrue($signature->verify($publicKey, $message));
-            }
+    public function testSignAndVerifyWithSlhDsa()
+    {
+        $message = random_bytes(1024);
+        $keys = [
+            [
+                self::$slhDsaShake128sSecretKeyData,
+                self::$slhDsaShake128sPublicKeyData
+            ],
+            [
+                self::$slhDsaShake128fSecretKeyData,
+                self::$slhDsaShake128fPublicKeyData,
+            ],
+            [
+                self::$slhDsaShake256sSecretKeyData,
+                self::$slhDsaShake256sPublicKeyData,
+            ],
+        ];
+        foreach ($keys as [$secretKeyData, $publicKeyData]) {
+            $secretKey = SecretKey::fromBytes(
+                base64_decode($secretKeyData)
+            );
+            $publicKey = PublicKey::fromBytes(base64_decode($publicKeyData));
+            $signature = Signature::createSignature(
+                $secretKey,
+                SignatureType::Standalone,
+                $message
+            );
+            $this->assertTrue($signature->verify($publicKey, $message));
         }
     }
 }
-

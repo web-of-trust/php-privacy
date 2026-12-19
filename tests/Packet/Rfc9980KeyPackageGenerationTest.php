@@ -105,81 +105,73 @@ class Rfc9980KeyPackageGenerationTest extends OpenPGPTestCase
             $decryptedSecretKey->getFingerprint()
         );
     }
-}
 
-if (extension_loaded('pqcrypto')) {
-    /**
-     * Testcase class for rfc9980 SLH-DSA key package generation.
-     */
-    class Rfc9980SlhDsaKeyPackageGenerationTest extends OpenPGPTestCase
+    public function testGenerateSlhDsaShake128sKey()
     {
-        public function testGenerateSlhDsaShake128sKey()
-        {
-            $secretKey = SecretKey::generate(KeyAlgorithm::SlhDsaShake128s);
-            $this->assertFalse($secretKey->isEncrypted());
-            $this->assertTrue($secretKey->getKeyMaterial()->isValid());
-            $this->assertSame(6, $secretKey->getVersion());
+        $secretKey = SecretKey::generate(KeyAlgorithm::SlhDsaShake128s);
+        $this->assertFalse($secretKey->isEncrypted());
+        $this->assertTrue($secretKey->getKeyMaterial()->isValid());
+        $this->assertSame(6, $secretKey->getVersion());
 
-            $encryptedSecretKey = $secretKey->encrypt(
-                self::PASSPHRASE,
-                Config::getPreferredSymmetric(),
-                Config::getPreferredAead()
-            );
-            $this->assertTrue($encryptedSecretKey->isEncrypted());
+        $encryptedSecretKey = $secretKey->encrypt(
+            self::PASSPHRASE,
+            Config::getPreferredSymmetric(),
+            Config::getPreferredAead()
+        );
+        $this->assertTrue($encryptedSecretKey->isEncrypted());
 
-            $decryptedSecretKey = SecretKey::fromBytes(
-                $encryptedSecretKey->toBytes()
-            )->decrypt(self::PASSPHRASE);
-            $this->assertSame(
-                $encryptedSecretKey->getFingerprint(),
-                $decryptedSecretKey->getFingerprint()
-            );
-        }
+        $decryptedSecretKey = SecretKey::fromBytes(
+            $encryptedSecretKey->toBytes()
+        )->decrypt(self::PASSPHRASE);
+        $this->assertSame(
+            $encryptedSecretKey->getFingerprint(),
+            $decryptedSecretKey->getFingerprint()
+        );
+    }
 
-        public function testGenerateSlhDsaShake128fKey()
-        {
-            $secretKey = SecretKey::generate(KeyAlgorithm::SlhDsaShake128f);
-            $this->assertFalse($secretKey->isEncrypted());
-            $this->assertTrue($secretKey->getKeyMaterial()->isValid());
-            $this->assertSame(6, $secretKey->getVersion());
+    public function testGenerateSlhDsaShake128fKey()
+    {
+        $secretKey = SecretKey::generate(KeyAlgorithm::SlhDsaShake128f);
+        $this->assertFalse($secretKey->isEncrypted());
+        $this->assertTrue($secretKey->getKeyMaterial()->isValid());
+        $this->assertSame(6, $secretKey->getVersion());
 
-            $encryptedSecretKey = $secretKey->encrypt(
-                self::PASSPHRASE,
-                Config::getPreferredSymmetric(),
-                Config::getPreferredAead()
-            );
-            $this->assertTrue($encryptedSecretKey->isEncrypted());
+        $encryptedSecretKey = $secretKey->encrypt(
+            self::PASSPHRASE,
+            Config::getPreferredSymmetric(),
+            Config::getPreferredAead()
+        );
+        $this->assertTrue($encryptedSecretKey->isEncrypted());
 
-            $decryptedSecretKey = SecretKey::fromBytes(
-                $encryptedSecretKey->toBytes()
-            )->decrypt(self::PASSPHRASE);
-            $this->assertSame(
-                $encryptedSecretKey->getFingerprint(),
-                $decryptedSecretKey->getFingerprint()
-            );
-        }
+        $decryptedSecretKey = SecretKey::fromBytes(
+            $encryptedSecretKey->toBytes()
+        )->decrypt(self::PASSPHRASE);
+        $this->assertSame(
+            $encryptedSecretKey->getFingerprint(),
+            $decryptedSecretKey->getFingerprint()
+        );
+    }
 
-        public function testGenerateSlhDsaShake256sKey()
-        {
-            $secretKey = SecretKey::generate(KeyAlgorithm::SlhDsaShake256s);
-            $this->assertFalse($secretKey->isEncrypted());
-            $this->assertTrue($secretKey->getKeyMaterial()->isValid());
-            $this->assertSame(6, $secretKey->getVersion());
+    public function testGenerateSlhDsaShake256sKey()
+    {
+        $secretKey = SecretKey::generate(KeyAlgorithm::SlhDsaShake256s);
+        $this->assertFalse($secretKey->isEncrypted());
+        $this->assertTrue($secretKey->getKeyMaterial()->isValid());
+        $this->assertSame(6, $secretKey->getVersion());
 
-            $encryptedSecretKey = $secretKey->encrypt(
-                self::PASSPHRASE,
-                Config::getPreferredSymmetric(),
-                Config::getPreferredAead()
-            );
-            $this->assertTrue($encryptedSecretKey->isEncrypted());
+        $encryptedSecretKey = $secretKey->encrypt(
+            self::PASSPHRASE,
+            Config::getPreferredSymmetric(),
+            Config::getPreferredAead()
+        );
+        $this->assertTrue($encryptedSecretKey->isEncrypted());
 
-            $decryptedSecretKey = SecretKey::fromBytes(
-                $encryptedSecretKey->toBytes()
-            )->decrypt(self::PASSPHRASE);
-            $this->assertSame(
-                $encryptedSecretKey->getFingerprint(),
-                $decryptedSecretKey->getFingerprint()
-            );
-        }
+        $decryptedSecretKey = SecretKey::fromBytes(
+            $encryptedSecretKey->toBytes()
+        )->decrypt(self::PASSPHRASE);
+        $this->assertSame(
+            $encryptedSecretKey->getFingerprint(),
+            $decryptedSecretKey->getFingerprint()
+        );
     }
 }
