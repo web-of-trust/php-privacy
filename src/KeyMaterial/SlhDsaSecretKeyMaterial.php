@@ -52,8 +52,14 @@ class SlhDsaSecretKeyMaterial implements SecretKeyMaterial
         SlhDsaAlgorithm $algo,
         KeyMaterial $publicMaterial,
     ): self {
+        $slh = $algo->SLHDSA();
         return new self(
-            new SlhDsaPrivateKey($algo, substr($bytes, 0, $algo->secretSize())),
+            new SlhDsaPrivateKey(
+                $algo,
+                $slh->importSigningKey(
+                    substr($bytes, 0, $algo->secretSize())
+                )
+            ),
             $publicMaterial,
         );
     }

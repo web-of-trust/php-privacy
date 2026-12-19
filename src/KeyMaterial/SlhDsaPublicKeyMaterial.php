@@ -14,6 +14,7 @@ use OpenPGP\Cryptor\Asymmetric\SlhDsa\PublicKey as SlhDsaPublicKey;
 use OpenPGP\Enum\HashAlgorithm;
 use OpenPGP\Enum\SlhDsaAlgorithm;
 use phpseclib4\Crypt\Common\PublicKey;
+use ParagonIE\PQCrypto\SLHDSA;
 
 /**
  * Post-quantum SLH-DSA public key material class
@@ -46,8 +47,12 @@ class SlhDsaPublicKeyMaterial implements PublicKeyMaterial
         string $bytes, SlhDsaAlgorithm $algo
     ): self
     {
+        $slh = $algo->SLHDSA();
         return new self(new SlhDsaPublicKey(
-            $algo, substr($bytes, 0, $algo->publicSize())
+            $algo,
+            $slh->importVerifyingKey(
+                substr($bytes, 0, $algo->publicSize())
+            )
         ));
     }
 

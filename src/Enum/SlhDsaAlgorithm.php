@@ -8,6 +8,8 @@
 
 namespace OpenPGP\Enum;
 
+use ParagonIE\PQCrypto\SLHDSA;
+
 /**
  * Post-quantum SLH-DSA Algorithm Enum
  *
@@ -91,5 +93,10 @@ enum SlhDsaAlgorithm
             self::SlhDsaShake128f => 'fast',
             self::SlhDsaShake256s => 'small',
         };
+    }
+
+    public function SLHDSA(): SLHDSA
+    {
+        return new SLHDSA($this->hash(), $this->speed());
     }
 }
