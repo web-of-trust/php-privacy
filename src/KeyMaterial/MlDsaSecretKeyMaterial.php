@@ -8,7 +8,7 @@
 
 namespace OpenPGP\KeyMaterial;
 
-use OpenPGP\Contracts\KeyMaterial\HasSigningKey;
+use OpenPGP\Contracts\KeyMaterial\HasSigningKeyInterface;
 use OpenPGP\Enum\EdDsaCurve;
 use OpenPGP\Enum\HashAlgorithm;
 use ParagonIE\PQCrypto\Compat;
@@ -28,7 +28,7 @@ use phpseclib4\Crypt\EC\Formats\Keys\PKCS8;
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
 class MlDsaSecretKeyMaterial extends EdDsaSecretKeyMaterial
-    implements HasSigningKey
+    implements HasSigningKeyInterface
 {
     /**
      * Constructor

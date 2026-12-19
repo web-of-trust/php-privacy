@@ -9,7 +9,7 @@
 namespace OpenPGP\KeyMaterial;
 
 use OpenPGP\Common\Helper;
-use OpenPGP\Contracts\KeyMaterial\SigningKeyMaterial;
+use OpenPGP\Contracts\KeyMaterial\SigningKeyMaterialInterface;
 use OpenPGP\Enum\EcAlgorithm;
 use OpenPGP\Enum\HashAlgorithm;
 use phpseclib4\Crypt\EC;
@@ -23,7 +23,7 @@ use phpseclib4\Crypt\EC\Formats\Keys\PKCS8;
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
 class EcDsaSecretKeyMaterial extends ECSecretKeyMaterial implements
-    SigningKeyMaterial
+    SigningKeyMaterialInterface
 {
     /**
      * Read key material from bytes

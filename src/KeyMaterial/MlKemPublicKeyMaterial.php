@@ -8,7 +8,7 @@
 
 namespace OpenPGP\KeyMaterial;
 
-use OpenPGP\Contracts\KeyMaterial\HasEncapsulationKey;
+use OpenPGP\Contracts\KeyMaterial\HasEncapsulationKeyInterface;
 use OpenPGP\Enum\MlKemAlgorithm;
 use OpenPGP\Enum\MontgomeryCurve;
 use ParagonIE\PQCrypto\Compat;
@@ -26,7 +26,7 @@ use phpseclib4\Crypt\EC\PublicKey;
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
 class MlKemPublicKeyMaterial extends MontgomeryPublicKeyMaterial
-    implements HasEncapsulationKey
+    implements HasEncapsulationKeyInterface
 {
     /**
      * Constructor

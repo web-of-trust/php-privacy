@@ -8,9 +8,9 @@
 
 namespace OpenPGP\KeyMaterial;
 
-use OpenPGP\Contracts\KeyMaterial\HasEcPrivateKey;
-use OpenPGP\Contracts\KeyMaterial\KeyMaterial;
-use OpenPGP\Contracts\KeyMaterial\SigningKeyMaterial;
+use OpenPGP\Contracts\KeyMaterial\HasEcPrivateKeyInterface;
+use OpenPGP\Contracts\KeyMaterial\KeyMaterialInterface;
+use OpenPGP\Contracts\KeyMaterial\SigningKeyMaterialInterface;
 use OpenPGP\Enum\EdDsaCurve;
 use OpenPGP\Enum\HashAlgorithm;
 use phpseclib4\Crypt\Common\PrivateKey;
@@ -28,7 +28,7 @@ use phpseclib4\Crypt\EC\Formats\Keys\PKCS8;
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
 class EdDsaSecretKeyMaterial implements
-    HasEcPrivateKey, SigningKeyMaterial
+    HasEcPrivateKeyInterface, SigningKeyMaterialInterface
 {
     /**
      * Constructor
@@ -126,7 +126,7 @@ class EdDsaSecretKeyMaterial implements
     /**
      * {@inheritdoc}
      */
-    public function getPublicMaterial(): KeyMaterial
+    public function getPublicMaterial(): KeyMaterialInterface
     {
         return $this->publicMaterial;
     }

@@ -8,9 +8,9 @@
 
 namespace OpenPGP\KeyMaterial;
 
-use OpenPGP\Contracts\KeyMaterial\HasEcPublicKey;
-use OpenPGP\Contracts\KeyMaterial\KeyMaterial;
-use OpenPGP\Contracts\KeyMaterial\VerificationKeyMaterial;
+use OpenPGP\Contracts\KeyMaterial\HasEcPublicKeyInterface;
+use OpenPGP\Contracts\KeyMaterial\KeyMaterialInterface;
+use OpenPGP\Contracts\KeyMaterial\VerificationKeyMaterialInterface;
 use OpenPGP\Enum\EdDsaCurve;
 use OpenPGP\Enum\HashAlgorithm;
 use phpseclib4\Crypt\Common\PublicKey;
@@ -27,7 +27,7 @@ use phpseclib4\Crypt\EC\Formats\Keys\PKCS8;
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
 class EdDsaPublicKeyMaterial implements
-    HasEcPublicKey, VerificationKeyMaterial
+    HasEcPublicKeyInterface, VerificationKeyMaterialInterface
 {
     /**
      * Constructor
@@ -99,7 +99,7 @@ class EdDsaPublicKeyMaterial implements
     /**
      * {@inheritdoc}
      */
-    public function getPublicMaterial(): KeyMaterial
+    public function getPublicMaterial(): KeyMaterialInterface
     {
         return $this;
     }

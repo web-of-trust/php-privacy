@@ -8,9 +8,9 @@
 
 namespace OpenPGP\KeyMaterial;
 
-use OpenPGP\Contracts\KeyMaterial\HasSigningKey;
-use OpenPGP\Contracts\KeyMaterial\KeyMaterial;
-use OpenPGP\Contracts\KeyMaterial\SigningKeyMaterial;
+use OpenPGP\Contracts\KeyMaterial\HasSigningKeyInterface;
+use OpenPGP\Contracts\KeyMaterial\KeyMaterialInterface;
+use OpenPGP\Contracts\KeyMaterial\SigningKeyMaterialInterface;
 use OpenPGP\Enum\HashAlgorithm;
 use OpenPGP\Enum\SlhDsaAlgorithm;
 use ParagonIE\PQCrypto\Compat;
@@ -25,8 +25,8 @@ use ParagonIE\PQCrypto\VerificationKeyInterface;
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
 class SlhDsaSecretKeyMaterial implements
-    HasSigningKey,
-    SigningKeyMaterial
+    HasSigningKeyInterface,
+    SigningKeyMaterialInterface
 {
     /**
      * Constructor
@@ -101,7 +101,7 @@ class SlhDsaSecretKeyMaterial implements
     /**
      * {@inheritdoc}
      */
-    public function getPublicMaterial(): KeyMaterial
+    public function getPublicMaterial(): KeyMaterialInterface
     {
         return $this->publicMaterial;
     }

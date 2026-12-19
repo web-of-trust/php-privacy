@@ -9,9 +9,9 @@
 namespace OpenPGP\KeyMaterial;
 
 use OpenPGP\Common\Helper;
-use OpenPGP\Contracts\KeyMaterial\HasRsaPrivateKey;
-use OpenPGP\Contracts\KeyMaterial\KeyMaterial;
-use OpenPGP\Contracts\KeyMaterial\SigningKeyMaterial;
+use OpenPGP\Contracts\KeyMaterial\HasRsaPrivateKeyInterface;
+use OpenPGP\Contracts\KeyMaterial\KeyMaterialInterface;
+use OpenPGP\Contracts\KeyMaterial\SigningKeyMaterialInterface;
 use OpenPGP\Enum\HashAlgorithm;
 use OpenPGP\Enum\RsaKeySize;
 use phpseclib4\Crypt\Common\PrivateKey;
@@ -28,7 +28,7 @@ use phpseclib4\Math\BigInteger;
  * @category KeyMaterial
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
-class RsaSecretKeyMaterial implements HasRsaPrivateKey, SigningKeyMaterial
+class RsaSecretKeyMaterial implements HasRsaPrivateKeyInterface, SigningKeyMaterialInterface
 {
     private readonly array $parameters;
 
@@ -132,7 +132,7 @@ class RsaSecretKeyMaterial implements HasRsaPrivateKey, SigningKeyMaterial
     /**
      * {@inheritdoc}
      */
-    public function getPublicMaterial(): KeyMaterial
+    public function getPublicMaterial(): KeyMaterialInterface
     {
         return $this->publicMaterial;
     }

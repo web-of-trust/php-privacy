@@ -8,7 +8,7 @@
 
 namespace OpenPGP\KeyMaterial;
 
-use OpenPGP\Contracts\KeyMaterial\VerificationKeyMaterial;
+use OpenPGP\Contracts\KeyMaterial\VerificationKeyMaterialInterface;
 use OpenPGP\Common\Helper;
 use OpenPGP\Enum\HashAlgorithm;
 
@@ -20,7 +20,7 @@ use OpenPGP\Enum\HashAlgorithm;
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
 class EcDsaPublicKeyMaterial extends EcPublicKeyMaterial implements
-    VerificationKeyMaterial
+    VerificationKeyMaterialInterface
 {
     /**
      * Read key material from bytes

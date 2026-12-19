@@ -9,8 +9,8 @@
 namespace OpenPGP\KeyMaterial;
 
 use OpenPGP\Common\Helper;
-use OpenPGP\Contracts\KeyMaterial\HasEcPrivateKey;
-use OpenPGP\Contracts\KeyMaterial\KeyMaterial;
+use OpenPGP\Contracts\KeyMaterial\HasEcPrivateKeyInterface;
+use OpenPGP\Contracts\KeyMaterial\KeyMaterialInterface;
 use OpenPGP\Enum\EcAlgorithm;
 use phpseclib4\Crypt\Common\PrivateKey;
 use phpseclib4\Crypt\Common\PublicKey;
@@ -31,7 +31,7 @@ use phpseclib4\Math\BigInteger;
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
 abstract class EcSecretKeyMaterial implements
-    HasEcPrivateKey, KeyMaterial
+    HasEcPrivateKeyInterface, KeyMaterialInterface
 {
     /**
      * phpseclib4 EC private key
@@ -118,7 +118,7 @@ abstract class EcSecretKeyMaterial implements
     /**
      * {@inheritdoc}
      */
-    public function getPublicMaterial(): KeyMaterial
+    public function getPublicMaterial(): KeyMaterialInterface
     {
         return $this->publicMaterial;
     }

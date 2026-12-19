@@ -8,9 +8,9 @@
 
 namespace OpenPGP\KeyMaterial;
 
-use OpenPGP\Contracts\KeyMaterial\HasVerificationKey;
-use OpenPGP\Contracts\KeyMaterial\KeyMaterial;
-use OpenPGP\Contracts\KeyMaterial\VerificationKeyMaterial;
+use OpenPGP\Contracts\KeyMaterial\HasVerificationKeyInterface;
+use OpenPGP\Contracts\KeyMaterial\KeyMaterialInterface;
+use OpenPGP\Contracts\KeyMaterial\VerificationKeyMaterialInterface;
 use OpenPGP\Enum\HashAlgorithm;
 use OpenPGP\Enum\SlhDsaAlgorithm;
 use ParagonIE\PQCrypto\Compat;
@@ -24,8 +24,8 @@ use ParagonIE\PQCrypto\VerificationKeyInterface;
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
 class SlhDsaPublicKeyMaterial implements
-    HasVerificationKey,
-    VerificationKeyMaterial
+    HasVerificationKeyInterface,
+    VerificationKeyMaterialInterface
 {
     /**
      * Constructor
@@ -78,7 +78,7 @@ class SlhDsaPublicKeyMaterial implements
     /**
      * {@inheritdoc}
      */
-    public function getPublicMaterial(): KeyMaterial
+    public function getPublicMaterial(): KeyMaterialInterface
     {
         return $this;
     }

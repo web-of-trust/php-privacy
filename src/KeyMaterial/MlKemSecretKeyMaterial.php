@@ -8,8 +8,7 @@
 
 namespace OpenPGP\KeyMaterial;
 
-use OpenPGP\Contracts\KeyMaterial\KeyMaterial;
-use OpenPGP\Contracts\KeyMaterial\HasDecapsulationKey;
+use OpenPGP\Contracts\KeyMaterial\HasDecapsulationKeyInterface;
 use OpenPGP\Enum\MlKemAlgorithm;
 use OpenPGP\Enum\MontgomeryCurve;
 use ParagonIE\PQCrypto\Compat;
@@ -27,7 +26,7 @@ use phpseclib4\Crypt\EC\PrivateKey;
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
 class MlKemSecretKeyMaterial extends MontgomerySecretKeyMaterial
-    implements HasDecapsulationKey
+    implements HasDecapsulationKeyInterface
 {
     /**
      * Constructor

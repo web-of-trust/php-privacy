@@ -8,7 +8,7 @@
 
 namespace OpenPGP\KeyMaterial;
 
-use OpenPGP\Contracts\KeyMaterial\HasVerificationKey;
+use OpenPGP\Contracts\KeyMaterial\HasVerificationKeyInterface;
 use OpenPGP\Enum\EdDsaCurve;
 use OpenPGP\Enum\HashAlgorithm;
 use ParagonIE\PQCrypto\Compat;
@@ -27,7 +27,7 @@ use phpseclib4\Crypt\EC\Formats\Keys\PKCS8;
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
 class MlDsaPublicKeyMaterial extends EdDsaPublicKeyMaterial
-    implements HasVerificationKey
+    implements HasVerificationKeyInterface
 {
     /**
      * Constructor

@@ -8,8 +8,8 @@
 
 namespace OpenPGP\KeyMaterial;
 
-use OpenPGP\Contracts\KeyMaterial\HasEcPrivateKey;
-use OpenPGP\Contracts\KeyMaterial\KeyMaterial;
+use OpenPGP\Contracts\KeyMaterial\HasEcPrivateKeyInterface;
+use OpenPGP\Contracts\KeyMaterial\KeyMaterialInterface;
 use OpenPGP\Enum\MontgomeryCurve;
 use phpseclib4\Crypt\Common\PrivateKey;
 use phpseclib4\Crypt\Common\PublicKey;
@@ -26,7 +26,7 @@ use phpseclib4\Crypt\EC\Formats\Keys\MontgomeryPrivate;
  * @author   Nguyen Van Nguyen - nguyennv1981@gmail.com
  */
 class MontgomerySecretKeyMaterial implements
-    HasEcPrivateKey, KeyMaterial
+    HasEcPrivateKeyInterface, KeyMaterialInterface
 {
     /**
      * Constructor
@@ -109,7 +109,7 @@ class MontgomerySecretKeyMaterial implements
     /**
      * {@inheritdoc}
      */
-    public function getPublicMaterial(): KeyMaterial
+    public function getPublicMaterial(): KeyMaterialInterface
     {
         return $this->publicMaterial;
     }
