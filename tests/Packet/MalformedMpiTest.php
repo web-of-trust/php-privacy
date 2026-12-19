@@ -3,7 +3,7 @@
 namespace OpenPGP\Tests\Packet;
 
 use OpenPGP\Common\{Config, Helper};
-use OpenPGP\Enum\{Ecc, KeyType, PresetRFC};
+use OpenPGP\Enum\{Ecc, KeyType, KeyVersion};
 use OpenPGP\OpenPGP;
 use OpenPGP\Packet\{PublicKeyEncryptedSessionKey, Signature};
 use OpenPGP\Tests\OpenPGPTestCase;
@@ -16,7 +16,7 @@ use OpenPGP\Tests\OpenPGPTestCase;
  */
 class MalformedMpiTest extends OpenPGPTestCase
 {
-    private PresetRFC $preset;
+    private KeyVersion $preset;
 
     protected function setUp(): void
     {
@@ -25,14 +25,14 @@ class MalformedMpiTest extends OpenPGPTestCase
 
     protected function tearDown(): void
     {
-        $this->preset === PresetRFC::RFC9580
-            ? Config::presetRFC9580()
-            : Config::presetRFC4880();
+        $this->preset === KeyVersion::V6
+            ? Config::v6KeyVersion()
+            : Config::v4KeyVersion();
     }
 
     private static function p384Key(bool $v6)
     {
-        $v6 ? Config::presetRFC9580() : Config::presetRFC4880();
+        $v6 ? Config::v6KeyVersion() : Config::v4KeyVersion();
         return OpenPGP::generateKey(
             ["Alice <alice@example.com>"],
             "password",

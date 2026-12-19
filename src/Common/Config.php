@@ -179,7 +179,7 @@ final class Config
     /**
      * Set V4 key version.
      */
-    public static function V4KeyVersion(): void
+    public static function v4KeyVersion(): void
     {
         self::$preferredKeyVersion = KeyVersion::V4;
     }
@@ -187,7 +187,7 @@ final class Config
     /**
      * Set V6 key version.
      */
-    public static function V6KeyVersion(): void
+    public static function v6KeyVersion(): void
     {
         self::$presetRFC = KeyVersion::V6;
     }

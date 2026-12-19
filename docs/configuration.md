@@ -53,14 +53,14 @@ Settings marked **new** were added in the version named.
 | What it does | Compression of `OpenPGP::encrypt()` when no compression is given. |
 | When to change | For large text messages, where Zip or Zlib saves space. |
 
-#### presetRFC
+#### preferredKeyVersion
 
 | | |
 |---|---|
-| Methods | `presetRFC()`, `presetRFC4880()`, `presetRFC9580()` |
-| Default | `PresetRFC::RFC4880` |
-| What it does | With RFC 9580, new RSA, ECDSA and ECDH keys are version 6 keys (X25519, X448, Ed25519 and Ed448 keys always are), and new encrypted data is SEIPD version 2, which is always AEAD. With RFC 4880, they are version 4 keys and SEIPD version 1, which older software reads. |
-| When to change | Choose RFC 9580 when every recipient supports it, and turn on `aeadProtect` with it. |
+| Methods | `preferredKeyVersion()`, `v4KeyVersion()`, `v6KeyVersion()` |
+| Default | `KeyVersion::V4` |
+| What it does | With KeyVersion::V6, new RSA, ECDSA and ECDH keys are version 6 keys (X25519, X448, Ed25519 and Ed448 keys always are), and new encrypted data is SEIPD version 2, which is always AEAD. With KeyVersion::V4, they are version 4 keys and SEIPD version 1, which older software reads. |
+| When to change | Choose KeyVersion::V6 when every recipient supports it, and turn on `aeadProtect` with it. |
 
 #### aeadProtect
 
