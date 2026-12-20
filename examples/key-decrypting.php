@@ -1,12 +1,17 @@
 <?php declare(strict_types=1);
 
-require_once dirname(__DIR__) . "/vendor/autoload.php";
+/**
+ * Key decrypting: read an armored secret key and unlock it with its
+ * passphrase, with unlockKey() from the Alice and Bob chain.
+ */
 
-use OpenPGP\OpenPGP;
+require_once __DIR__ . "/chain/01-generate-keys.php";
 
-$passphrase = 'Ax@2bGh;SxD&"A_;El%mPIvLx_!#3Aik';
+if (realpath($_SERVER["SCRIPT_FILENAME"] ?? "") === __FILE__) {
+    $passphrase = 'Ax@2bGh;SxD&"A_;El%mPIvLx_!#3Aik';
+    $keys = [];
 
-$keyData = <<<EOT
+    $keys["RSA"] = <<<EOT
 -----BEGIN PGP PRIVATE KEY BLOCK-----
 
 xcMGBGbzftYBCADjibutkEy7HZgEPkJHzQuY3OLDTviCJABAm7BUAx0qeVIWJT7+53P1g/3vRr1q
@@ -67,17 +72,8 @@ qy6toPKEKnsoCZVMlS/fSSTONakq
 =fImQ
 -----END PGP PRIVATE KEY BLOCK-----
 EOT;
-echo "Decrypt RSA private key" . PHP_EOL;
-$privateKey = OpenPGP::decryptPrivateKey($keyData, $passphrase);
-echo "Key algorithm: {$privateKey->getKeyAlgorithm()->name}" . PHP_EOL;
-echo "Key version: {$privateKey->getVersion()}" . PHP_EOL;
-echo "Key fingerprint: {$privateKey->getFingerprint(true)}" . PHP_EOL;
-echo "Key is decrypted: {$privateKey->isDecrypted()}" . PHP_EOL;
-echo "User ID: {$privateKey->getPrimaryUser()->getUserID()}" .
-    PHP_EOL .
-    PHP_EOL;
 
-$keyData = <<<EOT
+    $keys["Ecc"] = <<<EOT
 -----BEGIN PGP PRIVATE KEY BLOCK-----
 
 xcBIBGbzftYTBSuBBAAjBCMEAWHmrzLEzuTRVDQQTvCZdm/RnY/M9rzN8qzpp4lBAFSDhYY118hv
@@ -108,17 +104,8 @@ h2en6HvwU70R0BQ=
 =15wT
 -----END PGP PRIVATE KEY BLOCK-----
 EOT;
-echo "Decrypt Ecc private key" . PHP_EOL;
-$privateKey = OpenPGP::decryptPrivateKey($keyData, $passphrase);
-echo "Key algorithm: {$privateKey->getKeyAlgorithm()->name}" . PHP_EOL;
-echo "Key version: {$privateKey->getVersion()}" . PHP_EOL;
-echo "Key fingerprint: {$privateKey->getFingerprint(true)}" . PHP_EOL;
-echo "Key is decrypted: {$privateKey->isDecrypted()}" . PHP_EOL;
-echo "User ID: {$privateKey->getPrimaryUser()->getUserID()}" .
-    PHP_EOL .
-    PHP_EOL;
 
-$keyData = <<<EOT
+    $keys["Curve25519"] = <<<EOT
 -----BEGIN PGP PRIVATE KEY BLOCK-----
 
 xX0GZvN+1xsAAAAgMtES26hjSSQoUx6STK6IMe64fLvldCRkg7w50pfRxqD+HQcLAwjPsmWimBb8
@@ -144,17 +131,8 @@ iifJtGDxIsDjLBx8u9lEBTPFPKQbMrh4Gx7OL87S2a3yKJlkdsoJ1RexF+OhHlcTHORBJRF1UMiY
 =kJoZ
 -----END PGP PRIVATE KEY BLOCK-----
 EOT;
-echo "Decrypt Curve25519 private key" . PHP_EOL;
-$privateKey = OpenPGP::decryptPrivateKey($keyData, $passphrase);
-echo "Key algorithm: {$privateKey->getKeyAlgorithm()->name}" . PHP_EOL;
-echo "Key version: {$privateKey->getVersion()}" . PHP_EOL;
-echo "Key fingerprint: {$privateKey->getFingerprint(true)}" . PHP_EOL;
-echo "Key is decrypted: {$privateKey->isDecrypted()}" . PHP_EOL;
-echo "User ID: {$privateKey->getPrimaryUser()->getUserID()}" .
-    PHP_EOL .
-    PHP_EOL;
 
-$keyData = <<<EOT
+    $keys["Curve448"] = <<<EOT
 -----BEGIN PGP PRIVATE KEY BLOCK-----
 
 xa8GZvN+1xwAAAA5Hf47PIbsLCoImil+MuXWGvUvzElvjIiq3fJrRIf+k1cXre22GEKF01R2q1Ma
@@ -186,12 +164,16 @@ nWWFLDsA1Ri3Rbu551qo3Xk4o5gVhSC0J+7ZMZyQq2g=
 =YGCQ
 -----END PGP PRIVATE KEY BLOCK-----
 EOT;
-echo "Decrypt Curve448 private key" . PHP_EOL;
-$privateKey = OpenPGP::decryptPrivateKey($keyData, $passphrase);
-echo "Key algorithm: {$privateKey->getKeyAlgorithm()->name}" . PHP_EOL;
-echo "Key version: {$privateKey->getVersion()}" . PHP_EOL;
-echo "Key fingerprint: {$privateKey->getFingerprint(true)}" . PHP_EOL;
-echo "Key is decrypted: {$privateKey->isDecrypted()}" . PHP_EOL;
-echo "User ID: {$privateKey->getPrimaryUser()->getUserID()}" .
-    PHP_EOL .
-    PHP_EOL;
+
+    foreach ($keys as $name => $keyData) {
+        echo "Decrypt {$name} private key" . PHP_EOL;
+        $privateKey = unlockKey($keyData, $passphrase);
+        echo "Key algorithm: {$privateKey->getKeyAlgorithm()->name}" . PHP_EOL;
+        echo "Key version: {$privateKey->getVersion()}" . PHP_EOL;
+        echo "Key fingerprint: {$privateKey->getFingerprint(true)}" . PHP_EOL;
+        echo "Key is decrypted: {$privateKey->isDecrypted()}" . PHP_EOL;
+        echo "User ID: {$privateKey->getPrimaryUser()->getUserID()}" .
+            PHP_EOL .
+            PHP_EOL;
+    }
+}

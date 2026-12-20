@@ -1,12 +1,67 @@
 <?php declare(strict_types=1);
 
-require_once dirname(__DIR__) . "/vendor/autoload.php";
+/**
+ * Cleartext signing: sign a text so that it stays readable, verify it,
+ * and do the same with a detached signature.
+ */
+
+require_once __DIR__ . "/chain/01-generate-keys.php";
 
 use OpenPGP\OpenPGP;
+use OpenPGP\Type\KeyInterface;
+use OpenPGP\Type\PrivateKeyInterface;
+use OpenPGP\Type\VerificationInterface;
 
-$passphrase = "8pM1b;)|5;lD7/SM51o>p1Vp%F}u=AO7";
+/**
+ * Sign a text as a cleartext message, readable without any tool.
+ *
+ * @param PrivateKeyInterface[] $signingKeys
+ */
+function signText(string $text, array $signingKeys): string
+{
+    return OpenPGP::signCleartext($text, $signingKeys)->armor();
+}
 
-$keyData = <<<EOT
+/**
+ * Verify a signed cleartext message.
+ *
+ * @param KeyInterface[] $verificationKeys
+ * @return VerificationInterface[]
+ */
+function verifyText(string $armored, array $verificationKeys): array
+{
+    return OpenPGP::verify($armored, $verificationKeys);
+}
+
+/**
+ * Sign a text with a detached signature; the text stays as it is.
+ *
+ * @param PrivateKeyInterface[] $signingKeys
+ */
+function signTextDetached(string $text, array $signingKeys): string
+{
+    return OpenPGP::signDetachedCleartext($text, $signingKeys)->armor();
+}
+
+/**
+ * Verify a detached signature against the text.
+ *
+ * @param KeyInterface[] $verificationKeys
+ * @return VerificationInterface[]
+ */
+function verifyTextDetached(
+    string $text,
+    string $signature,
+    array $verificationKeys,
+): array {
+    return OpenPGP::verifyDetached($text, $signature, $verificationKeys);
+}
+
+if (realpath($_SERVER["SCRIPT_FILENAME"] ?? "") === __FILE__) {
+    $passphrase = "8pM1b;)|5;lD7/SM51o>p1Vp%F}u=AO7";
+    $privateKeys = [];
+
+    $keyData = <<<EOT
 -----BEGIN PGP PRIVATE KEY BLOCK-----
 
 xcMGBGbzgU0BCAC+jS+ngfl33Ug9lmmcK5/skfFvQlUn4vtmSnUF5B4ohIX3CEkvCjdtinJlyUHL
@@ -67,9 +122,9 @@ JufkRd7zuLxBKQIPpDhrZEeGvClv
 =B8qK
 -----END PGP PRIVATE KEY BLOCK-----
 EOT;
-$rsaPrivateKey = OpenPGP::decryptPrivateKey($keyData, $passphrase);
+    $privateKeys[] = unlockKey($keyData, $passphrase);
 
-$keyData = <<<EOT
+    $keyData = <<<EOT
 -----BEGIN PGP PRIVATE KEY BLOCK-----
 
 xcBIBGbzgU4TBSuBBAAjBCMEAGIhXtcV0Xo0x84qunT4ndhgrlKZcXgXYB9dhoPpci/XSsAU2Y6Y
@@ -100,9 +155,9 @@ ZgPDYnRLXCjPFA==
 =42yk
 -----END PGP PRIVATE KEY BLOCK-----
 EOT;
-$eccPrivateKey = OpenPGP::decryptPrivateKey($keyData, $passphrase);
+    $privateKeys[] = unlockKey($keyData, $passphrase);
 
-$keyData = <<<EOT
+    $keyData = <<<EOT
 -----BEGIN PGP PRIVATE KEY BLOCK-----
 
 xX0GZvOBThsAAAAgNgTM0VxUPpT+EPeltZCRrLVp4PQtdVLqmrEbln7nqkX+HQcLAwgpPq31t9Lk
@@ -128,9 +183,9 @@ OWcHlS3cfS2V0+EdtxA=
 =xBiu
 -----END PGP PRIVATE KEY BLOCK-----
 EOT;
-$curve25519PrivateKey = OpenPGP::decryptPrivateKey($keyData, $passphrase);
+    $privateKeys[] = unlockKey($keyData, $passphrase);
 
-$keyData = <<<EOT
+    $keyData = <<<EOT
 -----BEGIN PGP PRIVATE KEY BLOCK-----
 
 xa8GZvOBTxwAAAA5bkWce7vfRJjxiLiP1G9EJH0Hp+0gKywFeY2/n+9z3FASQZ0aPiyudnXS3svo
@@ -162,10 +217,25 @@ df0zvgUA1R2LL5cFCeqL+v/SEmEuQm3skaPHAPtOusu/60UhyA==
 =aLGb
 -----END PGP PRIVATE KEY BLOCK-----
 EOT;
-$curve448PrivateKey = OpenPGP::decryptPrivateKey($keyData, $passphrase);
+    $privateKeys[] = unlockKey($keyData, $passphrase);
 
-echo "Sign cleartext message:" . PHP_EOL . PHP_EOL;
-$text = <<<EOT
+    $publicKeys = array_map(
+        static fn (PrivateKeyInterface $key): KeyInterface => $key->toPublic(),
+        $privateKeys,
+    );
+    $printVerifications = static function (array $verifications): void {
+        foreach ($verifications as $verification) {
+            echo "Key ID: {$verification->getKeyID(true)}" . PHP_EOL;
+            echo "Signature is verified: {$verification->isVerified()}" .
+                PHP_EOL;
+            echo "Verification error: {$verification->getVerificationError()}" .
+                PHP_EOL .
+                PHP_EOL;
+        }
+    };
+
+    echo "Sign cleartext message:" . PHP_EOL . PHP_EOL;
+    $text = <<<EOT
 Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nunc felis neque, interdum id iaculis ut, faucibus a ex.
 Nam quam tortor, pharetra at dignissim ut, semper nec arcu. Vivamus mollis tortor vitae urna fringilla lacinia id
 vel nunc. Ut laoreet pellentesque mattis. Curabitur viverra enim venenatis, mattis velit sed, fringilla lacus. Donec
@@ -177,49 +247,16 @@ What we need from the grocery store:
 -vegetables
 -noodles
 EOT;
-$signedMessage = OpenPGP::signCleartext($text, [
-    $rsaPrivateKey,
-    $eccPrivateKey,
-    $curve25519PrivateKey,
-    $curve448PrivateKey,
-]);
-echo $armored = $signedMessage->armor() . PHP_EOL;
+    $armored = signText($text, $privateKeys);
+    echo $armored . PHP_EOL;
 
-echo "Verify signed message:" . PHP_EOL . PHP_EOL;
-$verifications = OpenPGP::verify($armored, [
-    $rsaPrivateKey->toPublic(),
-    $eccPrivateKey->toPublic(),
-    $curve25519PrivateKey->toPublic(),
-    $curve448PrivateKey->toPublic(),
-]);
-foreach ($verifications as $verification) {
-    echo "Key ID: {$verification->getKeyID(true)}" . PHP_EOL;
-    echo "Signature is verified: {$verification->isVerified()}" . PHP_EOL;
-    echo "Verification error: {$verification->getVerificationError()}" .
-        PHP_EOL .
-        PHP_EOL;
-}
+    echo "Verify signed message:" . PHP_EOL . PHP_EOL;
+    $printVerifications(verifyText($armored, $publicKeys));
 
-echo "Sign detached cleartext message:" . PHP_EOL . PHP_EOL;
-$signature = OpenPGP::signDetachedCleartext($text, [
-    $rsaPrivateKey,
-    $eccPrivateKey,
-    $curve25519PrivateKey,
-    $curve448PrivateKey,
-]);
-echo $armored = $signature->armor() . PHP_EOL;
+    echo "Sign detached cleartext message:" . PHP_EOL . PHP_EOL;
+    $signature = signTextDetached($text, $privateKeys);
+    echo $signature . PHP_EOL;
 
-echo "Verify detached signature:" . PHP_EOL . PHP_EOL;
-$verifications = OpenPGP::verifyDetached($text, $armored, [
-    $rsaPrivateKey->toPublic(),
-    $eccPrivateKey->toPublic(),
-    $curve25519PrivateKey->toPublic(),
-    $curve448PrivateKey->toPublic(),
-]);
-foreach ($verifications as $verification) {
-    echo "Key ID: {$verification->getKeyID(true)}" . PHP_EOL;
-    echo "Signature is verified: {$verification->isVerified()}" . PHP_EOL;
-    echo "Verification error: {$verification->getVerificationError()}" .
-        PHP_EOL .
-        PHP_EOL;
+    echo "Verify detached signature:" . PHP_EOL . PHP_EOL;
+    $printVerifications(verifyTextDetached($text, $signature, $publicKeys));
 }
