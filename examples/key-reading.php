@@ -1,12 +1,39 @@
 <?php declare(strict_types=1);
 
-require_once dirname(__DIR__) . "/vendor/autoload.php";
+/**
+ * Key reading: read armored public keys with readReceivedKey() from the
+ * Alice and Bob chain, and merge several public keys into one armored
+ * block and back.
+ */
+
+require_once __DIR__ . "/chain/02-exchange-keys.php";
 
 use OpenPGP\OpenPGP;
+use OpenPGP\Type\KeyInterface;
 
-$publicKeys = [];
+/**
+ * Armor several public keys as one block, and read the block back.
+ *
+ * @param KeyInterface[] $publicKeys
+ * @return KeyInterface[]
+ */
+function mergeKeys(array $publicKeys): array
+{
+    return OpenPGP::readPublicKeys(OpenPGP::armorPublicKeys($publicKeys));
+}
 
-$keyData = <<<EOT
+if (realpath($_SERVER["SCRIPT_FILENAME"] ?? "") === __FILE__) {
+    $printKey = static function (KeyInterface $publicKey): void {
+        echo "Key algorithm: {$publicKey->getKeyAlgorithm()->name}" . PHP_EOL;
+        echo "Key version: {$publicKey->getVersion()}" . PHP_EOL;
+        echo "Key fingerprint: {$publicKey->getFingerprint(true)}" . PHP_EOL;
+        echo "User ID: {$publicKey->getPrimaryUser()->getUserID()}" .
+            PHP_EOL .
+            PHP_EOL;
+    };
+    $keys = [];
+
+    $keys["RSA"] = <<<EOT
 -----BEGIN PGP PUBLIC KEY BLOCK-----
 
 xsBNBGbzbxEBCADJmISfDnVztCfrvKfr6rn4faGVReCPWET+ZDQBzjCieqGikm2dHFYZXkU2Mp5g
@@ -42,14 +69,8 @@ aPo8oCsxyNSRdEGi90un2iqXl/msxKRUVw2R0MFwNA+iW+P+ODR3Lv45bJ4QcOIlGeDnuQ==
 =6yWV
 -----END PGP PUBLIC KEY BLOCK-----
 EOT;
-echo "Read RSA public key" . PHP_EOL;
-$publicKeys[] = $publicKey = OpenPGP::readPublicKey($keyData);
-echo "Key algorithm: {$publicKey->getKeyAlgorithm()->name}" . PHP_EOL;
-echo "Key version: {$publicKey->getVersion()}" . PHP_EOL;
-echo "Key fingerprint: {$publicKey->getFingerprint(true)}" . PHP_EOL;
-echo "User ID: {$publicKey->getPrimaryUser()->getUserID()}" . PHP_EOL . PHP_EOL;
 
-$keyData = <<<EOT
+    $keys["Ecc"] = <<<EOT
 -----BEGIN PGP PUBLIC KEY BLOCK-----
 
 xpMEZvNvEhMFK4EEACMEIwQAhYLZkwYSvw0U+DPzSGOQybF7GZ3OoZpk6kXgyn2CJEk8jLAdvnNG
@@ -76,14 +97,8 @@ Xg==
 =QRfd
 -----END PGP PUBLIC KEY BLOCK-----
 EOT;
-echo "Read Ecc public key" . PHP_EOL;
-$publicKeys[] = $publicKey = OpenPGP::readPublicKey($keyData);
-echo "Key algorithm: {$publicKey->getKeyAlgorithm()->name}" . PHP_EOL;
-echo "Key version: {$publicKey->getVersion()}" . PHP_EOL;
-echo "Key fingerprint: {$publicKey->getFingerprint(true)}" . PHP_EOL;
-echo "User ID: {$publicKey->getPrimaryUser()->getUserID()}" . PHP_EOL . PHP_EOL;
 
-$keyData = <<<EOT
+    $keys["Curve25519"] = <<<EOT
 -----BEGIN PGP PUBLIC KEY BLOCK-----
 
 xioGZvNvEhsAAAAgHVrZBj0nDKrbf0Tu8fWOjRiPaMulfxm1Mt7lEkY4gZzCuwYfGwgAAABcBQJm
@@ -106,14 +121,8 @@ u+rSk/m1dc6B7Xh3iCcDCrAsJeeRzZYmxTyX92iRGG5LN9K2SUZKZixQ8QzVGBs2zEdgqf76xwvE
 =A0yl
 -----END PGP PUBLIC KEY BLOCK-----
 EOT;
-echo "Read Curve25519 public key" . PHP_EOL;
-$publicKeys[] = $publicKey = OpenPGP::readPublicKey($keyData);
-echo "Key algorithm: {$publicKey->getKeyAlgorithm()->name}" . PHP_EOL;
-echo "Key version: {$publicKey->getVersion()}" . PHP_EOL;
-echo "Key fingerprint: {$publicKey->getFingerprint(true)}" . PHP_EOL;
-echo "User ID: {$publicKey->getPrimaryUser()->getUserID()}" . PHP_EOL . PHP_EOL;
 
-$keyData = <<<EOT
+    $keys["Curve448"] = <<<EOT
 -----BEGIN PGP PUBLIC KEY BLOCK-----
 
 xkMGZvNvExwAAAA5yWvpY7TWFFw8urr787Qb4cDyF9X59bJ6PjDvL2PoibX1jmU6Fuf30HSZnSLq
@@ -141,20 +150,15 @@ Cd9nlIA9bNiev1mPWeDKPpwaANUbud6PmWraXDt68RWZCEG9fzhJU0P61f/zRjXK
 =/xA2
 -----END PGP PUBLIC KEY BLOCK-----
 EOT;
-echo "Read Curve448 public key" . PHP_EOL;
-$publicKeys[] = $publicKey = OpenPGP::readPublicKey($keyData);
-echo "Key algorithm: {$publicKey->getKeyAlgorithm()->name}" . PHP_EOL;
-echo "Key version: {$publicKey->getVersion()}" . PHP_EOL;
-echo "Key fingerprint: {$publicKey->getFingerprint(true)}" . PHP_EOL;
-echo "User ID: {$publicKey->getPrimaryUser()->getUserID()}" . PHP_EOL . PHP_EOL;
 
-echo "Merge and armor public keys" . PHP_EOL;
-$publicKeys = OpenPGP::readPublicKeys(OpenPGP::armorPublicKeys($publicKeys));
-foreach ($publicKeys as $publicKey) {
-    echo "Key algorithm: {$publicKey->getKeyAlgorithm()->name}" . PHP_EOL;
-    echo "Key version: {$publicKey->getVersion()}" . PHP_EOL;
-    echo "Key fingerprint: {$publicKey->getFingerprint(true)}" . PHP_EOL;
-    echo "User ID: {$publicKey->getPrimaryUser()->getUserID()}" .
-        PHP_EOL .
-        PHP_EOL;
+    $publicKeys = [];
+    foreach ($keys as $name => $keyData) {
+        echo "Read {$name} public key" . PHP_EOL;
+        $printKey($publicKeys[] = readReceivedKey($keyData));
+    }
+
+    echo "Merge and armor public keys" . PHP_EOL;
+    foreach (mergeKeys($publicKeys) as $publicKey) {
+        $printKey($publicKey);
+    }
 }
