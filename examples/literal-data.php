@@ -1,14 +1,73 @@
 <?php declare(strict_types=1);
 
-require_once dirname(__DIR__) . "/vendor/autoload.php";
+/**
+ * Data signing & encryption: sign and encrypt data to several keys and
+ * a passphrase at once, then decrypt it with any of them and verify the
+ * signatures.
+ */
+
+require_once __DIR__ . "/chain/01-generate-keys.php";
 
 use OpenPGP\OpenPGP;
 use OpenPGP\Common\Config;
 use OpenPGP\Enum\SymmetricAlgorithm;
+use OpenPGP\Type\KeyInterface;
+use OpenPGP\Type\LiteralMessageInterface;
+use OpenPGP\Type\PrivateKeyInterface;
+use OpenPGP\Type\VerificationInterface;
 
-$passphrase = "NU=WM<;ev3(^^M@)dIt,O|9k*<xLpv7v";
+/**
+ * Sign data and encrypt it to public keys and passphrases.
+ *
+ * @param KeyInterface[] $recipients
+ * @param string[] $passwords
+ * @param PrivateKeyInterface[] $signingKeys
+ */
+function encryptData(
+    string $data,
+    array $recipients,
+    array $passwords,
+    array $signingKeys,
+): string {
+    return OpenPGP::encrypt(
+        OpenPGP::createLiteralMessage($data),
+        $recipients,
+        $passwords,
+        $signingKeys,
+    )->armor();
+}
 
-$keyData = <<<EOT
+/**
+ * Decrypt a message with private keys or with passphrases.
+ *
+ * @param PrivateKeyInterface[] $decryptionKeys
+ * @param string[] $passwords
+ */
+function decryptData(
+    string $armored,
+    array $decryptionKeys = [],
+    array $passwords = [],
+): LiteralMessageInterface {
+    return OpenPGP::decryptMessage($armored, $decryptionKeys, $passwords);
+}
+
+/**
+ * Verify the signatures of a decrypted message.
+ *
+ * @param KeyInterface[] $verificationKeys
+ * @return VerificationInterface[]
+ */
+function verifyData(
+    LiteralMessageInterface $literalMessage,
+    array $verificationKeys,
+): array {
+    return $literalMessage->verify($verificationKeys);
+}
+
+if (realpath($_SERVER["SCRIPT_FILENAME"] ?? "") === __FILE__) {
+    $passphrase = "NU=WM<;ev3(^^M@)dIt,O|9k*<xLpv7v";
+
+    $keyData = <<<EOT
 -----BEGIN PGP PRIVATE KEY BLOCK-----
 
 xcMFBGbzljMBCADB4KjKfIR4GshZ3cBQAXCZgKgGKl9p313/K88LjDEJ3MWUCx07ww+fZzmOXh2V
@@ -69,9 +128,9 @@ mNqrM25q1P8rBo69xZErGjQ/nFY=
 =HDCL
 -----END PGP PRIVATE KEY BLOCK-----
 EOT;
-$rsaPrivateKey = OpenPGP::decryptPrivateKey($keyData, $passphrase);
+    $rsaPrivateKey = unlockKey($keyData, $passphrase);
 
-$keyData = <<<EOT
+    $keyData = <<<EOT
 -----BEGIN PGP PRIVATE KEY BLOCK-----
 
 xcBHBGbzljQTBSuBBAAjBCMEAbbJmwFEE6Mwhn/S9gFoSwnY2vj9iPDA9ooNtKdg5BqL0A3fQ0y+
@@ -102,9 +161,9 @@ xkqGItNj3gs=
 =pP8r
 -----END PGP PRIVATE KEY BLOCK-----
 EOT;
-$eccPrivateKey = OpenPGP::decryptPrivateKey($keyData, $passphrase);
+    $eccPrivateKey = unlockKey($keyData, $passphrase);
 
-$keyData = <<<EOT
+    $keyData = <<<EOT
 -----BEGIN PGP PRIVATE KEY BLOCK-----
 
 xX0GZvOWNBsAAAAgsDfIqP0lv8+V4Eaj0omfm+FPDcMeVeEak7qabHd/pcn+HQcLAwhRaGxMbGEj
@@ -130,9 +189,9 @@ VS4W
 =oH6u
 -----END PGP PRIVATE KEY BLOCK-----
 EOT;
-$curve25519PrivateKey = OpenPGP::decryptPrivateKey($keyData, $passphrase);
+    $curve25519PrivateKey = unlockKey($keyData, $passphrase);
 
-$keyData = <<<EOT
+    $keyData = <<<EOT
 -----BEGIN PGP PRIVATE KEY BLOCK-----
 
 xa8GZvOWNRwAAAA5EN1vmT1zBRrWb3u7WplWBLMom6ou9KLfVMa+qHNqAEGlyiBr3ik4wD8UOO8t
@@ -164,117 +223,81 @@ dYZIvg0A1SCEq4w8mfkSbFRJrixxFabTL7COFHgvL25joDV8UIvxYg==
 =aUu5
 -----END PGP PRIVATE KEY BLOCK-----
 EOT;
-$curve448PrivateKey = OpenPGP::decryptPrivateKey($keyData, $passphrase);
+    $curve448PrivateKey = unlockKey($keyData, $passphrase);
 
-echo "Sign & encrypt literal data message with AES128 cipher:" .
-    PHP_EOL .
-    PHP_EOL;
-Config::setPreferredSymmetric(SymmetricAlgorithm::Aes128);
-$literalMessage = OpenPGP::createLiteralMessage(random_bytes(10000));
-$encryptedMessage = OpenPGP::encrypt(
-    $literalMessage,
-    [
-        $rsaPrivateKey->toPublic(),
-        $eccPrivateKey->toPublic(),
-    ],
-    [$passphrase],
-    [$rsaPrivateKey, $eccPrivateKey, $curve25519PrivateKey, $curve448PrivateKey]
-);
-echo $armored = $encryptedMessage->armor() . PHP_EOL;
+    $privateKeys = [
+        $rsaPrivateKey,
+        $eccPrivateKey,
+        $curve25519PrivateKey,
+        $curve448PrivateKey,
+    ];
+    $publicKeys = array_map(
+        static fn (PrivateKeyInterface $key): KeyInterface => $key->toPublic(),
+        $privateKeys,
+    );
+    $printVerifications = static function (array $verifications): void {
+        foreach ($verifications as $verification) {
+            echo "Key ID: {$verification->getKeyID(true)}" . PHP_EOL;
+            echo "Signature is verified: {$verification->isVerified()}" .
+                PHP_EOL;
+            echo "Verification error: {$verification->getVerificationError()}" .
+                PHP_EOL .
+                PHP_EOL;
+        }
+    };
 
-echo "Decrypt with passphrase & verify signatures:" . PHP_EOL . PHP_EOL;
-$literalMessage = OpenPGP::decryptMessage($armored, passwords: [$passphrase]);
-$verifications = $literalMessage->verify([
-    $rsaPrivateKey->toPublic(),
-    $eccPrivateKey->toPublic(),
-    $curve25519PrivateKey->toPublic(),
-    $curve448PrivateKey->toPublic(),
-]);
-foreach ($verifications as $verification) {
-    echo "Key ID: {$verification->getKeyID(true)}" . PHP_EOL;
-    echo "Signature is verified: {$verification->isVerified()}" . PHP_EOL;
-    echo "Verification error: {$verification->getVerificationError()}" .
+    echo "Sign & encrypt literal data message with AES128 cipher:" .
         PHP_EOL .
         PHP_EOL;
-}
+    Config::setPreferredSymmetric(SymmetricAlgorithm::Aes128);
+    $armored = encryptData(
+        random_bytes(10000),
+        [$rsaPrivateKey->toPublic(), $eccPrivateKey->toPublic()],
+        [$passphrase],
+        $privateKeys,
+    );
+    echo $armored . PHP_EOL;
 
-echo "Decrypt with rsa key & verify signatures:" . PHP_EOL . PHP_EOL;
-$literalMessage = OpenPGP::decryptMessage($armored, [$rsaPrivateKey]);
-$verifications = $literalMessage->verify([
-    $rsaPrivateKey->toPublic(),
-    $eccPrivateKey->toPublic(),
-    $curve25519PrivateKey->toPublic(),
-    $curve448PrivateKey->toPublic(),
-]);
-foreach ($verifications as $verification) {
-    echo "Key ID: {$verification->getKeyID(true)}" . PHP_EOL;
-    echo "Signature is verified: {$verification->isVerified()}" . PHP_EOL;
-    echo "Verification error: {$verification->getVerificationError()}" .
+    echo "Decrypt with passphrase & verify signatures:" . PHP_EOL . PHP_EOL;
+    $printVerifications(verifyData(
+        decryptData($armored, passwords: [$passphrase]),
+        $publicKeys,
+    ));
+
+    echo "Decrypt with rsa key & verify signatures:" . PHP_EOL . PHP_EOL;
+    $printVerifications(verifyData(
+        decryptData($armored, [$rsaPrivateKey]),
+        $publicKeys,
+    ));
+
+    echo "Decrypt with ecc key & verify signatures:" . PHP_EOL . PHP_EOL;
+    $printVerifications(verifyData(
+        decryptData($armored, [$eccPrivateKey]),
+        $publicKeys,
+    ));
+
+    echo "Sign & encrypt literal data message with AEAD AES256 cipher:" .
         PHP_EOL .
         PHP_EOL;
-}
+    Config::setPreferredSymmetric(SymmetricAlgorithm::Aes256);
+    Config::setAeadProtect(true);
+    $armored = encryptData(
+        random_bytes(10000),
+        [$curve25519PrivateKey->toPublic(), $curve448PrivateKey->toPublic()],
+        [$passphrase],
+        $privateKeys,
+    );
+    echo $armored . PHP_EOL;
 
-echo "Decrypt with ecc key & verify signatures:" . PHP_EOL . PHP_EOL;
-$literalMessage = OpenPGP::decryptMessage($armored, [$eccPrivateKey]);
-$verifications = $literalMessage->verify([
-    $rsaPrivateKey->toPublic(),
-    $eccPrivateKey->toPublic(),
-    $curve25519PrivateKey->toPublic(),
-    $curve448PrivateKey->toPublic(),
-]);
-foreach ($verifications as $verification) {
-    echo "Key ID: {$verification->getKeyID(true)}" . PHP_EOL;
-    echo "Signature is verified: {$verification->isVerified()}" . PHP_EOL;
-    echo "Verification error: {$verification->getVerificationError()}" .
-        PHP_EOL .
-        PHP_EOL;
-}
+    echo "Decrypt with curve25519 key & verify signatures:" . PHP_EOL . PHP_EOL;
+    $printVerifications(verifyData(
+        decryptData($armored, [$curve25519PrivateKey]),
+        $publicKeys,
+    ));
 
-echo "Sign & encrypt literal data message with AEAD AES256 cipher:" .
-    PHP_EOL .
-    PHP_EOL;
-Config::setPreferredSymmetric(SymmetricAlgorithm::Aes256);
-Config::setAeadProtect(true);
-$literalMessage = OpenPGP::createLiteralMessage(random_bytes(10000));
-$encryptedMessage = OpenPGP::encrypt(
-    $literalMessage,
-    [
-        $curve25519PrivateKey->toPublic(),
-        $curve448PrivateKey->toPublic(),
-    ],
-    [$passphrase],
-    [$rsaPrivateKey, $eccPrivateKey, $curve25519PrivateKey, $curve448PrivateKey]
-);
-echo $armored = $encryptedMessage->armor() . PHP_EOL;
-
-echo "Decrypt with curve25519 key & verify signatures:" . PHP_EOL . PHP_EOL;
-$literalMessage = OpenPGP::decryptMessage($armored, [$curve25519PrivateKey]);
-$verifications = $literalMessage->verify([
-    $rsaPrivateKey->toPublic(),
-    $eccPrivateKey->toPublic(),
-    $curve25519PrivateKey->toPublic(),
-    $curve448PrivateKey->toPublic(),
-]);
-foreach ($verifications as $verification) {
-    echo "Key ID: {$verification->getKeyID(true)}" . PHP_EOL;
-    echo "Signature is verified: {$verification->isVerified()}" . PHP_EOL;
-    echo "Verification error: {$verification->getVerificationError()}" .
-        PHP_EOL .
-        PHP_EOL;
-}
-
-echo "Decrypt with curve448 & verify signatures:" . PHP_EOL . PHP_EOL;
-$literalMessage = OpenPGP::decryptMessage($armored, [$curve448PrivateKey]);
-$verifications = $literalMessage->verify([
-    $rsaPrivateKey->toPublic(),
-    $eccPrivateKey->toPublic(),
-    $curve25519PrivateKey->toPublic(),
-    $curve448PrivateKey->toPublic(),
-]);
-foreach ($verifications as $verification) {
-    echo "Key ID: {$verification->getKeyID(true)}" . PHP_EOL;
-    echo "Signature is verified: {$verification->isVerified()}" . PHP_EOL;
-    echo "Verification error: {$verification->getVerificationError()}" .
-        PHP_EOL .
-        PHP_EOL;
+    echo "Decrypt with curve448 & verify signatures:" . PHP_EOL . PHP_EOL;
+    $printVerifications(verifyData(
+        decryptData($armored, [$curve448PrivateKey]),
+        $publicKeys,
+    ));
 }
