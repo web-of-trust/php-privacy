@@ -63,7 +63,7 @@ class Signature extends AbstractPacket implements SignaturePacketInterface
      * certifications, direct key signatures) need a collision resistant
      * hash: MD5 until 1997-02-01, SHA-1 and RIPEMD-160 until 2013-02-01.
      */
-    const COLLISION_RESISTANCE_CUTOFFS = [
+    private const array COLLISION_RESISTANCE_CUTOFFS = [
         1 => 854755200, // MD5
         2 => 1359676800, // SHA-1
         3 => 1359676800, // RIPEMD-160
@@ -78,7 +78,7 @@ class Signature extends AbstractPacket implements SignaturePacketInterface
      * revocations are checked like the owner's: a revocation stays valid
      * rather than being dropped.
      */
-    const SECOND_PRE_IMAGE_RESISTANCE_CUTOFFS = [
+    private const array SECOND_PRE_IMAGE_RESISTANCE_CUTOFFS = [
         1 => 1075593600, // MD5
         2 => 1675209600, // SHA-1
         3 => 1359676800, // RIPEMD-160
@@ -89,7 +89,7 @@ class Signature extends AbstractPacket implements SignaturePacketInterface
      * after the cutoff (src/policy.rs, lines 987-988, and the check in
      * StandardPolicy::signature(), lines 1717-1759).
      */
-    const REVOCATION_TOLERANCE = (7 * 365 + 2) * 24 * 60 * 60;
+    private const int REVOCATION_TOLERANCE = (7 * 365 + 2) * 24 * 60 * 60;
 
     private readonly array $hashedSubpackets;
 
