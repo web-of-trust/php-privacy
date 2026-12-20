@@ -423,3 +423,4 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - Update the docs for the recent fixes
 - Add the Alice and Bob example chain
 - Add a workbench to try the example chain in the browser
+- Bring the single examples into the form of the chain
