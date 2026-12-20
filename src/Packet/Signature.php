@@ -132,13 +132,13 @@ class Signature extends AbstractPacket implements SignaturePacketInterface
                 "Version $version of the signature packet is unsupported.",
             );
         }
+        Helper::assertHash($hashAlgorithm);
+        if ($keyAlgorithm === KeyAlgorithm::Dsa) {
+            throw new \InvalidArgumentException(
+                "Public key {$keyAlgorithm->name} of the signature packet is unsupported.",
+            );
+        }
         if ($version === KeyVersion::V6->value) {
-            Helper::assertHash($hashAlgorithm);
-            if ($keyAlgorithm === KeyAlgorithm::Dsa) {
-                throw new \InvalidArgumentException(
-                    "Public key {$keyAlgorithm->name} cannot be used with v{$version} signature packet.",
-                );
-            }
             if (strlen($salt) !== $hashAlgorithm->saltSize()) {
                 throw new \LengthException(
                     "Salt size must be {$hashAlgorithm->saltSize()} bytes.",
