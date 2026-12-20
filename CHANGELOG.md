@@ -422,3 +422,4 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 [Full Changelog](https://github.com/web-of-trust/php-privacy/compare/2.3.2...2.3.3)
 - Update the docs for the recent fixes
 - Add the Alice and Bob example chain
+- Add a workbench to try the example chain in the browser
