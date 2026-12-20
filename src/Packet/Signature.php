@@ -525,7 +525,7 @@ class Signature extends AbstractPacket implements SignaturePacketInterface
         } else {
             $subpackets[] = Signature\KeyFlags::fromFlags(
                 KeyFlag::EncryptCommunication->value |
-                    KeyFlag::EncryptStorage->value,
+                KeyFlag::EncryptStorage->value,
             );
         }
         return self::createSignature(
