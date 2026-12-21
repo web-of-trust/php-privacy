@@ -21,12 +21,4 @@ abstract class OpenPGPTestCase extends TestCase
     protected function tearDown(): void
     {
     }
-
-    /**
-     * Let the test sign and verify with the DSA keys of its fixtures
-     * (RFC 9580, section 12.5 forbids it by default).
-     */
-    protected function allowDsa(): void
-    {
-    }
 }
