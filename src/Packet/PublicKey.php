@@ -332,7 +332,7 @@ class PublicKey extends AbstractPacket implements PublicKeyPacketInterface
                 $bytes,
             ),
             KeyAlgorithm::EdDsaLegacy
-                => KeyMaterial\EdDSALegacyPublicKeyMaterial::fromBytes($bytes),
+                => KeyMaterial\EdDsaLegacyPublicKeyMaterial::fromBytes($bytes),
             KeyAlgorithm::X25519 => KeyMaterial\MontgomeryPublicKeyMaterial::fromBytes(
                 substr($bytes, 0, MontgomeryCurve::Curve25519->payloadSize()),
             ),

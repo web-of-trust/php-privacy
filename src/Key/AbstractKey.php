@@ -511,8 +511,7 @@ abstract class AbstractKey implements KeyInterface
         $preferred = $this->getLatestDirectSignature()?->getPreferredSymmetricAlgorithms();
         if (empty($preferred)) {
             $user = $this->getPrimaryUser();
-            $preferred = $user
-                ?->getLatestSelfCertification()
+            $preferred = $user?->getLatestSelfCertification()
                 ?->getPreferredSymmetricAlgorithms();
         }
         return $preferred?->getPreferences() ?? [];
@@ -545,8 +544,7 @@ abstract class AbstractKey implements KeyInterface
     {
         $preferred =
             $this->getLatestDirectSignature()?->getPreferredAeadCiphers() ??
-            $this->getPrimaryUser()
-                ?->getLatestSelfCertification()
+            $this->getPrimaryUser()?->getLatestSelfCertification()
                 ?->getPreferredAeadCiphers();
         if (!($preferred instanceof PreferredAeadCiphers)) {
             return [];
@@ -586,8 +584,7 @@ abstract class AbstractKey implements KeyInterface
     ): bool {
         if (!empty($this->revocationSignatures)) {
             $keyId = $certificate?->getIssuerKeyId();
-            $keyPacket =
-                $verifyKey?->toPublic()->getKeyPacket() ??
+            $keyPacket = $verifyKey?->toPublic()->getKeyPacket() ??
                 $this->toPublic()->getKeyPacket();
             foreach ($this->revocationSignatures as $signature) {
                 if (
