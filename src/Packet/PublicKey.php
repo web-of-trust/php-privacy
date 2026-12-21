@@ -46,9 +46,9 @@ class PublicKey extends AbstractPacket implements PublicKeyPacketInterface
     private readonly string $fingerprint;
 
     /**
-     * Key ID bytes
+     * Key Id bytes
      */
-    private readonly string $keyID;
+    private readonly string $keyId;
 
     /**
      * Constructor
@@ -94,7 +94,7 @@ class PublicKey extends AbstractPacket implements PublicKeyPacketInterface
         $this->fingerprint = $isV6
             ? hash(KeyVersion::V6->hashAlgo(), $this->getSignBytes(), true)
             : hash(KeyVersion::V4->hashAlgo(), $this->getSignBytes(), true);
-        $this->keyID = $isV6
+        $this->keyId = $isV6
             ? substr($this->fingerprint, 0, self::KEY_ID_SIZE)
             : substr($this->fingerprint, 12, self::KEY_ID_SIZE);
     }
@@ -214,9 +214,9 @@ class PublicKey extends AbstractPacket implements PublicKeyPacketInterface
     /**
      * {@inheritdoc}
      */
-    public function getKeyID(bool $toHex = false): string
+    public function getKeyId(bool $toHex = false): string
     {
-        return $toHex ? Strings::bin2hex($this->keyID) : $this->keyID;
+        return $toHex ? Strings::bin2hex($this->keyId) : $this->keyId;
     }
 
     /**

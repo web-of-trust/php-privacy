@@ -40,7 +40,7 @@ class PublicKeyEncryptedSessionKeyInterface extends AbstractPacket implements
     /**
      * Constructor
      *
-     * @param string $keyID
+     * @param string $keyId
      * @param int $keyVersion
      * @param string $keyFingerprint
      * @param KeyAlgorithm $keyAlgorithm
@@ -50,7 +50,7 @@ class PublicKeyEncryptedSessionKeyInterface extends AbstractPacket implements
      */
     public function __construct(
         private readonly int $version,
-        private readonly string $keyID,
+        private readonly string $keyId,
         private readonly int $keyVersion,
         private readonly string $keyFingerprint,
         private readonly KeyAlgorithm $keyAlgorithm,
@@ -85,18 +85,18 @@ class PublicKeyEncryptedSessionKeyInterface extends AbstractPacket implements
                 // version and no fingerprint follow.
                 $keyVersion = 0;
                 $keyFingerprint = "";
-                $keyID = str_repeat("\x00", PublicKey::KEY_ID_SIZE);
+                $keyId = str_repeat("\x00", PublicKey::KEY_ID_SIZE);
             } else {
                 $keyVersion = ord($bytes[$offset++]);
                 $keyFingerprint = substr($bytes, $offset, $length - 1);
                 $offset += $length - 1;
-                $keyID =
+                $keyId =
                     $keyVersion === KeyVersion::V6->value
                         ? substr($keyFingerprint, 0, PublicKey::KEY_ID_SIZE)
                         : substr($keyFingerprint, 12, PublicKey::KEY_ID_SIZE);
             }
         } else {
-            $keyID = substr($bytes, $offset, PublicKey::KEY_ID_SIZE);
+            $keyId = substr($bytes, $offset, PublicKey::KEY_ID_SIZE);
             $offset += PublicKey::KEY_ID_SIZE;
             $keyVersion = 0;
             $keyFingerprint = "";
@@ -120,7 +120,7 @@ class PublicKeyEncryptedSessionKeyInterface extends AbstractPacket implements
 
         return new self(
             $version,
-            $keyID,
+            $keyId,
             $keyVersion,
             $keyFingerprint,
             $keyAlgorithm,
@@ -155,7 +155,7 @@ class PublicKeyEncryptedSessionKeyInterface extends AbstractPacket implements
                 : self::VERSION_3;
         return new self(
             $version,
-            $keyPacket->getKeyID(),
+            $keyPacket->getKeyId(),
             $keyPacket->getVersion(),
             $keyPacket->getFingerprint(),
             $keyPacket->getKeyAlgorithm(),
@@ -180,7 +180,7 @@ class PublicKeyEncryptedSessionKeyInterface extends AbstractPacket implements
                 $bytes[] = $this->keyFingerprint;
             }
         } else {
-            $bytes[] = $this->keyID;
+            $bytes[] = $this->keyId;
         }
         $bytes[] = $this->keyAlgorithm->value;
         $bytes[] = $this->sessionKeyCryptor->toBytes();
@@ -203,9 +203,9 @@ class PublicKeyEncryptedSessionKeyInterface extends AbstractPacket implements
      * @param bool $toHex
      * @return string
      */
-    public function getKeyID(bool $toHex = false): string
+    public function getKeyId(bool $toHex = false): string
     {
-        return $toHex ? Strings::bin2hex($this->keyID) : $this->keyID;
+        return $toHex ? Strings::bin2hex($this->keyId) : $this->keyId;
     }
 
     /**
@@ -272,7 +272,7 @@ class PublicKeyEncryptedSessionKeyInterface extends AbstractPacket implements
         } else {
             return new self(
                 $this->version,
-                $secretKey->getKeyID(),
+                $secretKey->getKeyId(),
                 $secretKey->getVersion(),
                 $secretKey->getFingerprint(),
                 $secretKey->getKeyAlgorithm(),
