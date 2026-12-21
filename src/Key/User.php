@@ -61,7 +61,7 @@ class User implements UserInterface
      * Constructor
      *
      * @param KeyInterface $mainKey
-     * @param UserIdPacketInterface $userIDPacket
+     * @param UserIdPacketInterface $userIdPacket
      * @param array $revocationSignatures
      * @param array $selfCertifications
      * @param array $otherCertifications
@@ -69,7 +69,7 @@ class User implements UserInterface
      */
     public function __construct(
         private readonly KeyInterface $mainKey,
-        private readonly UserIdPacketInterface $userIDPacket,
+        private readonly UserIdPacketInterface $userIdPacket,
         array $revocationSignatures = [],
         array $selfCertifications = [],
         array $otherCertifications = [],
@@ -118,7 +118,7 @@ class User implements UserInterface
      */
     public function getUserIdPacketInterface(): UserIdPacketInterface
     {
-        return $this->userIDPacket;
+        return $this->userIdPacket;
     }
 
     /**
@@ -139,7 +139,7 @@ class User implements UserInterface
 
     /**
      * Self-certifications that verify but have expired. They no longer
-     * bind the user ID now, but tell whether it was bound at an earlier
+     * bind the user Id now, but tell whether it was bound at an earlier
      * time.
      *
      * @return array
@@ -179,8 +179,8 @@ class User implements UserInterface
      */
     public function getUserId(): string
     {
-        return $this->userIDPacket instanceof UserId
-            ? $this->userIDPacket->getUserId()
+        return $this->userIdPacket instanceof UserId
+            ? $this->userIdPacket->getUserId()
             : "";
     }
 
@@ -202,14 +202,14 @@ class User implements UserInterface
         ?DateTimeInterface $time = null,
     ): bool {
         if (!empty($this->revocationSignatures)) {
-            $keyID = $certificate?->getIssuerKeyID();
+            $keyId = $certificate?->getIssuerKeyId();
             $keyPacket =
                 $verifyKey?->toPublic()->getKeyPacket() ??
                 $this->mainKey->toPublic()->getKeyPacket();
             foreach ($this->revocationSignatures as $signature) {
                 if (
-                    empty($keyID) ||
-                    hash_equals($keyID, $signature->getIssuerKeyID())
+                    empty($keyId) ||
+                    hash_equals($keyId, $signature->getIssuerKeyId())
                 ) {
                     try {
                         if (
@@ -217,7 +217,7 @@ class User implements UserInterface
                                 $keyPacket,
                                 implode([
                                     $this->mainKey->getKeyPacket()->getSignBytes(),
-                                    $this->userIDPacket->getSignBytes(),
+                                    $this->userIdPacket->getSignBytes(),
                                 ]),
                                 $time,
                             )
@@ -242,21 +242,21 @@ class User implements UserInterface
         ?SignaturePacketInterface $certificate = null,
         ?DateTimeInterface $time = null,
     ): bool {
-        $keyID = $certificate?->getIssuerKeyID();
+        $keyId = $certificate?->getIssuerKeyId();
         $keyPacket =
             $verifyKey?->toPublic()->getSigningKeyPacket() ??
             $this->mainKey->toPublic()->getSigningKeyPacket();
         foreach ($this->otherCertifications as $signature) {
             if (
-                empty($keyID) ||
-                hash_equals($keyID, $signature->getIssuerKeyID())
+                empty($keyId) ||
+                hash_equals($keyId, $signature->getIssuerKeyId())
             ) {
                 if (
                     $signature->verify(
                         $keyPacket,
                         implode([
                             $this->mainKey->getKeyPacket()->getSignBytes(),
-                            $this->userIDPacket->getSignBytes(),
+                            $this->userIdPacket->getSignBytes(),
                         ]),
                         $time,
                     )
@@ -280,7 +280,7 @@ class User implements UserInterface
                     $keyPacket,
                     implode([
                         $this->mainKey->getKeyPacket()->getSignBytes(),
-                        $this->userIDPacket->getSignBytes(),
+                        $this->userIdPacket->getSignBytes(),
                     ]),
                     $time,
                 )
@@ -310,7 +310,7 @@ class User implements UserInterface
         }
         return new self(
             $this->mainKey,
-            $this->userIDPacket,
+            $this->userIdPacket,
             $this->revocationSignatures,
             $this->selfCertifications,
             [
@@ -318,7 +318,7 @@ class User implements UserInterface
                 Signature::createCertGeneric(
                     $signKey->getSecretKeyPacket(),
                     $this->mainKey->getKeyPacket(),
-                    $this->userIDPacket,
+                    $this->userIdPacket,
                     $time,
                 ),
             ],
@@ -336,12 +336,12 @@ class User implements UserInterface
     ): self {
         return new self(
             $this->mainKey,
-            $this->userIDPacket,
+            $this->userIdPacket,
             [
                 Signature::createCertRevocation(
                     $signKey->getSecretKeyPacket(),
                     $this->mainKey->getKeyPacket(),
-                    $this->userIDPacket,
+                    $this->userIdPacket,
                     $revocationReason,
                     $reasonTag,
                     $time,
@@ -359,7 +359,7 @@ class User implements UserInterface
     public function getPacketList(): PacketListInterface
     {
         return new PacketList([
-            $this->userIDPacket,
+            $this->userIdPacket,
             ...$this->revocationSignatures,
             ...$this->selfCertifications,
             ...$this->otherCertifications,

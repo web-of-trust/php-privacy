@@ -89,8 +89,8 @@ class KeyGenerator implements KeyGeneratorInterface
 
         // Wrap user id with certificate signature
         $index = 0;
-        foreach ($userIds as $userID) {
-            $packet = new UserId($userID);
+        foreach ($userIds as $userId) {
+            $packet = new UserId($userId);
             $packets[] = $packet;
             $packets[] = Signature::createSelfCertificate(
                 $secretKey,

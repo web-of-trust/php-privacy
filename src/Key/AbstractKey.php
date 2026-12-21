@@ -101,7 +101,7 @@ abstract class AbstractKey implements KeyInterface
         $this->users = array_map(
             fn($user) => new User(
                 $this,
-                $user["userIDPacket"],
+                $user["userIdPacket"],
                 $user["revocationSignatures"],
                 $user["selfCertifications"],
                 $user["otherCertifications"],
@@ -219,10 +219,10 @@ abstract class AbstractKey implements KeyInterface
      * {@inheritdoc}
      */
     public function getSigningKeyPacketInterface(
-        string $keyID = "",
+        string $keyId = "",
         ?DateTimeInterface $time = null,
     ): KeyPacketInterface {
-        return $this->findSigningKeyPacketInterface($keyID, $time, false);
+        return $this->findSigningKeyPacketInterface($keyId, $time, false);
     }
 
     /**
@@ -231,13 +231,13 @@ abstract class AbstractKey implements KeyInterface
      * available and its primary key binding signature is present and
      * verifies; any other subkey is passed over, as an expired one is.
      *
-     * @param string $keyID
+     * @param string $keyId
      * @param DateTimeInterface $time
      * @param bool $forSigning
      * @return KeyPacketInterface
      */
     protected function findSigningKeyPacketInterface(
-        string $keyID,
+        string $keyId,
         ?DateTimeInterface $time,
         bool $forSigning,
     ): KeyPacketInterface {
@@ -248,7 +248,7 @@ abstract class AbstractKey implements KeyInterface
                 (int) $a->getCreationTime()?->getTimestamp(),
         );
         foreach ($subkeys as $subkey) {
-            if (empty($keyID) || hash_equals($keyID, $subkey->getKeyID())) {
+            if (empty($keyId) || hash_equals($keyId, $subkey->getKeyId())) {
                 if (
                     !$subkey->isSigningKey() ||
                     $subkey->isRevoked(time: $time) ||
@@ -306,7 +306,7 @@ abstract class AbstractKey implements KeyInterface
 
         if (
             !$this->isSigningKey() ||
-            (!empty($keyID) && !hash_equals($keyID, $this->getKeyID())) ||
+            (!empty($keyId) && !hash_equals($keyId, $this->getKeyId())) ||
             // A secret key whose primary key is public signs with a subkey only.
             ($forSigning && !$this->keyPacket instanceof SecretKeyPacketInterface)
         ) {
@@ -335,7 +335,7 @@ abstract class AbstractKey implements KeyInterface
      * {@inheritdoc}
      */
     public function getEncryptionKeyPacketInterface(
-        string $keyID = "",
+        string $keyId = "",
         ?DateTimeInterface $time = null,
     ): KeyPacketInterface {
         $subkeys = $this->subkeys;
@@ -345,7 +345,7 @@ abstract class AbstractKey implements KeyInterface
                 (int) $a->getCreationTime()?->getTimestamp(),
         );
         foreach ($subkeys as $subkey) {
-            if (empty($keyID) || hash_equals($keyID, $subkey->getKeyID())) {
+            if (empty($keyId) || hash_equals($keyId, $subkey->getKeyId())) {
                 if (
                     !$subkey->isEncryptionKey() ||
                     $subkey->isRevoked(time: $time) ||
@@ -359,7 +359,7 @@ abstract class AbstractKey implements KeyInterface
 
         if (
             !$this->isEncryptionKey() ||
-            (!empty($keyID) && !hash_equals($keyID, $this->getKeyID()))
+            (!empty($keyId) && !hash_equals($keyId, $this->getKeyId()))
         ) {
             throw new \RuntimeException(
                 "Could not find valid encryption key packet.",
@@ -482,9 +482,9 @@ abstract class AbstractKey implements KeyInterface
     /**
      * {@inheritdoc}
      */
-    public function getKeyID(bool $toHex = false): string
+    public function getKeyId(bool $toHex = false): string
     {
-        return $this->keyPacket->getKeyID($toHex);
+        return $this->keyPacket->getKeyId($toHex);
     }
 
     /**
@@ -585,14 +585,14 @@ abstract class AbstractKey implements KeyInterface
         ?DateTimeInterface $time = null,
     ): bool {
         if (!empty($this->revocationSignatures)) {
-            $keyID = $certificate?->getIssuerKeyID();
+            $keyId = $certificate?->getIssuerKeyId();
             $keyPacket =
                 $verifyKey?->toPublic()->getKeyPacket() ??
                 $this->toPublic()->getKeyPacket();
             foreach ($this->revocationSignatures as $signature) {
                 if (
-                    empty($keyID) ||
-                    hash_equals($keyID, $signature->getIssuerKeyID())
+                    empty($keyId) ||
+                    hash_equals($keyId, $signature->getIssuerKeyId())
                 ) {
                     try {
                         if (
@@ -633,7 +633,7 @@ abstract class AbstractKey implements KeyInterface
      * {@inheritdoc}
      */
     public function verify(
-        string $userID = "",
+        string $userId = "",
         ?DateTimeInterface $time = null,
     ): bool {
         foreach ($this->directSignatures as $signature) {
@@ -648,7 +648,7 @@ abstract class AbstractKey implements KeyInterface
             }
         }
         foreach ($this->users as $user) {
-            if (empty($userID) || hash_equals($user->getUserID(), $userID)) {
+            if (empty($userId) || hash_equals($user->getUserId(), $userId)) {
                 if ($user->verify($time)) {
                     return true;
                 }
@@ -685,15 +685,15 @@ abstract class AbstractKey implements KeyInterface
         ?DateTimeInterface $time = null,
     ): self {
         $users = [];
-        $certifedUserID = "";
+        $certifedUserId = "";
         $primaryUser = $this->getPrimaryUser();
         if ($primaryUser instanceof UserInterface) {
             $certifedUser = $primaryUser->certifyBy($signKey, $time);
-            $certifedUserID = $certifedUser->getUserID();
+            $certifedUserId = $certifedUser->getUserId();
             $users[] = $certifedUser;
         }
         foreach ($this->getUsers() as $user) {
-            if (!hash_equals($user->getUserID(), $certifedUserID)) {
+            if (!hash_equals($user->getUserId(), $certifedUserId)) {
                 $users[] = $user;
             }
         }
@@ -934,7 +934,7 @@ abstract class AbstractKey implements KeyInterface
     private static function keyStructure(PacketListInterface $packetList): array
     {
         $revocationSignatures = $directSignatures = $users = $subkeys = [];
-        $keyPacket = $primaryKeyID = null;
+        $keyPacket = $primaryKeyId = null;
 
         foreach ($packetList->getPackets() as $packet) {
             switch ($packet->getTag()) {
@@ -946,7 +946,7 @@ abstract class AbstractKey implements KeyInterface
                         );
                     }
                     $keyPacket = $packet;
-                    $primaryKeyID = $packet->getKeyID();
+                    $primaryKeyId = $packet->getKeyId();
                     break;
                 case PacketTag::PublicSubkey:
                 case PacketTag::SecretSubkey:
@@ -956,10 +956,10 @@ abstract class AbstractKey implements KeyInterface
                         "bindingSignatures" => [],
                     ];
                     break;
-                case PacketTag::UserID:
+                case PacketTag::UserId:
                 case PacketTag::UserAttribute:
                     $users[] = [
-                        "userIDPacket" => $packet,
+                        "userIdPacket" => $packet,
                         "revocationSignatures" => [],
                         "selfCertifications" => [],
                         "otherCertifications" => [],
@@ -978,8 +978,8 @@ abstract class AbstractKey implements KeyInterface
                             if (!empty($user)) {
                                 if (
                                     hash_equals(
-                                        $packet->getIssuerKeyID(),
-                                        $primaryKeyID,
+                                        $packet->getIssuerKeyId(),
+                                        $primaryKeyId,
                                     )
                                 ) {
                                     $user["selfCertifications"][] = $packet;
@@ -1047,13 +1047,13 @@ abstract class AbstractKey implements KeyInterface
         foreach ($users as $i => $user) {
             $data = implode([
                 $verifyKey->getSignBytes(),
-                $user["userIDPacket"]->getSignBytes(),
+                $user["userIdPacket"]->getSignBytes(),
             ]);
             $current = $verified($user["selfCertifications"], $data);
             $users[$i]["selfCertifications"] = $current;
             // Self-certifications that verify at the time they were made
             // but have expired since are kept apart, to tell whether the
-            // user ID was bound when a signature was made.
+            // user Id was bound when a signature was made.
             $users[$i]["expiredSelfCertifications"] = array_values(
                 array_filter(
                     $user["selfCertifications"],

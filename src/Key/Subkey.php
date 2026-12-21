@@ -171,9 +171,9 @@ class Subkey implements SubkeyInterface
     /**
      * {@inheritdoc}
      */
-    public function getKeyID(bool $toHex = false): string
+    public function getKeyId(bool $toHex = false): string
     {
-        return $this->keyPacket->getKeyID($toHex);
+        return $this->keyPacket->getKeyId($toHex);
     }
 
     /**
@@ -229,14 +229,14 @@ class Subkey implements SubkeyInterface
         ?DateTimeInterface $time = null,
     ): bool {
         if (!empty($this->revocationSignatures)) {
-            $keyID = $certificate?->getIssuerKeyID();
+            $keyId = $certificate?->getIssuerKeyId();
             $keyPacket =
                 $verifyKey?->toPublic()->getKeyPacket() ??
                 $this->mainKey->toPublic()->getKeyPacket();
             foreach ($this->revocationSignatures as $signature) {
                 if (
-                    empty($keyID) ||
-                    hash_equals($keyID, $signature->getIssuerKeyID())
+                    empty($keyId) ||
+                    hash_equals($keyId, $signature->getIssuerKeyId())
                 ) {
                     try {
                         if (
