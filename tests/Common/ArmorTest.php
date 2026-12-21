@@ -2,10 +2,10 @@
 
 namespace OpenPGP\Tests\Common;
 
-use OpenPGP\Tests\OpenPGPTestCase;
 use OpenPGP\Common\Armor;
 use OpenPGP\Enum\ArmorType;
 use OpenPGP\Enum\HashAlgorithm;
+use OpenPGP\Tests\OpenPGPTestCase;
 
 /**
  * Testcase class for Armor test.

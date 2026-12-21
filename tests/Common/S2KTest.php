@@ -2,8 +2,8 @@
 
 namespace OpenPGP\Tests\Common;
 
-use OpenPGP\Common\Argon2S2K;
-use OpenPGP\Common\GenericS2K;
+use OpenPGP\Common\Argon2S2k;
+use OpenPGP\Common\GenericS2k;
 use OpenPGP\Enum\HashAlgorithm;
 use OpenPGP\Enum\S2kType;
 use OpenPGP\Enum\SymmetricAlgorithm;
@@ -24,14 +24,14 @@ class S2KTest extends OpenPGPTestCase
         $skesk = SymmetricKeyEncryptedSessionKey::fromBytes(
             base64_decode($data)
         );
-        $s2k = $skesk->getS2K();
+        $s2k = $skesk->getS2k();
 
         $this->assertSame(SymmetricAlgorithm::Aes256, $skesk->getSymmetric());
         $this->assertSame(S2kType::Simple, $s2k->getType());
         $this->assertSame(HashAlgorithm::Sha1, $s2k->getHashAlgorithm());
         $this->assertSame($salt, $s2k->getSalt());
 
-        $s2k = new GenericS2K($salt, $s2k->getType(), $s2k->getHashAlgorithm());
+        $s2k = new GenericS2k($salt, $s2k->getType(), $s2k->getHashAlgorithm());
         $key = $s2k->produceKey(
             $passphrase,
             $skesk->getSymmetric()->keySizeInByte()
@@ -51,14 +51,14 @@ class S2KTest extends OpenPGPTestCase
         $skesk = SymmetricKeyEncryptedSessionKey::fromBytes(
             base64_decode($data)
         );
-        $s2k = $skesk->getS2K();
+        $s2k = $skesk->getS2k();
 
         $this->assertSame(SymmetricAlgorithm::Aes256, $skesk->getSymmetric());
         $this->assertSame(S2kType::Salted, $s2k->getType());
         $this->assertSame(HashAlgorithm::Sha1, $s2k->getHashAlgorithm());
         $this->assertSame($salt, $s2k->getSalt());
 
-        $s2k = new GenericS2K($salt, $s2k->getType(), $s2k->getHashAlgorithm());
+        $s2k = new GenericS2k($salt, $s2k->getType(), $s2k->getHashAlgorithm());
         $key = $s2k->produceKey(
             $passphrase,
             $skesk->getSymmetric()->keySizeInByte()
@@ -78,14 +78,14 @@ class S2KTest extends OpenPGPTestCase
         $skesk = SymmetricKeyEncryptedSessionKey::fromBytes(
             base64_decode($data)
         );
-        $s2k = $skesk->getS2K();
+        $s2k = $skesk->getS2k();
 
         $this->assertSame(SymmetricAlgorithm::Aes256, $skesk->getSymmetric());
         $this->assertSame(S2kType::Salted, $s2k->getType());
         $this->assertSame(HashAlgorithm::Sha1, $s2k->getHashAlgorithm());
         $this->assertSame($salt, $s2k->getSalt());
 
-        $s2k = new GenericS2K($salt, $s2k->getType(), $s2k->getHashAlgorithm());
+        $s2k = new GenericS2k($salt, $s2k->getType(), $s2k->getHashAlgorithm());
         $key = $s2k->produceKey(
             $passphrase,
             $skesk->getSymmetric()->keySizeInByte()
@@ -106,7 +106,7 @@ class S2KTest extends OpenPGPTestCase
         $skesk = SymmetricKeyEncryptedSessionKey::fromBytes(
             base64_decode($data)
         );
-        $s2k = $skesk->getS2K();
+        $s2k = $skesk->getS2k();
 
         $this->assertSame(SymmetricAlgorithm::Aes256, $skesk->getSymmetric());
         $this->assertSame(S2kType::Iterated, $s2k->getType());
@@ -114,7 +114,7 @@ class S2KTest extends OpenPGPTestCase
         $this->assertSame($salt, $s2k->getSalt());
         $this->assertSame($itCount, $s2k->getItCount());
 
-        $s2k = new GenericS2K(
+        $s2k = new GenericS2k(
             $salt,
             $s2k->getType(),
             $s2k->getHashAlgorithm(),
@@ -140,7 +140,7 @@ class S2KTest extends OpenPGPTestCase
         $skesk = SymmetricKeyEncryptedSessionKey::fromBytes(
             base64_decode($data)
         );
-        $s2k = $skesk->getS2K();
+        $s2k = $skesk->getS2k();
 
         $this->assertSame(SymmetricAlgorithm::Aes256, $skesk->getSymmetric());
         $this->assertSame(S2kType::Iterated, $s2k->getType());
@@ -148,7 +148,7 @@ class S2KTest extends OpenPGPTestCase
         $this->assertSame($salt, $s2k->getSalt());
         $this->assertSame($itCount, $s2k->getItCount());
 
-        $s2k = new GenericS2K(
+        $s2k = new GenericS2k(
             $salt,
             $s2k->getType(),
             $s2k->getHashAlgorithm(),
@@ -174,7 +174,7 @@ class S2KTest extends OpenPGPTestCase
         $skesk = SymmetricKeyEncryptedSessionKey::fromBytes(
             base64_decode($data)
         );
-        $s2k = $skesk->getS2K();
+        $s2k = $skesk->getS2k();
 
         $this->assertSame(SymmetricAlgorithm::Aes192, $skesk->getSymmetric());
         $this->assertSame(S2kType::Iterated, $s2k->getType());
@@ -182,7 +182,7 @@ class S2KTest extends OpenPGPTestCase
         $this->assertSame($salt, $s2k->getSalt());
         $this->assertSame($itCount, $s2k->getItCount());
 
-        $s2k = new GenericS2K(
+        $s2k = new GenericS2k(
             $salt,
             $s2k->getType(),
             $s2k->getHashAlgorithm(),
@@ -209,7 +209,7 @@ class S2KTest extends OpenPGPTestCase
         $skesk = SymmetricKeyEncryptedSessionKey::fromBytes(
             base64_decode($data)
         );
-        $s2k = $skesk->getS2K();
+        $s2k = $skesk->getS2k();
 
         $this->assertSame(SymmetricAlgorithm::Twofish, $skesk->getSymmetric());
         $this->assertSame(S2kType::Iterated, $s2k->getType());
@@ -217,7 +217,7 @@ class S2KTest extends OpenPGPTestCase
         $this->assertSame($salt, $s2k->getSalt());
         $this->assertSame($itCount, $s2k->getItCount());
 
-        $s2k = new GenericS2K(
+        $s2k = new GenericS2k(
             $salt,
             $s2k->getType(),
             $s2k->getHashAlgorithm(),
@@ -244,7 +244,7 @@ class S2KTest extends OpenPGPTestCase
         $skesk = SymmetricKeyEncryptedSessionKey::fromBytes(
             base64_decode($data)
         );
-        $s2k = $skesk->getS2K();
+        $s2k = $skesk->getS2k();
 
         $this->assertSame(SymmetricAlgorithm::Aes128, $skesk->getSymmetric());
         $this->assertSame(S2kType::Iterated, $s2k->getType());
@@ -252,7 +252,7 @@ class S2KTest extends OpenPGPTestCase
         $this->assertSame($salt, $s2k->getSalt());
         $this->assertSame($itCount, $s2k->getItCount());
 
-        $s2k = new GenericS2K(
+        $s2k = new GenericS2k(
             $salt,
             $s2k->getType(),
             $s2k->getHashAlgorithm(),
@@ -265,45 +265,45 @@ class S2KTest extends OpenPGPTestCase
         $this->assertSame(bin2hex($key), "f3d0ce52ed6143637443e3399437fd0f");
     }
 
-    public function test4Iterations1MB16KeyLengthArgon2S2K()
+    public function test4Iterations1MB16KeyLengthArgon2S2k()
     {
         $password = "password";
         $salt = "dH3Z8hGL7bBUyp1i";
         $hash = "eaf0095c8412e432cb9ff172957fef91";
 
-        $s2k = new Argon2S2K($salt, 4, 1, 10);
+        $s2k = new Argon2S2k($salt, 4, 1, 10);
         $this->assertSame(bin2hex($s2k->produceKey($password, 16)), $hash);
     }
 
-    public function test4Iterations64MB16KeyLengthArgon2S2K()
+    public function test4Iterations64MB16KeyLengthArgon2S2k()
     {
         $password = "password";
         $salt = "IeCBTBvkzbmxT87I";
         $hash = "050ebb7bcb8c1165502af049a664f2db";
 
-        $s2k = new Argon2S2K($salt, 4, 1, 16);
+        $s2k = new Argon2S2k($salt, 4, 1, 16);
         $this->assertSame(bin2hex($s2k->produceKey($password, 16)), $hash);
     }
 
-    public function test4Iterations10MB32KeyLengthArgon2S2K()
+    public function test4Iterations10MB32KeyLengthArgon2S2k()
     {
         $password = "password";
         $salt = "KtPeAgudgN7xrgUK";
         $hash =
             "66b3d1c15f544eae5810c29381ad477167d5a1d5360c9b97340bd5b8b06c589b";
 
-        $s2k = new Argon2S2K($salt, 4, 1, 10);
+        $s2k = new Argon2S2k($salt, 4, 1, 10);
         $this->assertSame(bin2hex($s2k->produceKey($password, 32)), $hash);
     }
 
-    public function test4Iterations64MB32KeyLengthArgon2S2K()
+    public function test4Iterations64MB32KeyLengthArgon2S2k()
     {
         $password = "password";
         $salt = "D85Euo8RwvlkUxb5";
         $hash =
             "cb1f8f04ec5ecb681e4ffb2665af6e4ad6aed540b5e62f625f48c834e8b88fa6";
 
-        $s2k = new Argon2S2K($salt, 4, 1, 16);
+        $s2k = new Argon2S2k($salt, 4, 1, 16);
         $this->assertSame(bin2hex($s2k->produceKey($password, 32)), $hash);
     }
 }

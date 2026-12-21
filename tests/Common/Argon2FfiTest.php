@@ -2,7 +2,7 @@
 
 namespace OpenPGP\Tests\Common;
 
-use OpenPGP\Common\{Argon2S2K, Config};
+use OpenPGP\Common\{Argon2S2k, Config};
 use OpenPGP\Tests\OpenPGPTestCase;
 
 /**
@@ -67,7 +67,7 @@ class Argon2FfiTest extends OpenPGPTestCase
         $this->requireLibargon2();
         Config::setArgon2Ffi(true);
         // Parallelism 4, memory 2^12 KiB.
-        $s2k = new Argon2S2K(hex2bin($salt), $iteration, 4, 12);
+        $s2k = new Argon2S2k(hex2bin($salt), $iteration, 4, 12);
         $this->assertSame($expected, bin2hex($s2k->produceKey($passphrase, 32)));
     }
 
@@ -82,7 +82,7 @@ class Argon2FfiTest extends OpenPGPTestCase
         putenv("PATH=/nonexistent");
         try {
             Config::setArgon2Ffi(true);
-            $s2k = new Argon2S2K("abcdefgh12345678", 2, 4, 12);
+            $s2k = new Argon2S2k("abcdefgh12345678", 2, 4, 12);
             $this->assertSame(
                 "374f3d847a968ed46fd7bcc356fec807d121d7063986cfa2bf17b13ecf4f5f28",
                 bin2hex($s2k->produceKey("pw", 32)),
@@ -105,7 +105,7 @@ class Argon2FfiTest extends OpenPGPTestCase
         putenv("PATH=/nonexistent");
         try {
             $this->expectException(\InvalidArgumentException::class);
-            new Argon2S2K("abcdefgh12345678", 2, 4, 12);
+            new Argon2S2k("abcdefgh12345678", 2, 4, 12);
         } finally {
             putenv("PATH=" . $path);
         }
@@ -115,7 +115,7 @@ class Argon2FfiTest extends OpenPGPTestCase
     {
         Config::setArgon2Ffi(true);
         Config::setArgon2FfiLibrary("/nonexistent/libargon2.so");
-        $s2k = new Argon2S2K("abcdefgh12345678", 2, 4, 12);
+        $s2k = new Argon2S2k("abcdefgh12345678", 2, 4, 12);
         $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessageMatches(
             class_exists(\FFI::class)

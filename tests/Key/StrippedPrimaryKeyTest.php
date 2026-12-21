@@ -2,9 +2,9 @@
 
 namespace OpenPGP\Tests\Key;
 
+use OpenPGP\OpenPGP;
 use OpenPGP\Enum\{EcAlgorithm, KeyAlgorithm, KeyType};
 use OpenPGP\Key\PrivateKey;
-use OpenPGP\OpenPGP;
 use OpenPGP\Packet\{PacketList, SecretKey, SecretSubkey};
 use OpenPGP\Tests\OpenPGPTestCase;
 

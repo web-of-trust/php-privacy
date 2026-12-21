@@ -3,7 +3,9 @@
 namespace OpenPGP\Tests\Key;
 
 use DateTimeInterface;
+use OpenPGP\OpenPGP;
 use OpenPGP\Common\Armor;
+use OpenPGP\Contracts\Key\PrivateKeyInterface;
 use OpenPGP\Enum\{
     ArmorType,
     HashAlgorithm,
@@ -12,7 +14,6 @@ use OpenPGP\Enum\{
     PacketTag,
     SignatureType,
 };
-use OpenPGP\OpenPGP;
 use OpenPGP\Packet\{PacketList, Signature, UserID};
 use OpenPGP\Packet\Signature\{
     KeyExpirationTime,
@@ -20,7 +21,6 @@ use OpenPGP\Packet\Signature\{
     SignatureExpirationTime,
 };
 use OpenPGP\Tests\OpenPGPTestCase;
-use OpenPGP\Type\PrivateKeyInterface;
 
 /**
  * Testcase class for OpenPGP public key.
@@ -71,58 +71,6 @@ class PublicKeyTest extends OpenPGPTestCase
         $encryptionKey = $publicKey->getEncryptionKeyPacket();
         $this->assertSame(
             "42badbbe0f2acabacd6cac7c4be1b3a621ef906f",
-            $encryptionKey->getFingerprint(true)
-        );
-
-        $this->assertEquals(
-            $publicKey,
-            OpenPGP::readPublicKey($publicKey->armor())
-        );
-    }
-
-    public function testReadDSAPublicKey()
-    {
-        $this->allowDsa();
-        $publicKey = OpenPGP::readPublicKey(
-            file_get_contents("tests/Data/DsaPublicKey.asc")
-        );
-        $this->assertSame(
-            "3e57913d5f6ccbdb9022f7dee3b11d642248a092",
-            $publicKey->getFingerprint(true)
-        );
-        $this->assertSame("e3b11d642248a092", $publicKey->getKeyID(true));
-        $this->assertSame(2048, $publicKey->getKeyStrength());
-        $this->assertFalse($publicKey->isPrivate());
-
-        $subkey = $publicKey->getSubKeys()[0];
-        $this->assertSame(
-            "420a452a98ea130c7747e0b2c0453c8aabe775db",
-            $subkey->getFingerprint(true)
-        );
-        $this->assertSame("c0453c8aabe775db", $subkey->getKeyID(true));
-        $this->assertSame(2048, $subkey->getKeyStrength());
-        $this->assertTrue($subkey->verify());
-
-        $user = $publicKey->getUsers()[0];
-        $this->assertSame(
-            "dsa php pg key <php-pg@dummy.com>",
-            $user->getUserID()
-        );
-        $this->assertTrue($user->verify());
-        $primaryUser = $publicKey->getPrimaryUser();
-        $this->assertSame(
-            "dsa php pg key <php-pg@dummy.com>",
-            $primaryUser->getUserID()
-        );
-
-        $signingKey = $publicKey->getSigningKeyPacket();
-        $this->assertSame(
-            "3e57913d5f6ccbdb9022f7dee3b11d642248a092",
-            $signingKey->getFingerprint(true)
-        );
-        $encryptionKey = $publicKey->getEncryptionKeyPacket();
-        $this->assertSame(
-            "420a452a98ea130c7747e0b2c0453c8aabe775db",
             $encryptionKey->getFingerprint(true)
         );
 

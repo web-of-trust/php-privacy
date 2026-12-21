@@ -2,6 +2,7 @@
 
 namespace OpenPGP\Tests\Key;
 
+use OpenPGP\OpenPGP;
 use OpenPGP\Contracts\Key\PrivateKeyInterface;
 use OpenPGP\Enum\{
     EcAlgorithm,
@@ -12,7 +13,6 @@ use OpenPGP\Enum\{
     SignatureType,
 };
 use OpenPGP\Key\PrivateKey;
-use OpenPGP\OpenPGP;
 use OpenPGP\Packet\{PacketList, SecretSubkey, Signature};
 use OpenPGP\Packet\Signature\{
     EmbeddedSignature,

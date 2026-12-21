@@ -2,9 +2,9 @@
 
 namespace OpenPGP\Tests\Common;
 
+use OpenPGP\OpenPGP;
 use OpenPGP\Common\Armor;
 use OpenPGP\Enum\{ArmorType, EcAlgorithm, KeyType};
-use OpenPGP\OpenPGP;
 use OpenPGP\Tests\OpenPGPTestCase;
 
 /**

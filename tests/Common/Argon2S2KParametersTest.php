@@ -2,13 +2,13 @@
 
 namespace OpenPGP\Tests\Common;
 
-use OpenPGP\Common\{Argon2S2K, Config};
+use OpenPGP\Common\{Argon2S2k, Config};
 use OpenPGP\Tests\OpenPGPTestCase;
 
 /**
  * Testcase class for the parameters of the Argon2 string-to-key.
  */
-class Argon2S2KParametersTest extends OpenPGPTestCase
+class Argon2S2kParametersTest extends OpenPGPTestCase
 {
     protected function tearDown(): void
     {
@@ -37,7 +37,7 @@ class Argon2S2KParametersTest extends OpenPGPTestCase
             as $name => [$t, $p, $m]
         ) {
             try {
-                Argon2S2K::fromBytes(self::specifier($t, $p, $m));
+                Argon2S2k::fromBytes(self::specifier($t, $p, $m));
                 $accepted[] = $name;
             } catch (\InvalidArgumentException) {
             }
@@ -48,7 +48,7 @@ class Argon2S2KParametersTest extends OpenPGPTestCase
     public function testParametersAtTheLimitsAreAccepted(): void
     {
         foreach ([[1, 1, 3], [1, 1, 31], [255, 1, 16]] as [$t, $p, $m]) {
-            $s2k = Argon2S2K::fromBytes(self::specifier($t, $p, $m));
+            $s2k = Argon2S2k::fromBytes(self::specifier($t, $p, $m));
             $this->assertSame(self::specifier($t, $p, $m), $s2k->toBytes());
         }
     }
@@ -56,7 +56,7 @@ class Argon2S2KParametersTest extends OpenPGPTestCase
     public function testMemoryExponentAboveTheLimitIsRefused(): void
     {
         $this->assertSame(21, Config::getMaxArgon2MemoryExponent());
-        $s2k = Argon2S2K::fromBytes(self::specifier(1, 1, 22));
+        $s2k = Argon2S2k::fromBytes(self::specifier(1, 1, 22));
         $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessage(
             "Argon2 memory exponent 22 exceeds the limit of 21.",
@@ -70,7 +70,7 @@ class Argon2S2KParametersTest extends OpenPGPTestCase
         $this->assertSame(
             32,
             strlen(
-                Argon2S2K::fromBytes(self::specifier(1, 1, 10))->produceKey(
+                Argon2S2k::fromBytes(self::specifier(1, 1, 10))->produceKey(
                     "password",
                     32,
                 ),
@@ -80,7 +80,7 @@ class Argon2S2KParametersTest extends OpenPGPTestCase
         $this->expectExceptionMessage(
             "Argon2 memory exponent 11 exceeds the limit of 10.",
         );
-        Argon2S2K::fromBytes(self::specifier(1, 1, 11))->produceKey(
+        Argon2S2k::fromBytes(self::specifier(1, 1, 11))->produceKey(
             "password",
             32,
         );

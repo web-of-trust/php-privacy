@@ -2,16 +2,16 @@
 
 namespace OpenPGP\Tests\Key;
 
+use OpenPGP\OpenPGP;
 use OpenPGP\Common\Config;
 use OpenPGP\Contracts\Packet\{KeyPacketInterface, SecretKeyPacketInterface};
 use OpenPGP\Enum\{EcAlgorithm, HashAlgorithm, KeyType, SignatureType, SymmetricAlgorithm};
 use OpenPGP\Key\PublicKey;
-use OpenPGP\OpenPGP;
 use OpenPGP\Packet\{PacketList, Signature};
 use OpenPGP\Packet\Signature\{
     Features,
     IssuerFingerprint,
-    IssuerKeyID,
+    IssuerKeyId,
     KeyExpirationTime,
     KeyFlags,
     PreferredSymmetricAlgorithms,
@@ -50,7 +50,7 @@ class SelfSignatureVerificationTest extends OpenPGPTestCase
             [
                 ...$subpackets,
                 IssuerFingerprint::fromKeyPacket($issuer),
-                IssuerKeyID::fromKeyID($issuer->getKeyID()),
+                IssuerKeyId::fromKeyID($issuer->getKeyID()),
             ],
             new \DateTime("+1 hour"),
         );

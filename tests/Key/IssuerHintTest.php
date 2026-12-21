@@ -2,6 +2,7 @@
 
 namespace OpenPGP\Tests\Key;
 
+use OpenPGP\OpenPGP;
 use OpenPGP\Contracts\Key\PrivateKeyInterface;
 use OpenPGP\Contracts\Packet\SecretKeyPacketInterface;
 use OpenPGP\Enum\{
@@ -14,11 +15,10 @@ use OpenPGP\Enum\{
 };
 use OpenPGP\Key\PublicKey;
 use OpenPGP\Message\Signature as SignatureMessage;
-use OpenPGP\OpenPGP;
 use OpenPGP\Packet\{PacketList, Signature};
 use OpenPGP\Packet\Signature\{
     EmbeddedSignature,
-    IssuerKeyID,
+    IssuerKeyId,
     KeyFlags,
     SignatureCreationTime,
 };
@@ -43,7 +43,7 @@ class IssuerHintTest extends OpenPGPTestCase
             SignatureType::Binary,
             $literal->getSignBytes(),
             HashAlgorithm::Sha256,
-            [IssuerKeyID::fromKeyID(self::FAKE_KEY_ID)],
+            [IssuerKeyId::fromKeyId(self::FAKE_KEY_ID)],
         );
         $verification = (new SignatureMessage(new PacketList([$packet])))
             ->verify([$key->toPublic()], $literal)[0];
@@ -57,11 +57,11 @@ class IssuerHintTest extends OpenPGPTestCase
             $key,
             $subkey,
             [self::backsig($key, $subkey)],
-            [IssuerKeyID::fromKeyID(self::FAKE_KEY_ID)],
+            [IssuerKeyId::fromKeyId(self::FAKE_KEY_ID)],
         );
         $this->assertSame(
-            $subkey->getKeyID(),
-            $cert->getSigningKeyPacket()->getKeyID(),
+            $subkey->getKeyId(),
+            $cert->getSigningKeyPacket()->getKeyId(),
         );
     }
 
@@ -70,12 +70,12 @@ class IssuerHintTest extends OpenPGPTestCase
         [$key, $subkey] = self::keyAndSigningSubkey();
         $cert = self::certWithBinding($key, $subkey, [
             self::backsig($key, $subkey, [
-                IssuerKeyID::fromKeyID(self::FAKE_KEY_ID),
+                IssuerKeyId::fromKeyId(self::FAKE_KEY_ID),
             ]),
         ]);
         $this->assertSame(
-            $subkey->getKeyID(),
-            $cert->getSigningKeyPacket()->getKeyID(),
+            $subkey->getKeyId(),
+            $cert->getSigningKeyPacket()->getKeyId(),
         );
     }
 
@@ -84,12 +84,12 @@ class IssuerHintTest extends OpenPGPTestCase
         [$key, $subkey] = self::keyAndSigningSubkey();
         $cert = self::certWithBinding($key, $subkey, [
             self::backsig($key, $subkey, [
-                IssuerKeyID::fromKeyID($key->getKeyID()),
+                IssuerKeyId::fromKeyId($key->getKeyId()),
             ]),
         ]);
         $this->assertSame(
-            $subkey->getKeyID(),
-            $cert->getSigningKeyPacket()->getKeyID(),
+            $subkey->getKeyId(),
+            $cert->getSigningKeyPacket()->getKeyId(),
         );
     }
 
@@ -111,8 +111,8 @@ class IssuerHintTest extends OpenPGPTestCase
             $fake,
         ]);
         $this->assertSame(
-            $subkey->getKeyID(),
-            $cert->getSigningKeyPacket()->getKeyID(),
+            $subkey->getKeyId(),
+            $cert->getSigningKeyPacket()->getKeyId(),
         );
     }
 
@@ -131,7 +131,7 @@ class IssuerHintTest extends OpenPGPTestCase
             ) {
                 $packet = self::signedWithHints(
                     $signer,
-                    array_map(static fn($subkey) => $subkey->getKeyID(), $named),
+                    array_map(static fn($subkey) => $subkey->getKeyId(), $named),
                     $literal->getSignBytes(),
                 );
                 $result["by {$name}, names {$order}"] = (new SignatureMessage(
@@ -167,7 +167,7 @@ class IssuerHintTest extends OpenPGPTestCase
         $hash = HashAlgorithm::Sha256;
         $subpackets = [
             SignatureCreationTime::fromTime(new \DateTime()),
-            ...array_map(IssuerKeyID::fromKeyID(...), $keyIDs),
+            ...array_map(IssuerKeyId::fromKeyId(...), $keyIDs),
         ];
         $signatureData = implode([
             chr(4),

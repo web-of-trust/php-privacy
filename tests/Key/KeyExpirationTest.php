@@ -2,9 +2,9 @@
 
 namespace OpenPGP\Tests\Key;
 
+use OpenPGP\OpenPGP;
 use OpenPGP\Enum\{HashAlgorithm, KeyType, SignatureType};
 use OpenPGP\Key\PublicKey;
-use OpenPGP\OpenPGP;
 use OpenPGP\Packet\PacketList;
 use OpenPGP\Packet\Signature;
 use OpenPGP\Packet\Signature\{KeyExpirationTime, KeyFlags};

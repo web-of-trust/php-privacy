@@ -2,8 +2,8 @@
 
 namespace OpenPGP\Tests\Key;
 
-use OpenPGP\Common\Armor;
 use OpenPGP\OpenPGP;
+use OpenPGP\Common\Armor;
 use OpenPGP\Packet\LiteralData;
 use OpenPGP\Tests\OpenPGPTestCase;
 

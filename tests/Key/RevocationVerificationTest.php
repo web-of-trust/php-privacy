@@ -2,11 +2,11 @@
 
 namespace OpenPGP\Tests\Key;
 
+use OpenPGP\OpenPGP;
 use OpenPGP\Enum\KeyType;
 use OpenPGP\Enum\PacketTag;
 use OpenPGP\Enum\SignatureType;
 use OpenPGP\Key\PublicKey;
-use OpenPGP\OpenPGP;
 use OpenPGP\Packet\PacketList;
 use OpenPGP\Packet\Signature;
 use OpenPGP\Tests\OpenPGPTestCase;

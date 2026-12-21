@@ -2,11 +2,11 @@
 
 namespace OpenPGP\Tests\Common;
 
+use OpenPGP\OpenPGP;
 use OpenPGP\Common\{Armor, Config};
 use OpenPGP\Contracts\Key\PrivateKeyInterface;
 use OpenPGP\Enum\{ArmorType, EcAlgorithm, KeyType};
 use OpenPGP\Key\PublicKey;
-use OpenPGP\OpenPGP;
 use OpenPGP\Tests\OpenPGPTestCase;
 
 /**

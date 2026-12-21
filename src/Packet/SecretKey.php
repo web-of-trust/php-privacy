@@ -235,9 +235,9 @@ class SecretKey extends AbstractPacket implements SecretKeyPacketInterface
     /**
      * {@inheritdoc}
      */
-    public function getKeyID(bool $toHex = false): string
+    public function getKeyId(bool $toHex = false): string
     {
-        return $this->publicKey->getKeyID($toHex);
+        return $this->publicKey->getKeyId($toHex);
     }
 
     /**
@@ -368,9 +368,9 @@ class SecretKey extends AbstractPacket implements SecretKeyPacketInterface
                 $this->decryptKeyData($passphrase),
                 $this->getS2kUsage(),
                 $this->getSymmetric(),
-                $this->getS2K(),
+                $this->getS2k(),
                 $this->getAead(),
-                $this->getIV(),
+                $this->getIv(),
             );
         }
     }
@@ -400,7 +400,7 @@ class SecretKey extends AbstractPacket implements SecretKeyPacketInterface
      *
      * @return S2kInterface
      */
-    public function getS2K(): ?S2kInterface
+    public function getS2k(): ?S2kInterface
     {
         return $this->s2k;
     }
@@ -418,7 +418,7 @@ class SecretKey extends AbstractPacket implements SecretKeyPacketInterface
      *
      * @return string
      */
-    public function getIV(): string
+    public function getIv(): string
     {
         return $this->iv;
     }

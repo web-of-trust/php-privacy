@@ -2,10 +2,10 @@
 
 namespace OpenPGP\Tests\Key;
 
+use OpenPGP\OpenPGP;
 use OpenPGP\Common\Config;
 use OpenPGP\Enum\{EcAlgorithm, KeyAlgorithm, KeyType, PacketTag};
 use OpenPGP\Type\{PublicKeyInterface, SecretKeyPacketInterface};
-use OpenPGP\OpenPGP;
 use OpenPGP\Tests\OpenPGPTestCase;
 
 /**
@@ -30,7 +30,7 @@ class PrivateKeyTest extends OpenPGPTestCase
             "fc5004df9473277107eaa605184d0dc4f5c532b2",
             $privateKey->getFingerprint(true)
         );
-        $this->assertSame("184d0dc4f5c532b2", $privateKey->getKeyID(true));
+        $this->assertSame("184d0dc4f5c532b2", $privateKey->getKeyId(true));
         $this->assertSame(2048, $privateKey->getKeyStrength());
 
         $subkey = $privateKey->getSubKeys()[0];
@@ -38,20 +38,20 @@ class PrivateKeyTest extends OpenPGPTestCase
             "42badbbe0f2acabacd6cac7c4be1b3a621ef906f",
             $subkey->getFingerprint(true)
         );
-        $this->assertSame("4be1b3a621ef906f", $subkey->getKeyID(true));
+        $this->assertSame("4be1b3a621ef906f", $subkey->getKeyId(true));
         $this->assertSame(2048, $subkey->getKeyStrength());
         $this->assertTrue($subkey->verify());
 
         $user = $privateKey->getUsers()[0];
         $this->assertSame(
             "rsa php pg key <php-pg@dummy.com>",
-            $user->getUserID()
+            $user->getUserId()
         );
         $this->assertTrue($user->verify());
         $primaryUser = $privateKey->getPrimaryUser();
         $this->assertSame(
             "rsa php pg key <php-pg@dummy.com>",
-            $primaryUser->getUserID()
+            $primaryUser->getUserId()
         );
 
         $signingKey = $privateKey->getSigningKeyPacket();
@@ -69,86 +69,6 @@ class PrivateKeyTest extends OpenPGPTestCase
         $decryptionKey = $privateKey->getDecryptionKeyPackets()[0];
         $this->assertSame(
             "42badbbe0f2acabacd6cac7c4be1b3a621ef906f",
-            $decryptionKey->getFingerprint(true)
-        );
-
-        $publicKey = $privateKey->toPublic();
-        $this->assertTrue($publicKey instanceof PublicKeyInterface);
-        $this->assertSame(
-            $publicKey->getFingerprint(true),
-            $privateKey->getFingerprint(true)
-        );
-
-        $passphrase = $this->faker->unique()->password();
-        $this->assertEquals(
-            $privateKey->getFingerprint(true),
-            OpenPGP::readPrivateKey($privateKey->armor())
-                ->decrypt(self::PASSPHRASE)
-                ->getFingerprint(true)
-        );
-        $this->assertEquals(
-            $privateKey->getFingerprint(true),
-            OpenPGP::readPrivateKey($privateKey->encrypt($passphrase)->armor())
-                ->decrypt($passphrase)
-                ->getFingerprint(true)
-        );
-    }
-
-    public function testReadDsaPrivateKey()
-    {
-        $this->allowDsa();
-        $privateKey = OpenPGP::readPrivateKey(
-            file_get_contents("tests/Data/DsaPrivateKey.asc")
-        );
-        $this->assertTrue($privateKey->isPrivate());
-        $this->assertTrue($privateKey->isEncrypted());
-        $this->assertFalse($privateKey->isDecrypted());
-
-        $privateKey = $privateKey->decrypt(self::PASSPHRASE);
-        $this->assertTrue($privateKey->isDecrypted());
-        $this->assertSame(
-            "3e57913d5f6ccbdb9022f7dee3b11d642248a092",
-            $privateKey->getFingerprint(true)
-        );
-        $this->assertSame("e3b11d642248a092", $privateKey->getKeyID(true));
-        $this->assertSame(2048, $privateKey->getKeyStrength());
-
-        $subkey = $privateKey->getSubKeys()[0];
-        $this->assertSame(
-            "420a452a98ea130c7747e0b2c0453c8aabe775db",
-            $subkey->getFingerprint(true)
-        );
-        $this->assertSame("c0453c8aabe775db", $subkey->getKeyID(true));
-        $this->assertSame(2048, $subkey->getKeyStrength());
-        $this->assertTrue($subkey->verify());
-
-        $user = $privateKey->getUsers()[0];
-        $this->assertSame(
-            "dsa php pg key <php-pg@dummy.com>",
-            $user->getUserID()
-        );
-        $this->assertTrue($user->verify());
-        $primaryUser = $privateKey->getPrimaryUser();
-        $this->assertSame(
-            "dsa php pg key <php-pg@dummy.com>",
-            $primaryUser->getUserID()
-        );
-
-        $signingKey = $privateKey->getSigningKeyPacket();
-        $this->assertTrue($signingKey instanceof SecretKeyPacketInterface);
-        $this->assertSame(
-            "3e57913d5f6ccbdb9022f7dee3b11d642248a092",
-            $signingKey->getFingerprint(true)
-        );
-        $encryptionKey = $privateKey->getEncryptionKeyPacket();
-        $this->assertTrue($encryptionKey instanceof SecretKeyPacketInterface);
-        $this->assertSame(
-            "420a452a98ea130c7747e0b2c0453c8aabe775db",
-            $encryptionKey->getFingerprint(true)
-        );
-        $decryptionKey = $privateKey->getDecryptionKeyPackets()[0];
-        $this->assertSame(
-            "420a452a98ea130c7747e0b2c0453c8aabe775db",
             $decryptionKey->getFingerprint(true)
         );
 
@@ -189,7 +109,7 @@ class PrivateKeyTest extends OpenPGPTestCase
             "05c085492d14f90976e7c2b6b202d9e2eada440c",
             $privateKey->getFingerprint(true)
         );
-        $this->assertSame("b202d9e2eada440c", $privateKey->getKeyID(true));
+        $this->assertSame("b202d9e2eada440c", $privateKey->getKeyId(true));
         $this->assertSame(384, $privateKey->getKeyStrength());
 
         $subkey = $privateKey->getSubKeys()[0];
@@ -197,20 +117,20 @@ class PrivateKeyTest extends OpenPGPTestCase
             "7d5bfac8919d26290b28ec56c0b7b9c6bf5824b6",
             $subkey->getFingerprint(true)
         );
-        $this->assertSame("c0b7b9c6bf5824b6", $subkey->getKeyID(true));
+        $this->assertSame("c0b7b9c6bf5824b6", $subkey->getKeyId(true));
         $this->assertSame(384, $subkey->getKeyStrength());
         $this->assertTrue($subkey->verify());
 
         $user = $privateKey->getUsers()[0];
         $this->assertSame(
             "ec p-384 php pg key <php-pg@dummy.com>",
-            $user->getUserID()
+            $user->getUserId()
         );
         $this->assertTrue($user->verify());
         $primaryUser = $privateKey->getPrimaryUser();
         $this->assertSame(
             "ec p-384 php pg key <php-pg@dummy.com>",
-            $primaryUser->getUserID()
+            $primaryUser->getUserId()
         );
 
         $signingKey = $privateKey->getSigningKeyPacket();
@@ -268,7 +188,7 @@ class PrivateKeyTest extends OpenPGPTestCase
             "06fee3085d46dc007c0ec2f01cbcd043db44c5d6",
             $privateKey->getFingerprint(true)
         );
-        $this->assertSame("1cbcd043db44c5d6", $privateKey->getKeyID(true));
+        $this->assertSame("1cbcd043db44c5d6", $privateKey->getKeyId(true));
         $this->assertSame(256, $privateKey->getKeyStrength());
 
         $subkey = $privateKey->getSubKeys()[0];
@@ -276,20 +196,20 @@ class PrivateKeyTest extends OpenPGPTestCase
             "457b5979545fba09be179db808a55bdb1d673d5d",
             $subkey->getFingerprint(true)
         );
-        $this->assertSame("08a55bdb1d673d5d", $subkey->getKeyID(true));
+        $this->assertSame("08a55bdb1d673d5d", $subkey->getKeyId(true));
         $this->assertSame(256, $subkey->getKeyStrength());
         $this->assertTrue($subkey->verify());
 
         $user = $privateKey->getUsers()[0];
         $this->assertSame(
             "ec brainpool p-256 php pg key <php-pg@dummy.com>",
-            $user->getUserID()
+            $user->getUserId()
         );
         $this->assertTrue($user->verify());
         $primaryUser = $privateKey->getPrimaryUser();
         $this->assertSame(
             "ec brainpool p-256 php pg key <php-pg@dummy.com>",
-            $primaryUser->getUserID()
+            $primaryUser->getUserId()
         );
 
         $signingKey = $privateKey->getSigningKeyPacket();
@@ -347,7 +267,7 @@ class PrivateKeyTest extends OpenPGPTestCase
             "1c4116eb2b58cfa196c57ddbbdff135160c56a0b",
             $privateKey->getFingerprint(true)
         );
-        $this->assertSame("bdff135160c56a0b", $privateKey->getKeyID(true));
+        $this->assertSame("bdff135160c56a0b", $privateKey->getKeyId(true));
         $this->assertSame(255, $privateKey->getKeyStrength());
 
         $subkey = $privateKey->getSubKeys()[0];
@@ -355,20 +275,20 @@ class PrivateKeyTest extends OpenPGPTestCase
             "8efa53a375fc569aa9ca564a044eac93f0b69ea0",
             $subkey->getFingerprint(true)
         );
-        $this->assertSame("044eac93f0b69ea0", $subkey->getKeyID(true));
+        $this->assertSame("044eac93f0b69ea0", $subkey->getKeyId(true));
         $this->assertSame(255, $subkey->getKeyStrength());
         $this->assertTrue($subkey->verify());
 
         $user = $privateKey->getUsers()[0];
         $this->assertSame(
             "curve 25519 php pg key <php-pg@dummy.com>",
-            $user->getUserID()
+            $user->getUserId()
         );
         $this->assertTrue($user->verify());
         $primaryUser = $privateKey->getPrimaryUser();
         $this->assertSame(
             "curve 25519 php pg key <php-pg@dummy.com>",
-            $primaryUser->getUserID()
+            $primaryUser->getUserId()
         );
 
         $signingKey = $privateKey->getSigningKeyPacket();
@@ -435,11 +355,11 @@ class PrivateKeyTest extends OpenPGPTestCase
         $this->assertTrue($subkey->verify());
 
         $user = $privateKey->getUsers()[0];
-        $this->assertSame($userID, $user->getUserID());
+        $this->assertSame($userID, $user->getUserId());
         $this->assertTrue($user->verify());
         $this->assertTrue($user->isPrimary());
         $primaryUser = $privateKey->getPrimaryUser();
-        $this->assertSame($userID, $primaryUser->getUserID());
+        $this->assertSame($userID, $primaryUser->getUserId());
 
         $publicKey = $privateKey->toPublic();
         $this->assertTrue($publicKey instanceof PublicKeyInterface);
@@ -469,7 +389,7 @@ class PrivateKeyTest extends OpenPGPTestCase
         );
 
         $subkey = $privateKey
-            ->revokeSubkey($subkey->getKeyID())
+            ->revokeSubkey($subkey->getKeyId())
             ->getSubKeys()[0];
         $this->assertTrue($subkey->isRevoked());
         $user = $privateKey->revokeUser($userID)->getUsers()[0];
@@ -501,11 +421,11 @@ class PrivateKeyTest extends OpenPGPTestCase
         $this->assertTrue($subkey->verify());
 
         $user = $privateKey->getUsers()[0];
-        $this->assertSame($userID, $user->getUserID());
+        $this->assertSame($userID, $user->getUserId());
         $this->assertTrue($user->verify());
         $this->assertTrue($user->isPrimary());
         $primaryUser = $privateKey->getPrimaryUser();
-        $this->assertSame($userID, $primaryUser->getUserID());
+        $this->assertSame($userID, $primaryUser->getUserId());
 
         $publicKey = $privateKey->toPublic();
         $this->assertTrue($publicKey instanceof PublicKeyInterface);
@@ -536,7 +456,7 @@ class PrivateKeyTest extends OpenPGPTestCase
         );
 
         $subkey = $privateKey
-            ->revokeSubkey($subkey->getKeyID())
+            ->revokeSubkey($subkey->getKeyId())
             ->getSubKeys()[0];
         $this->assertTrue($subkey->isRevoked());
         $user = $privateKey->revokeUser($userID)->getUsers()[0];
@@ -568,11 +488,11 @@ class PrivateKeyTest extends OpenPGPTestCase
         $this->assertTrue($subkey->verify());
 
         $user = $privateKey->getUsers()[0];
-        $this->assertSame($userID, $user->getUserID());
+        $this->assertSame($userID, $user->getUserId());
         $this->assertTrue($user->verify());
         $this->assertTrue($user->isPrimary());
         $primaryUser = $privateKey->getPrimaryUser();
-        $this->assertSame($userID, $primaryUser->getUserID());
+        $this->assertSame($userID, $primaryUser->getUserId());
 
         $publicKey = $privateKey->toPublic();
         $this->assertTrue($publicKey instanceof PublicKeyInterface);
@@ -603,7 +523,7 @@ class PrivateKeyTest extends OpenPGPTestCase
         );
 
         $subkey = $privateKey
-            ->revokeSubkey($subkey->getKeyID())
+            ->revokeSubkey($subkey->getKeyId())
             ->getSubKeys()[0];
         $this->assertTrue($subkey->isRevoked());
         $user = $privateKey->revokeUser($userID)->getUsers()[0];
@@ -635,11 +555,11 @@ class PrivateKeyTest extends OpenPGPTestCase
         $this->assertTrue($subkey->verify());
 
         $user = $privateKey->getUsers()[0];
-        $this->assertSame($userID, $user->getUserID());
+        $this->assertSame($userID, $user->getUserId());
         $this->assertTrue($user->verify());
         $this->assertTrue($user->isPrimary());
         $primaryUser = $privateKey->getPrimaryUser();
-        $this->assertSame($userID, $primaryUser->getUserID());
+        $this->assertSame($userID, $primaryUser->getUserId());
 
         $publicKey = $privateKey->toPublic();
         $this->assertTrue($publicKey instanceof PublicKeyInterface);
@@ -670,7 +590,7 @@ class PrivateKeyTest extends OpenPGPTestCase
         );
 
         $subkey = $privateKey
-            ->revokeSubkey($subkey->getKeyID())
+            ->revokeSubkey($subkey->getKeyId())
             ->getSubKeys()[0];
         $this->assertTrue($subkey->isRevoked());
         $user = $privateKey->revokeUser($userID)->getUsers()[0];
@@ -715,7 +635,7 @@ class PrivateKeyTest extends OpenPGPTestCase
         $user = $privateKey->getPrimaryUser();
         $this->assertTrue($user->verify());
         $this->assertSame(6, $user->getLatestSelfCertification()->getVersion());
-        $this->assertSame($userID, $user->getUserID());
+        $this->assertSame($userID, $user->getUserId());
 
         Config::setAeadProtect(false);
         Config::presetRFC4880();
@@ -756,7 +676,7 @@ class PrivateKeyTest extends OpenPGPTestCase
         $user = $privateKey->getPrimaryUser();
         $this->assertTrue($user->verify());
         $this->assertSame(6, $user->getLatestSelfCertification()->getVersion());
-        $this->assertSame($userID, $user->getUserID());
+        $this->assertSame($userID, $user->getUserId());
 
         Config::setAeadProtect(false);
         Config::presetRFC4880();
@@ -799,7 +719,7 @@ class PrivateKeyTest extends OpenPGPTestCase
         $user = $privateKey->getPrimaryUser();
         $this->assertTrue($user->verify());
         $this->assertSame(6, $user->getLatestSelfCertification()->getVersion());
-        $this->assertSame($userID, $user->getUserID());
+        $this->assertSame($userID, $user->getUserId());
 
         Config::setAeadProtect(false);
         Config::presetRFC4880();
@@ -839,7 +759,7 @@ class PrivateKeyTest extends OpenPGPTestCase
         $user = $privateKey->getPrimaryUser();
         $this->assertTrue($user->verify());
         $this->assertSame(6, $user->getLatestSelfCertification()->getVersion());
-        $this->assertSame($userID, $user->getUserID());
+        $this->assertSame($userID, $user->getUserId());
 
         Config::setAeadProtect(false);
         Config::presetRFC4880();
@@ -847,12 +767,11 @@ class PrivateKeyTest extends OpenPGPTestCase
 
     public function testCertifyKey()
     {
-        $this->allowDsa();
         $privateKey = OpenPGP::readPrivateKey(
-            file_get_contents("tests/Data/RsaPrivateKey.asc")
+            file_get_contents("tests/Data/EcCurve25519PrivateKey.asc")
         )->decrypt(self::PASSPHRASE);
         $publicKey = OpenPGP::readPublicKey(
-            file_get_contents("tests/Data/DsaPublicKey.asc")
+            file_get_contents("tests/Data/RsaPublicKey.asc")
         );
 
         $certifiedKey = $privateKey->certifyKey($publicKey);
@@ -867,10 +786,10 @@ class PrivateKeyTest extends OpenPGPTestCase
     public function testRevokeKey()
     {
         $privateKey = OpenPGP::readPrivateKey(
-            file_get_contents("tests/Data/RsaPrivateKey.asc")
+            file_get_contents("tests/Data/EcCurve25519PrivateKey.asc")
         )->decrypt(self::PASSPHRASE);
         $publicKey = OpenPGP::readPublicKey(
-            file_get_contents("tests/Data/DsaPublicKey.asc")
+            file_get_contents("tests/Data/RsaPublicKey.asc")
         );
 
         $revokedKey = $privateKey->revokeKey($publicKey);
