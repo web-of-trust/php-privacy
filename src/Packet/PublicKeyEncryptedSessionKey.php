@@ -65,7 +65,7 @@ class PublicKeyEncryptedSessionKeyInterface extends AbstractPacket implements
         }
         if ($keyAlgorithm === KeyAlgorithm::ElGamal) {
             throw new \InvalidArgumentException(
-                "Key algorithm {$keyAlgorithm->name} cannot be used with v{$version} PKESK packet.",
+                "{$keyAlgorithm->name} key algorithm cannot be used with v{$version} PKESK packet.",
             );
         }
     }
