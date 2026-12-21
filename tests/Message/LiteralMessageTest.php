@@ -543,7 +543,7 @@ EOT;
 
     public function testSignAeadEncryptMessageWithV6Key()
     {
-        Config::presetRFC9580();
+        Config::v6KeyVersion();
         Config::setAeadProtect(true);
 
         $name = $this->faker->unique()->name();
@@ -591,7 +591,7 @@ EOT;
         $this->assertSame(PacketTag::Padding, $padding->getTag());
 
         Config::setAeadProtect(false);
-        Config::presetRFC4880();
+        Config::v4KeyVersion();
     }
 
     public function testEncryptedPacketVersionsMatch()

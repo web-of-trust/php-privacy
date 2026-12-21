@@ -18,7 +18,7 @@ class PresetRfc9580EncryptionTest extends OpenPGPTestCase
     public function testSeipdWithoutAeadIsVersion1()
     {
         // Version 2 of the SEIPD packet is always AEAD (RFC 9580, section 5.13.2).
-        Config::presetRFC9580();
+        Config::v6KeyVersion();
         try {
             $seipd = SymEncryptedIntegrityProtectedData::encryptPacketsWithSessionKey(
                 SessionKey::produceKey(SymmetricAlgorithm::Aes256),
@@ -29,13 +29,13 @@ class PresetRfc9580EncryptionTest extends OpenPGPTestCase
             $read = SymEncryptedIntegrityProtectedData::fromBytes($seipd->toBytes());
             $this->assertSame(1, $read->getVersion());
         } finally {
-            Config::presetRFC4880();
+            Config::v4KeyVersion();
         }
     }
 
     public function testEncryptWithPasswordOnly()
     {
-        Config::presetRFC9580();
+        Config::v6KeyVersion();
         try {
             $armored = OpenPGP::encrypt(
                 OpenPGP::createLiteralMessage('Hello'),
@@ -44,13 +44,13 @@ class PresetRfc9580EncryptionTest extends OpenPGPTestCase
             $message = OpenPGP::decryptMessage($armored, passwords: ['password']);
             $this->assertSame('Hello', $message->getLiteralData()->getData());
         } finally {
-            Config::presetRFC4880();
+            Config::v4KeyVersion();
         }
     }
 
     public function testEncryptWithPasswordAndAeadProtect()
     {
-        Config::presetRFC9580();
+        Config::v6KeyVersion();
         Config::setAeadProtect(true);
         try {
             $encrypted = OpenPGP::encrypt(
@@ -65,7 +65,7 @@ class PresetRfc9580EncryptionTest extends OpenPGPTestCase
             $this->assertSame('Hello', $message->getLiteralData()->getData());
         } finally {
             Config::setAeadProtect(false);
-            Config::presetRFC4880();
+            Config::v4KeyVersion();
         }
     }
 }

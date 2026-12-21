@@ -15,13 +15,13 @@ class V6IssuerKeyIdTest extends OpenPGPTestCase
 {
     protected function tearDown(): void
     {
-        Config::presetRFC4880();
+        Config::v4KeyVersion();
         parent::tearDown();
     }
 
     public function testV6SignatureHasNoIssuerKeyId(): void
     {
-        Config::presetRFC9580();
+        Config::v6KeyVersion();
         $key = OpenPGP::generateKey(
             ["v6 user <v6@example.org>"],
             "password",

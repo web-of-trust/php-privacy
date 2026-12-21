@@ -74,7 +74,7 @@ EOT;
 
     public function testAnonymousVersion6RecipientIsRead()
     {
-        Config::presetRFC9580();
+        Config::v6KeyVersion();
         try {
             $key = OpenPGP::generateKey(
                 ["Alice <alice@example.org>"],
@@ -86,7 +86,7 @@ EOT;
                 [$key->toPublic()],
             );
         } finally {
-            Config::presetRFC4880();
+            Config::v4KeyVersion();
         }
         $packets = [];
         foreach ($message->getPacketList() as $packet) {

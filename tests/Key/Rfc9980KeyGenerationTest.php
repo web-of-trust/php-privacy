@@ -14,7 +14,7 @@ class Rfc9980KeyGenerationTest extends OpenPGPTestCase
 {
     public function testGenerateV6MlDsa65Ed25519KeyWithAeadProtect()
     {
-        Config::presetRFC9580();
+        Config::v6KeyVersion();
         Config::setAeadProtect(true);
 
         $name = $this->faker->unique()->name();
@@ -50,12 +50,12 @@ class Rfc9980KeyGenerationTest extends OpenPGPTestCase
         $this->assertSame($userId, $user->getUserId());
 
         Config::setAeadProtect(false);
-        Config::presetRFC4880();
+        Config::v4KeyVersion();
     }
 
     public function testGenerateV6MlDsa87Ed448KeyWithAeadProtect()
     {
-        Config::presetRFC9580();
+        Config::v6KeyVersion();
         Config::setAeadProtect(true);
 
         $name = $this->faker->unique()->name();
@@ -91,12 +91,12 @@ class Rfc9980KeyGenerationTest extends OpenPGPTestCase
         $this->assertSame($userId, $user->getUserId());
 
         Config::setAeadProtect(false);
-        Config::presetRFC4880();
+        Config::v4KeyVersion();
     }
 
     public function testGenerateV6SlhDsaShake128sKeyWithAeadProtect()
     {
-        Config::presetRFC9580();
+        Config::v6KeyVersion();
         Config::setAeadProtect(true);
 
         $name = $this->faker->unique()->name();
@@ -132,12 +132,12 @@ class Rfc9980KeyGenerationTest extends OpenPGPTestCase
         $this->assertSame($userId, $user->getUserId());
 
         Config::setAeadProtect(false);
-        Config::presetRFC4880();
+        Config::v4KeyVersion();
     }
 
     public function testGenerateV6SlhDsaShake128fKeyWithAeadProtect()
     {
-        Config::presetRFC9580();
+        Config::v6KeyVersion();
         Config::setAeadProtect(true);
 
         $name = $this->faker->unique()->name();
@@ -173,12 +173,12 @@ class Rfc9980KeyGenerationTest extends OpenPGPTestCase
         $this->assertSame($userId, $user->getUserId());
 
         Config::setAeadProtect(false);
-        Config::presetRFC4880();
+        Config::v4KeyVersion();
     }
 
     public function testGenerateV6SlhDsaShake256sKeyWithAeadProtect()
     {
-        Config::presetRFC9580();
+        Config::v6KeyVersion();
         Config::setAeadProtect(true);
 
         $name = $this->faker->unique()->name();
@@ -214,6 +214,6 @@ class Rfc9980KeyGenerationTest extends OpenPGPTestCase
         $this->assertSame($userId, $user->getUserId());
 
         Config::setAeadProtect(false);
-        Config::presetRFC4880();
+        Config::v4KeyVersion();
     }
 }

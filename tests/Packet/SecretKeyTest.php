@@ -498,7 +498,7 @@ EOT;
 
     public function testGenerateV6RsaKey()
     {
-        Config::presetRFC9580();
+        Config::v6KeyVersion();
 
         $secretKey = SecretKey::generate(KeyAlgorithm::RsaEncryptSign);
         $this->assertFalse($secretKey->isEncrypted());
@@ -517,12 +517,12 @@ EOT;
             $decryptedSecretKey->getFingerprint()
         );
 
-        Config::presetRFC4880();
+        Config::v4KeyVersion();
     }
 
     public function testGenerateV6EcDsaKey()
     {
-        Config::presetRFC9580();
+        Config::v6KeyVersion();
 
         $secretKey = SecretKey::generate(KeyAlgorithm::EcDsa);
         $this->assertFalse($secretKey->isEncrypted());
@@ -541,12 +541,12 @@ EOT;
             $decryptedSecretKey->getFingerprint()
         );
 
-        Config::presetRFC4880();
+        Config::v4KeyVersion();
     }
 
     public function testGenerateV6EcdhKey()
     {
-        Config::presetRFC9580();
+        Config::v6KeyVersion();
 
         $secretKey = SecretKey::generate(KeyAlgorithm::Ecdh);
         $this->assertFalse($secretKey->isEncrypted());
@@ -565,7 +565,7 @@ EOT;
             $decryptedSecretKey->getFingerprint()
         );
 
-        Config::presetRFC4880();
+        Config::v4KeyVersion();
     }
 
     public function testGenerateX25519Key()

@@ -317,7 +317,7 @@ EOT;
 
     public function testSignCleartextMessageWithV6Key()
     {
-        Config::presetRFC9580();
+        Config::v6KeyVersion();
 
         $name = $this->faker->unique()->name();
         $email = $this->faker->unique()->safeEmail();
@@ -350,6 +350,6 @@ EOT;
         $verification = $signature->verifyCleartext([$publicKey], $message)[0];
         $this->assertTrue($verification->isVerified());
 
-        Config::presetRFC4880();
+        Config::v4KeyVersion();
     }
 }

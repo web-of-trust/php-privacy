@@ -599,7 +599,7 @@ class PrivateKeyTest extends OpenPGPTestCase
 
     public function testGenerateV6RsaKeyWithAeadProtect()
     {
-        Config::presetRFC9580();
+        Config::v6KeyVersion();
         Config::setAeadProtect(true);
 
         $name = $this->faker->unique()->name();
@@ -638,12 +638,12 @@ class PrivateKeyTest extends OpenPGPTestCase
         $this->assertSame($userId, $user->getUserId());
 
         Config::setAeadProtect(false);
-        Config::presetRFC4880();
+        Config::v4KeyVersion();
     }
 
     public function testGenerateV6EcAlgorithmKeyWithAeadProtect()
     {
-        Config::presetRFC9580();
+        Config::v6KeyVersion();
         Config::setAeadProtect(true);
 
         $name = $this->faker->unique()->name();
@@ -679,12 +679,12 @@ class PrivateKeyTest extends OpenPGPTestCase
         $this->assertSame($userId, $user->getUserId());
 
         Config::setAeadProtect(false);
-        Config::presetRFC4880();
+        Config::v4KeyVersion();
     }
 
     public function testGenerateV6Curve25519KeyWithAeadProtect()
     {
-        Config::presetRFC9580();
+        Config::v6KeyVersion();
         Config::setAeadProtect(true);
 
         $name = $this->faker->unique()->name();
@@ -722,12 +722,12 @@ class PrivateKeyTest extends OpenPGPTestCase
         $this->assertSame($userId, $user->getUserId());
 
         Config::setAeadProtect(false);
-        Config::presetRFC4880();
+        Config::v4KeyVersion();
     }
 
     public function testGenerateV6Curve448KeyWithAeadProtect()
     {
-        Config::presetRFC9580();
+        Config::v6KeyVersion();
         Config::setAeadProtect(true);
 
         $name = $this->faker->unique()->name();
@@ -762,7 +762,7 @@ class PrivateKeyTest extends OpenPGPTestCase
         $this->assertSame($userId, $user->getUserId());
 
         Config::setAeadProtect(false);
-        Config::presetRFC4880();
+        Config::v4KeyVersion();
     }
 
     public function testCertifyKey()

@@ -20,14 +20,14 @@ class ArmorChecksumTest extends OpenPGPTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        Config::presetRFC4880();
+        Config::v4KeyVersion();
         Config::setAeadProtect(false);
         Config::setChecksumRequired(false);
     }
 
     protected function tearDown(): void
     {
-        Config::presetRFC4880();
+        Config::v4KeyVersion();
         Config::setAeadProtect(false);
         Config::setChecksumRequired(true);
         parent::tearDown();
@@ -45,13 +45,13 @@ class ArmorChecksumTest extends OpenPGPTestCase
 
     private static function v6Key(): PrivateKeyInterface
     {
-        Config::presetRFC9580();
+        Config::v6KeyVersion();
         $key = OpenPGP::generateKey(
             ["Bob <bob@example.com>"],
             "password",
             KeyType::Curve25519,
         );
-        Config::presetRFC4880();
+        Config::v4KeyVersion();
         return $key;
     }
 
@@ -191,7 +191,7 @@ class ArmorChecksumTest extends OpenPGPTestCase
     {
         // Encrypted to a key, so that no Argon2 string-to-key is needed.
         $v6 = self::v6Key();
-        Config::presetRFC9580();
+        Config::v6KeyVersion();
         Config::setAeadProtect(true);
         $message = OpenPGP::encrypt(
             OpenPGP::createLiteralMessage("Hello\n"),
