@@ -26,7 +26,7 @@ final class OpenPGP
      * The generated primary key will have signing capabilities.
      * One subkey with encryption capabilities is also generated if `signOnly` is false.
      *
-     * @param array $userIDs
+     * @param array $userIds
      * @param string $passphrase
      * @param Enum\KeyType $type
      * @param Enum\RsaKeySize $rsaKeySize
@@ -37,7 +37,7 @@ final class OpenPGP
      * @return Contracts\Key\PrivateKeyInterface
      */
      public static function generateKey(
-        array $userIDs,
+        array $userIds,
          #[\SensitiveParameter] string $passphrase,
         Enum\KeyType $type = Enum\KeyType::Curve25519,
         Enum\RsaKeySize $rsaKeySize = Enum\RsaKeySize::Normal,
@@ -48,7 +48,7 @@ final class OpenPGP
     ): Contracts\Key\PrivateKeyInterface
     {
         return Key\PrivateKey::generate(
-            $userIDs,
+            $userIds,
             $passphrase,
             $type,
             $rsaKeySize,
