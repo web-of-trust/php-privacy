@@ -40,7 +40,7 @@ class CleartextMessageTest extends OpenPGPTestCase
 
         $signedMessage = $message->sign([$privateKey]);
         $verification = $signedMessage->verify([$publicKey])[0];
-        $this->assertSame("184d0dc4f5c532b2", $verification->getKeyID(true));
+        $this->assertSame("184d0dc4f5c532b2", $verification->getKeyId(true));
         $this->assertTrue($verification->isVerified());
 
         $signedMessage = OpenPGP::readSignedMessage($signedMessage->armor());
@@ -52,13 +52,13 @@ class CleartextMessageTest extends OpenPGPTestCase
             [$publicKey],
             LiteralData::fromText(self::$literalText)
         )[0];
-        $this->assertSame("184d0dc4f5c532b2", $verification->getKeyID(true));
+        $this->assertSame("184d0dc4f5c532b2", $verification->getKeyId(true));
         $this->assertTrue($verification->isVerified());
 
         $signature = OpenPGP::readSignature($signature->armor());
         $this->assertSame(
             "184d0dc4f5c532b2",
-            $signature->getSigningKeyIDs(true)[0]
+            $signature->getSigningKeyIds(true)[0]
         );
     }
 
@@ -74,7 +74,7 @@ class CleartextMessageTest extends OpenPGPTestCase
 
         $signedMessage = $message->sign([$privateKey]);
         $verification = $signedMessage->verify([$publicKey])[0];
-        $this->assertSame("b202d9e2eada440c", $verification->getKeyID(true));
+        $this->assertSame("b202d9e2eada440c", $verification->getKeyId(true));
         $this->assertTrue($verification->isVerified());
 
         $signedMessage = OpenPGP::readSignedMessage($signedMessage->armor());
@@ -86,13 +86,13 @@ class CleartextMessageTest extends OpenPGPTestCase
             [$publicKey],
             LiteralData::fromText(self::$literalText)
         )[0];
-        $this->assertSame("b202d9e2eada440c", $verification->getKeyID(true));
+        $this->assertSame("b202d9e2eada440c", $verification->getKeyId(true));
         $this->assertTrue($verification->isVerified());
 
         $signature = OpenPGP::readSignature($signature->armor());
         $this->assertSame(
             "b202d9e2eada440c",
-            $signature->getSigningKeyIDs(true)[0]
+            $signature->getSigningKeyIds(true)[0]
         );
     }
 
@@ -108,7 +108,7 @@ class CleartextMessageTest extends OpenPGPTestCase
 
         $signedMessage = $message->sign([$privateKey]);
         $verification = $signedMessage->verify([$publicKey])[0];
-        $this->assertSame("1cbcd043db44c5d6", $verification->getKeyID(true));
+        $this->assertSame("1cbcd043db44c5d6", $verification->getKeyId(true));
         $this->assertTrue($verification->isVerified());
 
         $signedMessage = OpenPGP::readSignedMessage($signedMessage->armor());
@@ -120,13 +120,13 @@ class CleartextMessageTest extends OpenPGPTestCase
             [$publicKey],
             LiteralData::fromText(self::$literalText)
         )[0];
-        $this->assertSame("1cbcd043db44c5d6", $verification->getKeyID(true));
+        $this->assertSame("1cbcd043db44c5d6", $verification->getKeyId(true));
         $this->assertTrue($verification->isVerified());
 
         $signature = OpenPGP::readSignature($signature->armor());
         $this->assertSame(
             "1cbcd043db44c5d6",
-            $signature->getSigningKeyIDs(true)[0]
+            $signature->getSigningKeyIds(true)[0]
         );
     }
 
@@ -142,7 +142,7 @@ class CleartextMessageTest extends OpenPGPTestCase
 
         $signedMessage = $message->sign([$privateKey]);
         $verification = $signedMessage->verify([$publicKey])[0];
-        $this->assertSame("bdff135160c56a0b", $verification->getKeyID(true));
+        $this->assertSame("bdff135160c56a0b", $verification->getKeyId(true));
         $this->assertTrue($verification->isVerified());
 
         $signedMessage = OpenPGP::readSignedMessage($signedMessage->armor());
@@ -154,13 +154,13 @@ class CleartextMessageTest extends OpenPGPTestCase
             [$publicKey],
             LiteralData::fromText(self::$literalText)
         )[0];
-        $this->assertSame("bdff135160c56a0b", $verification->getKeyID(true));
+        $this->assertSame("bdff135160c56a0b", $verification->getKeyId(true));
         $this->assertTrue($verification->isVerified());
 
         $signature = OpenPGP::readSignature($signature->armor());
         $this->assertSame(
             "bdff135160c56a0b",
-            $signature->getSigningKeyIDs(true)[0]
+            $signature->getSigningKeyIds(true)[0]
         );
     }
 
@@ -188,7 +188,7 @@ EOT;
             [$publicKey],
             OpenPGP::readSignature($signatureData)
         )[0];
-        $this->assertSame("184d0dc4f5c532b2", $verification->getKeyID(true));
+        $this->assertSame("184d0dc4f5c532b2", $verification->getKeyId(true));
         $this->assertTrue($verification->isVerified());
     }
 
@@ -263,7 +263,7 @@ EOT;
             [$publicKey],
             OpenPGP::readSignature($signatureData)
         )[0];
-        $this->assertSame("e3b11d642248a092", $verification->getKeyID(true));
+        $this->assertSame("e3b11d642248a092", $verification->getKeyId(true));
         $this->assertTrue($verification->isVerified());
     }
 
@@ -288,7 +288,7 @@ EOT;
             [$publicKey],
             OpenPGP::readSignature($signatureData)
         )[0];
-        $this->assertSame("b202d9e2eada440c", $verification->getKeyID(true));
+        $this->assertSame("b202d9e2eada440c", $verification->getKeyId(true));
         $this->assertTrue($verification->isVerified());
     }
 
@@ -312,7 +312,7 @@ EOT;
             [$publicKey],
             OpenPGP::readSignature($signatureData)
         )[0];
-        $this->assertSame("1cbcd043db44c5d6", $verification->getKeyID(true));
+        $this->assertSame("1cbcd043db44c5d6", $verification->getKeyId(true));
         $this->assertTrue($verification->isVerified());
     }
 
@@ -336,7 +336,7 @@ EOT;
             [$publicKey],
             OpenPGP::readSignature($signatureData)
         )[0];
-        $this->assertSame("bdff135160c56a0b", $verification->getKeyID(true));
+        $this->assertSame("bdff135160c56a0b", $verification->getKeyId(true));
         $this->assertTrue($verification->isVerified());
     }
 
@@ -348,9 +348,9 @@ EOT;
         $email = $this->faker->unique()->safeEmail();
         $comment = $this->faker->unique()->sentence(1);
         $passphrase = $this->faker->unique()->password();
-        $userID = implode([$name, "($comment)", "<$email>"]);
+        $userId = implode([$name, "($comment)", "<$email>"]);
         $privateKey = OpenPGP::generateKey(
-            [$userID],
+            [$userId],
             $passphrase,
             KeyType::Rsa
         );

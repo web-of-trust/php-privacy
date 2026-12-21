@@ -56,21 +56,21 @@ class UnknownCertificateInBundleTest extends OpenPGPTestCase
     }
 
     /**
-     * A certificate with a primary key packet of version 23 and a user ID,
+     * A certificate with a primary key packet of version 23 and a user Id,
      * made of fixed octets.
      */
     private static function unknown(int $algorithm): string
     {
         $key = chr(23) . pack("N", 1700000000) . chr($algorithm) .
             str_repeat("\x01", 40);
-        $userID = "unknown <unknown@example.org>";
+        $userId = "unknown <unknown@example.org>";
         return implode([
             "\xc6",
             chr(strlen($key)),
             $key,
             "\xcd",
-            chr(strlen($userID)),
-            $userID,
+            chr(strlen($userId)),
+            $userId,
         ]);
     }
 }

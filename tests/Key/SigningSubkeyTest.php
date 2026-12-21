@@ -73,11 +73,11 @@ EOT;
             $key = OpenPGP::readPrivateKey($armored);
             $this->assertSame(
                 self::SIGNING_SUBKEY_ID,
-                $key->getSigningKeyPacket()->getKeyID(true),
+                $key->getSigningKeyPacket()->getKeyId(true),
             );
             $this->assertSame(
                 self::SIGNING_SUBKEY_ID,
-                $key->toPublic()->getSigningKeyPacket()->getKeyID(true),
+                $key->toPublic()->getSigningKeyPacket()->getKeyId(true),
             );
         }
     }
@@ -90,7 +90,7 @@ EOT;
             $signature = OpenPGP::signDetached($message, [$key]);
             $this->assertSame(
                 [self::SIGNING_SUBKEY_ID],
-                $signature->getSigningKeyIDs(true),
+                $signature->getSigningKeyIds(true),
             );
             $this->assertTrue(
                 $signature->verify(
@@ -107,7 +107,7 @@ EOT;
         $signed = OpenPGP::signCleartext("Hello", [$key]);
         $this->assertSame(
             [self::SIGNING_SUBKEY_ID],
-            $signed->getSignature()->getSigningKeyIDs(true),
+            $signed->getSignature()->getSigningKeyIds(true),
         );
         $this->assertTrue(
             OpenPGP::verify($signed->armor(), [$key->toPublic()])[0]

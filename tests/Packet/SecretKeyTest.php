@@ -43,7 +43,7 @@ EOT;
             "fc5004df9473277107eaa605184d0dc4f5c532b2",
             $secretKey->getFingerprint(true)
         );
-        $this->assertSame("184d0dc4f5c532b2", bin2hex($secretKey->getKeyID()));
+        $this->assertSame("184d0dc4f5c532b2", bin2hex($secretKey->getKeyId()));
         $this->assertSame(4, $secretKey->getVersion());
         $this->assertTrue($secretKey->getKeyMaterial()->isValid());
     }
@@ -76,7 +76,7 @@ EOT;
             "42badbbe0f2acabacd6cac7c4be1b3a621ef906f",
             $secretSubkey->getFingerprint(true)
         );
-        $this->assertSame("4be1b3a621ef906f", $secretSubkey->getKeyID(true));
+        $this->assertSame("4be1b3a621ef906f", $secretSubkey->getKeyId(true));
         $this->assertSame(4, $secretSubkey->getVersion());
         $this->assertTrue($secretSubkey->getKeyMaterial()->isValid());
     }
@@ -108,7 +108,7 @@ EOT;
             "3e57913d5f6ccbdb9022f7dee3b11d642248a092",
             $secretKey->getFingerprint(true)
         );
-        $this->assertSame("e3b11d642248a092", $secretKey->getKeyID(true));
+        $this->assertSame("e3b11d642248a092", $secretKey->getKeyId(true));
         $this->assertSame(4, $secretKey->getVersion());
         $this->assertTrue($secretKey->getKeyMaterial()->isValid());
     }
@@ -135,7 +135,7 @@ EOT;
             "420a452a98ea130c7747e0b2c0453c8aabe775db",
             $secretSubkey->getFingerprint(true)
         );
-        $this->assertSame("c0453c8aabe775db", $secretSubkey->getKeyID(true));
+        $this->assertSame("c0453c8aabe775db", $secretSubkey->getKeyId(true));
         $this->assertSame(4, $secretSubkey->getVersion());
         $this->assertTrue($secretSubkey->getKeyMaterial()->isValid());
     }
@@ -155,7 +155,7 @@ EOT;
             "05c085492d14f90976e7c2b6b202d9e2eada440c",
             $secretKey->getFingerprint(true)
         );
-        $this->assertSame("b202d9e2eada440c", $secretKey->getKeyID(true));
+        $this->assertSame("b202d9e2eada440c", $secretKey->getKeyId(true));
         $this->assertSame(4, $secretKey->getVersion());
         $this->assertTrue($secretKey->getKeyMaterial()->isValid());
     }
@@ -175,7 +175,7 @@ EOT;
             "7d5bfac8919d26290b28ec56c0b7b9c6bf5824b6",
             $secretSubkey->getFingerprint(true)
         );
-        $this->assertSame("c0b7b9c6bf5824b6", $secretSubkey->getKeyID(true));
+        $this->assertSame("c0b7b9c6bf5824b6", $secretSubkey->getKeyId(true));
         $this->assertSame(4, $secretSubkey->getVersion());
         $this->assertTrue($secretSubkey->getKeyMaterial()->isValid());
     }
@@ -194,7 +194,7 @@ EOT;
             "06fee3085d46dc007c0ec2f01cbcd043db44c5d6",
             $secretKey->getFingerprint(true)
         );
-        $this->assertSame("1cbcd043db44c5d6", $secretKey->getKeyID(true));
+        $this->assertSame("1cbcd043db44c5d6", $secretKey->getKeyId(true));
         $this->assertSame(4, $secretKey->getVersion());
         $this->assertTrue($secretKey->getKeyMaterial()->isValid());
     }
@@ -213,7 +213,7 @@ EOT;
             "457b5979545fba09be179db808a55bdb1d673d5d",
             $secretSubkey->getFingerprint(true)
         );
-        $this->assertSame("08a55bdb1d673d5d", $secretSubkey->getKeyID(true));
+        $this->assertSame("08a55bdb1d673d5d", $secretSubkey->getKeyId(true));
         $this->assertSame(4, $secretSubkey->getVersion());
         $this->assertTrue($secretSubkey->getKeyMaterial()->isValid());
     }
@@ -232,7 +232,7 @@ EOT;
             "1c4116eb2b58cfa196c57ddbbdff135160c56a0b",
             $secretKey->getFingerprint(true)
         );
-        $this->assertSame("bdff135160c56a0b", $secretKey->getKeyID(true));
+        $this->assertSame("bdff135160c56a0b", $secretKey->getKeyId(true));
         $this->assertSame(4, $secretKey->getVersion());
         $this->assertTrue($secretKey->getKeyMaterial()->isValid());
     }
@@ -251,7 +251,7 @@ EOT;
             "8efa53a375fc569aa9ca564a044eac93f0b69ea0",
             $secretSubkey->getFingerprint(true)
         );
-        $this->assertSame("044eac93f0b69ea0", $secretSubkey->getKeyID(true));
+        $this->assertSame("044eac93f0b69ea0", $secretSubkey->getKeyId(true));
         $this->assertSame(4, $secretSubkey->getVersion());
         $this->assertTrue($secretSubkey->getKeyMaterial()->isValid());
     }

@@ -357,8 +357,8 @@ EOT;
         );
         $this->assertCount(2, $rotated->getDecryptionKeyPackets());
         $this->assertNotSame(
-            $privateKey->getEncryptionKeyPacket()->getKeyID(),
-            $rotated->getEncryptionKeyPacket()->getKeyID(),
+            $privateKey->getEncryptionKeyPacket()->getKeyId(),
+            $rotated->getEncryptionKeyPacket()->getKeyId(),
         );
 
         $decrypted = OpenPGP::decrypt(

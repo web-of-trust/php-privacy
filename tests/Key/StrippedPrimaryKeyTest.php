@@ -52,7 +52,7 @@ class StrippedPrimaryKeyTest extends OpenPGPTestCase
         $this->assertFalse($locked->isDecrypted());
         $unlocked = $locked->decrypt("password");
         $this->assertTrue($unlocked->isDecrypted());
-        $this->assertSame($locked->getKeyID(), $unlocked->getKeyID());
+        $this->assertSame($locked->getKeyId(), $unlocked->getKeyId());
         $relocked = PrivateKey::fromBytes(
             $unlocked->encrypt("secret")->getPacketList()->encode(),
         );
@@ -68,7 +68,7 @@ class StrippedPrimaryKeyTest extends OpenPGPTestCase
             OpenPGP::createLiteralMessage("Hello World :)"),
             [$stripped],
         );
-        $this->assertNotContains($full->getKeyID(), $signature->getSigningKeyIDs());
+        $this->assertNotContains($full->getKeyId(), $signature->getSigningKeyIds());
         $verification = OpenPGP::verifyDetached(
             "Hello World :)",
             $signature->armor(),

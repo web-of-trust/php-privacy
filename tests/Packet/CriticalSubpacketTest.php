@@ -9,7 +9,7 @@ use OpenPGP\Enum\{EcAlgorithm, HashAlgorithm, KeyType, LiteralFormat, SignatureT
 use OpenPGP\Message\Signature as MessageSignature;
 use OpenPGP\OpenPGP;
 use OpenPGP\Packet\{LiteralData, PacketList, Signature, SignatureSubpacket};
-use OpenPGP\Packet\Signature\{NotationData, SignerUserID};
+use OpenPGP\Packet\Signature\{NotationData, SignerUserId};
 use OpenPGP\Tests\OpenPGPTestCase;
 
 /**
@@ -94,7 +94,7 @@ class CriticalSubpacketTest extends OpenPGPTestCase
         $this->assertTrue(
             self::verifyWith(
                 $key,
-                new SignerUserID("Alice <alice@example.com>", true),
+                new SignerUserId("Alice <alice@example.com>", true),
             ),
         );
     }

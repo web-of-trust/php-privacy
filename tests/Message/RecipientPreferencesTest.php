@@ -17,7 +17,7 @@ use OpenPGP\Enum\{
 use OpenPGP\Key\PublicKey;
 use OpenPGP\Message\EncryptedMessage;
 use OpenPGP\OpenPGP;
-use OpenPGP\Packet\{PacketList, Signature, UserID};
+use OpenPGP\Packet\{PacketList, Signature, UserId};
 use OpenPGP\Packet\Signature\{
     Features,
     KeyFlags,
@@ -200,19 +200,19 @@ class RecipientPreferencesTest extends OpenPGPTestCase
 
     /**
      * The certificate of the key with a newer self-signature of its user
-     * ID that carries the given preferences.
+     * Id that carries the given preferences.
      */
     private static function withPreferences(
         PrivateKeyInterface $key,
         array $preferences,
     ): PublicKey {
-        $userID = $key->getPrimaryUser()->getUserIDPacket();
+        $userId = $key->getPrimaryUser()->getUserIdPacket();
         $certification = Signature::createSignature(
             $key->getSecretKeyPacket(),
             SignatureType::CertPositive,
             implode([
                 $key->getSecretKeyPacket()->getSignBytes(),
-                $userID->getSignBytes(),
+                $userId->getSignBytes(),
             ]),
             HashAlgorithm::Sha256,
             [
@@ -223,7 +223,7 @@ class RecipientPreferencesTest extends OpenPGPTestCase
             ],
         );
         $packets = $key->toPublic()->getPacketList()->getPackets();
-        $index = array_search($userID, $packets, true);
+        $index = array_search($userId, $packets, true);
         array_splice($packets, $index + 1, 0, [$certification]);
         return PublicKey::fromBytes((new PacketList($packets))->encode());
     }

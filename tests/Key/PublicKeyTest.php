@@ -14,7 +14,7 @@ use OpenPGP\Enum\{
     PacketTag,
     SignatureType,
 };
-use OpenPGP\Packet\{PacketList, Signature, UserID};
+use OpenPGP\Packet\{PacketList, Signature, UserId};
 use OpenPGP\Packet\Signature\{
     KeyExpirationTime,
     KeyFlags,
@@ -38,7 +38,7 @@ class PublicKeyTest extends OpenPGPTestCase
             "fc5004df9473277107eaa605184d0dc4f5c532b2",
             $publicKey->getFingerprint(true)
         );
-        $this->assertSame("184d0dc4f5c532b2", $publicKey->getKeyID(true));
+        $this->assertSame("184d0dc4f5c532b2", $publicKey->getKeyId(true));
         $this->assertSame(2048, $publicKey->getKeyStrength());
         $this->assertFalse($publicKey->isPrivate());
 
@@ -47,20 +47,20 @@ class PublicKeyTest extends OpenPGPTestCase
             "42badbbe0f2acabacd6cac7c4be1b3a621ef906f",
             $subkey->getFingerprint(true)
         );
-        $this->assertSame("4be1b3a621ef906f", $subkey->getKeyID(true));
+        $this->assertSame("4be1b3a621ef906f", $subkey->getKeyId(true));
         $this->assertSame(2048, $subkey->getKeyStrength());
         $this->assertTrue($subkey->verify());
 
         $user = $publicKey->getUsers()[0];
         $this->assertSame(
             "rsa php pg key <php-pg@dummy.com>",
-            $user->getUserID()
+            $user->getUserId()
         );
         $this->assertTrue($user->verify());
         $primaryUser = $publicKey->getPrimaryUser();
         $this->assertSame(
             "rsa php pg key <php-pg@dummy.com>",
-            $primaryUser->getUserID()
+            $primaryUser->getUserId()
         );
 
         $signingKey = $publicKey->getSigningKeyPacket();
@@ -89,7 +89,7 @@ class PublicKeyTest extends OpenPGPTestCase
             "05c085492d14f90976e7c2b6b202d9e2eada440c",
             $publicKey->getFingerprint(true)
         );
-        $this->assertSame("b202d9e2eada440c", $publicKey->getKeyID(true));
+        $this->assertSame("b202d9e2eada440c", $publicKey->getKeyId(true));
         $this->assertSame(384, $publicKey->getKeyStrength());
         $this->assertFalse($publicKey->isPrivate());
 
@@ -98,20 +98,20 @@ class PublicKeyTest extends OpenPGPTestCase
             "7d5bfac8919d26290b28ec56c0b7b9c6bf5824b6",
             $subkey->getFingerprint(true)
         );
-        $this->assertSame("c0b7b9c6bf5824b6", $subkey->getKeyID(true));
+        $this->assertSame("c0b7b9c6bf5824b6", $subkey->getKeyId(true));
         $this->assertSame(384, $subkey->getKeyStrength());
         $this->assertTrue($subkey->verify());
 
         $user = $publicKey->getUsers()[0];
         $this->assertSame(
             "ec p-384 php pg key <php-pg@dummy.com>",
-            $user->getUserID()
+            $user->getUserId()
         );
         $this->assertTrue($user->verify());
         $primaryUser = $publicKey->getPrimaryUser();
         $this->assertSame(
             "ec p-384 php pg key <php-pg@dummy.com>",
-            $primaryUser->getUserID()
+            $primaryUser->getUserId()
         );
 
         $signingKey = $publicKey->getSigningKeyPacket();
@@ -135,7 +135,7 @@ class PublicKeyTest extends OpenPGPTestCase
             "06fee3085d46dc007c0ec2f01cbcd043db44c5d6",
             $publicKey->getFingerprint(true)
         );
-        $this->assertSame("1cbcd043db44c5d6", $publicKey->getKeyID(true));
+        $this->assertSame("1cbcd043db44c5d6", $publicKey->getKeyId(true));
         $this->assertSame(256, $publicKey->getKeyStrength());
         $this->assertFalse($publicKey->isPrivate());
 
@@ -144,20 +144,20 @@ class PublicKeyTest extends OpenPGPTestCase
             "457b5979545fba09be179db808a55bdb1d673d5d",
             $subkey->getFingerprint(true)
         );
-        $this->assertSame("08a55bdb1d673d5d", $subkey->getKeyID(true));
+        $this->assertSame("08a55bdb1d673d5d", $subkey->getKeyId(true));
         $this->assertSame(256, $subkey->getKeyStrength());
         $this->assertTrue($subkey->verify());
 
         $user = $publicKey->getUsers()[0];
         $this->assertSame(
             "ec brainpool p-256 php pg key <php-pg@dummy.com>",
-            $user->getUserID()
+            $user->getUserId()
         );
         $this->assertTrue($user->verify());
         $primaryUser = $publicKey->getPrimaryUser();
         $this->assertSame(
             "ec brainpool p-256 php pg key <php-pg@dummy.com>",
-            $primaryUser->getUserID()
+            $primaryUser->getUserId()
         );
 
         $signingKey = $publicKey->getSigningKeyPacket();
@@ -181,7 +181,7 @@ class PublicKeyTest extends OpenPGPTestCase
             "1c4116eb2b58cfa196c57ddbbdff135160c56a0b",
             $publicKey->getFingerprint(true)
         );
-        $this->assertSame("bdff135160c56a0b", $publicKey->getKeyID(true));
+        $this->assertSame("bdff135160c56a0b", $publicKey->getKeyId(true));
         $this->assertSame(255, $publicKey->getKeyStrength());
         $this->assertFalse($publicKey->isPrivate());
 
@@ -190,20 +190,20 @@ class PublicKeyTest extends OpenPGPTestCase
             "8efa53a375fc569aa9ca564a044eac93f0b69ea0",
             $subkey->getFingerprint(true)
         );
-        $this->assertSame("044eac93f0b69ea0", $subkey->getKeyID(true));
+        $this->assertSame("044eac93f0b69ea0", $subkey->getKeyId(true));
         $this->assertSame(255, $subkey->getKeyStrength());
         $this->assertTrue($subkey->verify());
 
         $user = $publicKey->getUsers()[0];
         $this->assertSame(
             "curve 25519 php pg key <php-pg@dummy.com>",
-            $user->getUserID()
+            $user->getUserId()
         );
         $this->assertTrue($user->verify());
         $primaryUser = $publicKey->getPrimaryUser();
         $this->assertSame(
             "curve 25519 php pg key <php-pg@dummy.com>",
-            $primaryUser->getUserID()
+            $primaryUser->getUserId()
         );
 
         $signingKey = $publicKey->getSigningKeyPacket();
@@ -240,8 +240,8 @@ class PublicKeyTest extends OpenPGPTestCase
             $publicKey->verify(time: new \DateTime("2024-06-01T00:00:00Z"))
         );
         $this->assertSame(
-            $privateKey->getSubkeys()[0]->getKeyID(),
-            $publicKey->getEncryptionKeyPacket()->getKeyID()
+            $privateKey->getSubkeys()[0]->getKeyId(),
+            $publicKey->getEncryptionKeyPacket()->getKeyId()
         );
     }
 
@@ -381,19 +381,19 @@ EOT;
     ): string {
         $keyPacket = $privateKey->getKeyPacket();
         $subkeyPacket = $privateKey->getSubkeys()[0]->getKeyPacket();
-        $userID = new UserID($privateKey->getUsers()[0]->getUserID());
+        $userId = new UserId($privateKey->getUsers()[0]->getUserId());
 
         return Armor::encode(
             ArmorType::PublicKey,
             (new PacketList([
                 $keyPacket->getPublicKey(),
-                $userID,
+                $userId,
                 Signature::createSignature(
                     $keyPacket,
                     SignatureType::CertGeneric,
                     implode([
                         $keyPacket->getSignBytes(),
-                        $userID->getSignBytes(),
+                        $userId->getSignBytes(),
                     ]),
                     HashAlgorithm::Sha256,
                     [

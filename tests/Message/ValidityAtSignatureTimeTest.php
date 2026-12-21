@@ -22,7 +22,7 @@ use OpenPGP\Tests\OpenPGPTestCase;
  * Testcase class for the validity of the signing key at the time a
  * signature was made: a soft revocation (superseded, retired) keeps the
  * older signatures valid, a hard one (any other reason) does not (RFC 9580, section
- * 5.2.3.31); a user ID whose self-certification had expired at that time
+ * 5.2.3.31); a user Id whose self-certification had expired at that time
  * does not make the key valid (section 5.2.3.18).
  */
 class ValidityAtSignatureTimeTest extends OpenPGPTestCase
@@ -55,7 +55,7 @@ class ValidityAtSignatureTimeTest extends OpenPGPTestCase
         foreach (
             [
                 RevocationReasonTag::KeyCompromised,
-                RevocationReasonTag::UserIDInvalid,
+                RevocationReasonTag::UserIdInvalid,
                 null,
             ]
             as $reason
@@ -84,13 +84,13 @@ class ValidityAtSignatureTimeTest extends OpenPGPTestCase
     {
         $key = self::key();
         $public = $key->toPublic()->getPacketList()->getPackets();
-        $userID = $key->getPrimaryUser()->getUserIDPacket();
+        $userId = $key->getPrimaryUser()->getUserIdPacket();
         $certify = static fn(string $at, array $subpackets) => Signature::createSignature(
             $key->getSecretKeyPacket(),
             SignatureType::CertPositive,
             implode([
                 $key->getSecretKeyPacket()->getSignBytes(),
-                $userID->getSignBytes(),
+                $userId->getSignBytes(),
             ]),
             HashAlgorithm::Sha256,
             [
@@ -105,7 +105,7 @@ class ValidityAtSignatureTimeTest extends OpenPGPTestCase
         $cert = PublicKey::fromBytes(
             (new PacketList([
                 $public[0],
-                $userID,
+                $userId,
                 $certify("-3 hours", [SignatureExpirationTime::fromTime(3600)]),
                 $certify("-1 hour", []),
             ]))->encode(),

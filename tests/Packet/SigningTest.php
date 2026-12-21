@@ -425,7 +425,7 @@ EOT;
             KeyAlgorithm::EdDsaLegacy,
             $signature->getKeyAlgorithm()
         );
-        $this->assertSame($publicKey->getKeyID(), $signature->getIssuerKeyID());
+        $this->assertSame($publicKey->getKeyId(), $signature->getIssuerKeyId());
         $this->assertTrue($signature->verify($publicKey, "OpenPGP"));
     }
 

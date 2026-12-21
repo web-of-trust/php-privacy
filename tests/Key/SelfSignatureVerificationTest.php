@@ -50,7 +50,7 @@ class SelfSignatureVerificationTest extends OpenPGPTestCase
             [
                 ...$subpackets,
                 IssuerFingerprint::fromKeyPacket($issuer),
-                IssuerKeyId::fromKeyID($issuer->getKeyID()),
+                IssuerKeyId::fromKeyId($issuer->getKeyId()),
             ],
             new \DateTime("+1 hour"),
         );
@@ -107,12 +107,12 @@ class SelfSignatureVerificationTest extends OpenPGPTestCase
         )->decrypt("password");
         $public = $key->toPublic();
         $primary = $public->getKeyPacket();
-        $userID = $public->getUsers()[0]->getUserIDPacket();
+        $userId = $public->getUsers()[0]->getUserIdPacket();
         $signature = self::signatureNotByIssuer(
             $primary,
             $other->getSecretKeyPacket(),
             SignatureType::CertGeneric,
-            $primary->getSignBytes() . $userID->getSignBytes(),
+            $primary->getSignBytes() . $userId->getSignBytes(),
             [
                 new PreferredSymmetricAlgorithms(
                     SymmetricAlgorithm::Blowfish->value,

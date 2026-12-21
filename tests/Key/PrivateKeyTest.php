@@ -339,10 +339,10 @@ class PrivateKeyTest extends OpenPGPTestCase
         $passphrase = $this->faker->unique()->password();
         $keyExpiry = $this->faker->unique()->randomNumber(3, true);
         $now = new \DateTime();
-        $userID = implode([$name, "($comment)", "<$email>"]);
+        $userId = implode([$name, "($comment)", "<$email>"]);
 
         $privateKey = OpenPGP::generateKey(
-            [$userID],
+            [$userId],
             $passphrase,
             KeyType::Rsa
         );
@@ -355,11 +355,11 @@ class PrivateKeyTest extends OpenPGPTestCase
         $this->assertTrue($subkey->verify());
 
         $user = $privateKey->getUsers()[0];
-        $this->assertSame($userID, $user->getUserId());
+        $this->assertSame($userId, $user->getUserId());
         $this->assertTrue($user->verify());
         $this->assertTrue($user->isPrimary());
         $primaryUser = $privateKey->getPrimaryUser();
-        $this->assertSame($userID, $primaryUser->getUserId());
+        $this->assertSame($userId, $primaryUser->getUserId());
 
         $publicKey = $privateKey->toPublic();
         $this->assertTrue($publicKey instanceof PublicKeyInterface);
@@ -392,7 +392,7 @@ class PrivateKeyTest extends OpenPGPTestCase
             ->revokeSubkey($subkey->getKeyId())
             ->getSubKeys()[0];
         $this->assertTrue($subkey->isRevoked());
-        $user = $privateKey->revokeUser($userID)->getUsers()[0];
+        $user = $privateKey->revokeUser($userId)->getUsers()[0];
         $this->assertTrue($user->isRevoked());
     }
 
@@ -404,10 +404,10 @@ class PrivateKeyTest extends OpenPGPTestCase
         $passphrase = $this->faker->unique()->password();
         $keyExpiry = $this->faker->unique()->randomNumber(3, true);
         $now = new \DateTime();
-        $userID = implode([$name, "($comment)", "<$email>"]);
+        $userId = implode([$name, "($comment)", "<$email>"]);
 
         $privateKey = OpenPGP::generateKey(
-            [$userID],
+            [$userId],
             $passphrase,
             KeyType::Ecc,
             curve: EcAlgorithm::Secp521r1
@@ -421,11 +421,11 @@ class PrivateKeyTest extends OpenPGPTestCase
         $this->assertTrue($subkey->verify());
 
         $user = $privateKey->getUsers()[0];
-        $this->assertSame($userID, $user->getUserId());
+        $this->assertSame($userId, $user->getUserId());
         $this->assertTrue($user->verify());
         $this->assertTrue($user->isPrimary());
         $primaryUser = $privateKey->getPrimaryUser();
-        $this->assertSame($userID, $primaryUser->getUserId());
+        $this->assertSame($userId, $primaryUser->getUserId());
 
         $publicKey = $privateKey->toPublic();
         $this->assertTrue($publicKey instanceof PublicKeyInterface);
@@ -459,7 +459,7 @@ class PrivateKeyTest extends OpenPGPTestCase
             ->revokeSubkey($subkey->getKeyId())
             ->getSubKeys()[0];
         $this->assertTrue($subkey->isRevoked());
-        $user = $privateKey->revokeUser($userID)->getUsers()[0];
+        $user = $privateKey->revokeUser($userId)->getUsers()[0];
         $this->assertTrue($user->isRevoked());
     }
 
@@ -471,10 +471,10 @@ class PrivateKeyTest extends OpenPGPTestCase
         $passphrase = $this->faker->unique()->password();
         $keyExpiry = $this->faker->unique()->randomNumber(3, true);
         $now = new \DateTime();
-        $userID = implode([$name, "($comment)", "<$email>"]);
+        $userId = implode([$name, "($comment)", "<$email>"]);
 
         $privateKey = OpenPGP::generateKey(
-            [$userID],
+            [$userId],
             $passphrase,
             KeyType::Ecc,
             curve: EcAlgorithm::BrainpoolP512r1
@@ -488,11 +488,11 @@ class PrivateKeyTest extends OpenPGPTestCase
         $this->assertTrue($subkey->verify());
 
         $user = $privateKey->getUsers()[0];
-        $this->assertSame($userID, $user->getUserId());
+        $this->assertSame($userId, $user->getUserId());
         $this->assertTrue($user->verify());
         $this->assertTrue($user->isPrimary());
         $primaryUser = $privateKey->getPrimaryUser();
-        $this->assertSame($userID, $primaryUser->getUserId());
+        $this->assertSame($userId, $primaryUser->getUserId());
 
         $publicKey = $privateKey->toPublic();
         $this->assertTrue($publicKey instanceof PublicKeyInterface);
@@ -526,7 +526,7 @@ class PrivateKeyTest extends OpenPGPTestCase
             ->revokeSubkey($subkey->getKeyId())
             ->getSubKeys()[0];
         $this->assertTrue($subkey->isRevoked());
-        $user = $privateKey->revokeUser($userID)->getUsers()[0];
+        $user = $privateKey->revokeUser($userId)->getUsers()[0];
         $this->assertTrue($user->isRevoked());
     }
 
@@ -538,10 +538,10 @@ class PrivateKeyTest extends OpenPGPTestCase
         $passphrase = $this->faker->unique()->password();
         $keyExpiry = $this->faker->unique()->randomNumber(3, true);
         $now = new \DateTime();
-        $userID = implode([$name, "($comment)", "<$email>"]);
+        $userId = implode([$name, "($comment)", "<$email>"]);
 
         $privateKey = OpenPGP::generateKey(
-            [$userID],
+            [$userId],
             $passphrase,
             KeyType::Ecc,
             curve: EcAlgorithm::Ed25519
@@ -555,11 +555,11 @@ class PrivateKeyTest extends OpenPGPTestCase
         $this->assertTrue($subkey->verify());
 
         $user = $privateKey->getUsers()[0];
-        $this->assertSame($userID, $user->getUserId());
+        $this->assertSame($userId, $user->getUserId());
         $this->assertTrue($user->verify());
         $this->assertTrue($user->isPrimary());
         $primaryUser = $privateKey->getPrimaryUser();
-        $this->assertSame($userID, $primaryUser->getUserId());
+        $this->assertSame($userId, $primaryUser->getUserId());
 
         $publicKey = $privateKey->toPublic();
         $this->assertTrue($publicKey instanceof PublicKeyInterface);
@@ -593,7 +593,7 @@ class PrivateKeyTest extends OpenPGPTestCase
             ->revokeSubkey($subkey->getKeyId())
             ->getSubKeys()[0];
         $this->assertTrue($subkey->isRevoked());
-        $user = $privateKey->revokeUser($userID)->getUsers()[0];
+        $user = $privateKey->revokeUser($userId)->getUsers()[0];
         $this->assertTrue($user->isRevoked());
     }
 
@@ -606,10 +606,10 @@ class PrivateKeyTest extends OpenPGPTestCase
         $email = $this->faker->unique()->safeEmail();
         $comment = $this->faker->unique()->sentence(1);
         $passphrase = $this->faker->unique()->password();
-        $userID = implode([$name, "($comment)", "<$email>"]);
+        $userId = implode([$name, "($comment)", "<$email>"]);
 
         $privateKey = OpenPGP::generateKey(
-            [$userID],
+            [$userId],
             $passphrase,
             KeyType::Rsa
         );
@@ -635,7 +635,7 @@ class PrivateKeyTest extends OpenPGPTestCase
         $user = $privateKey->getPrimaryUser();
         $this->assertTrue($user->verify());
         $this->assertSame(6, $user->getLatestSelfCertification()->getVersion());
-        $this->assertSame($userID, $user->getUserId());
+        $this->assertSame($userId, $user->getUserId());
 
         Config::setAeadProtect(false);
         Config::presetRFC4880();
@@ -650,10 +650,10 @@ class PrivateKeyTest extends OpenPGPTestCase
         $email = $this->faker->unique()->safeEmail();
         $comment = $this->faker->unique()->sentence(1);
         $passphrase = $this->faker->unique()->password();
-        $userID = implode([$name, "($comment)", "<$email>"]);
+        $userId = implode([$name, "($comment)", "<$email>"]);
 
         $privateKey = OpenPGP::generateKey(
-            [$userID],
+            [$userId],
             $passphrase,
             KeyType::Ecc,
             curve: EcAlgorithm::Secp521r1
@@ -676,7 +676,7 @@ class PrivateKeyTest extends OpenPGPTestCase
         $user = $privateKey->getPrimaryUser();
         $this->assertTrue($user->verify());
         $this->assertSame(6, $user->getLatestSelfCertification()->getVersion());
-        $this->assertSame($userID, $user->getUserId());
+        $this->assertSame($userId, $user->getUserId());
 
         Config::setAeadProtect(false);
         Config::presetRFC4880();
@@ -691,10 +691,10 @@ class PrivateKeyTest extends OpenPGPTestCase
         $email = $this->faker->unique()->safeEmail();
         $comment = $this->faker->unique()->sentence(1);
         $passphrase = $this->faker->unique()->password();
-        $userID = implode([$name, "($comment)", "<$email>"]);
+        $userId = implode([$name, "($comment)", "<$email>"]);
 
         $privateKey = OpenPGP::generateKey(
-            [$userID],
+            [$userId],
             $passphrase,
             KeyType::Curve25519
         );
@@ -719,7 +719,7 @@ class PrivateKeyTest extends OpenPGPTestCase
         $user = $privateKey->getPrimaryUser();
         $this->assertTrue($user->verify());
         $this->assertSame(6, $user->getLatestSelfCertification()->getVersion());
-        $this->assertSame($userID, $user->getUserId());
+        $this->assertSame($userId, $user->getUserId());
 
         Config::setAeadProtect(false);
         Config::presetRFC4880();
@@ -734,10 +734,10 @@ class PrivateKeyTest extends OpenPGPTestCase
         $email = $this->faker->unique()->safeEmail();
         $comment = $this->faker->unique()->sentence(1);
         $passphrase = $this->faker->unique()->password();
-        $userID = implode([$name, "($comment)", "<$email>"]);
+        $userId = implode([$name, "($comment)", "<$email>"]);
 
         $privateKey = OpenPGP::generateKey(
-            [$userID],
+            [$userId],
             $passphrase,
             KeyType::Curve448
         );
@@ -759,7 +759,7 @@ class PrivateKeyTest extends OpenPGPTestCase
         $user = $privateKey->getPrimaryUser();
         $this->assertTrue($user->verify());
         $this->assertSame(6, $user->getLatestSelfCertification()->getVersion());
-        $this->assertSame($userID, $user->getUserId());
+        $this->assertSame($userId, $user->getUserId());
 
         Config::setAeadProtect(false);
         Config::presetRFC4880();

@@ -103,7 +103,7 @@ EOT;
         $secretSubkey = SecretSubkey::fromBytes(
             base64_decode(self::$mlKem768SecretSubkey)
         );
-        $this->assertSame($secretSubkey->getKeyID(), $pkesk->getKeyID());
+        $this->assertSame($secretSubkey->getKeyId(), $pkesk->getKeyId());
         $this->assertNull($pkesk->getSessionKey());
 
         $pkesk = $pkesk->decrypt($secretSubkey);
@@ -152,7 +152,7 @@ EOT;
         $secretSubkey = SecretSubkey::fromBytes(
             base64_decode(self::$mlKem1024SecretSubkey)
         );
-        $this->assertSame($secretSubkey->getKeyID(), $pkesk->getKeyID());
+        $this->assertSame($secretSubkey->getKeyId(), $pkesk->getKeyId());
         $this->assertNull($pkesk->getSessionKey());
 
         $pkesk = $pkesk->decrypt($secretSubkey);

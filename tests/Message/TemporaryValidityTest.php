@@ -21,7 +21,7 @@ use OpenPGP\Packet\Signature\{
 use OpenPGP\Tests\OpenPGPTestCase;
 
 /**
- * Testcase class for a primary key whose user ID (B) or which itself (C)
+ * Testcase class for a primary key whose user Id (B) or which itself (C)
  * is revoked for a month by revocations that expire: a signature made
  * while the revocation was in force is not verified, signatures made
  * before and after are.
@@ -50,8 +50,8 @@ class TemporaryValidityTest extends OpenPGPTestCase
         )->decrypt("password");
         $secret = $key->getKeyPacket();
         $primary = $key->toPublic()->getKeyPacket();
-        $userID = $key->getUsers()[0]->getUserIDPacket();
-        $userBytes = $primary->getSignBytes() . $userID->getSignBytes();
+        $userId = $key->getUsers()[0]->getUserIdPacket();
+        $userBytes = $primary->getSignBytes() . $userId->getSignBytes();
         $flags = KeyFlags::fromFlags(KeyFlag::SignData->value);
 
         $binding = static fn(int $time, array $more = []) => Signature::createSignature(
@@ -64,10 +64,10 @@ class TemporaryValidityTest extends OpenPGPTestCase
         );
         $forAMonth = SignatureExpirationTime::fromTime(self::MONTH);
         $certificate = static fn(array $packets) => PublicKey::fromBytes(
-            (new PacketList([$primary, $userID, ...$packets]))->encode()
+            (new PacketList([$primary, $userId, ...$packets]))->encode()
         );
         $certificates = [
-            // B: the user ID is revoked at t2 for a month.
+            // B: the user Id is revoked at t2 for a month.
             "B" => $certificate([
                 $binding($t1),
                 Signature::createSignature(
@@ -77,7 +77,7 @@ class TemporaryValidityTest extends OpenPGPTestCase
                     HashAlgorithm::Sha256,
                     [
                         RevocationReason::fromRevocation(
-                            RevocationReasonTag::UserIDInvalid,
+                            RevocationReasonTag::UserIdInvalid,
                             "Temporary suspension",
                         ),
                         $forAMonth,

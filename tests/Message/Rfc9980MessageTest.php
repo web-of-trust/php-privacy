@@ -66,7 +66,7 @@ EOT;
         );
 
         $verification = $message->verify([$publicKey])[0];
-        $this->assertSame($publicKey->getKeyID(true), $verification->getKeyID(true));
+        $this->assertSame($publicKey->getKeyId(true), $verification->getKeyId(true));
         $this->assertTrue($verification->isVerified());
     }
 
@@ -123,7 +123,7 @@ EOT;
         );
 
         $verification = $message->verify([$publicKey])[0];
-        $this->assertSame($publicKey->getKeyID(true), $verification->getKeyID(true));
+        $this->assertSame($publicKey->getKeyId(true), $verification->getKeyId(true));
         $this->assertTrue($verification->isVerified());
     }
 
@@ -180,7 +180,7 @@ EOT;
         );
 
         $verification = $message->verify([$publicKey])[0];
-        $this->assertSame($publicKey->getKeyID(true), $verification->getKeyID(true));
+        $this->assertSame($publicKey->getKeyId(true), $verification->getKeyId(true));
         $this->assertTrue($verification->isVerified());
     }
 
@@ -307,7 +307,7 @@ EOT;
         );
 
         $verification = $message->verify([$publicKey])[0];
-        $this->assertSame($publicKey->getKeyID(true), $verification->getKeyID(true));
+        $this->assertSame($publicKey->getKeyId(true), $verification->getKeyId(true));
         $this->assertTrue($verification->isVerified());
     }
 
@@ -474,7 +474,7 @@ EOT;
         );
 
         $verification = $message->verify([$publicKey])[0];
-        $this->assertSame($publicKey->getKeyID(true), $verification->getKeyID(true));
+        $this->assertSame($publicKey->getKeyId(true), $verification->getKeyId(true));
         $this->assertTrue($verification->isVerified());
     }
 
@@ -694,7 +694,7 @@ EOT;
         );
 
         $verification = $message->verify([$publicKey])[0];
-        $this->assertSame($publicKey->getKeyID(true), $verification->getKeyID(true));
+        $this->assertSame($publicKey->getKeyId(true), $verification->getKeyId(true));
         $this->assertTrue($verification->isVerified());
     }
 }

@@ -85,7 +85,7 @@ EOT;
     public function testSubkeySignsForAPrimaryKeyThatMaySign(): void
     {
         $key = self::withSubkeys(self::key(), ["-3 hours"]);
-        $this->assertSame(self::signingSubkeyIDs($key), [self::signedBy($key)]);
+        $this->assertSame(self::signingSubkeyIds($key), [self::signedBy($key)]);
     }
 
     public function testNewerOfTwoSigningSubkeysSigns(): void
@@ -101,31 +101,31 @@ EOT;
                 $newest = $subkey;
             }
         }
-        $this->assertCount(2, self::signingSubkeyIDs($key));
-        $this->assertSame($newest->getKeyID(), self::signedBy($key));
+        $this->assertCount(2, self::signingSubkeyIds($key));
+        $this->assertSame($newest->getKeyId(), self::signedBy($key));
     }
 
     public function testPrimaryKeySignsWhenTheSubkeyIsExpired(): void
     {
         $key = self::withSubkeys(self::key(), ["-3 hours"], keyExpiry: 3600);
-        $this->assertSame($key->getKeyID(), self::signedBy($key));
+        $this->assertSame($key->getKeyId(), self::signedBy($key));
     }
 
     public function testPrimaryKeySignsWhenTheSubkeyIsRevoked(): void
     {
         $key = self::withSubkeys(self::key(), ["-3 hours"]);
         $key = $key->revokeSubkey(
-            self::signingSubkeyIDs($key)[0],
+            self::signingSubkeyIds($key)[0],
             time: new \DateTime("-1 hour"),
         );
-        $this->assertSame($key->getKeyID(), self::signedBy($key));
+        $this->assertSame($key->getKeyId(), self::signedBy($key));
     }
 
     public function testPrimaryKeySignsWhenTheBackSignatureIsMissing(): void
     {
         $key = self::withBinding(self::key(), withBackSignature: false);
-        $this->assertCount(1, self::signingSubkeyIDs($key));
-        $this->assertSame($key->getKeyID(), self::signedBy($key));
+        $this->assertCount(1, self::signingSubkeyIds($key));
+        $this->assertSame($key->getKeyId(), self::signedBy($key));
     }
 
     public function testPrimaryKeySignsWhenTheBackSignatureDoesNotVerify(): void
@@ -133,19 +133,19 @@ EOT;
         // the primary key binding signature expired after one minute,
         // so verifying it throws
         $key = self::withBinding(self::key(), withBackSignature: true);
-        $this->assertCount(1, self::signingSubkeyIDs($key));
-        $this->assertSame($key->getKeyID(), self::signedBy($key));
+        $this->assertCount(1, self::signingSubkeyIds($key));
+        $this->assertSame($key->getKeyId(), self::signedBy($key));
     }
 
     public function testPrimaryKeySignsWhenTheSubkeyHasNoSecret(): void
     {
         $key = OpenPGP::readPrivateKey(self::PLACEHOLDER_SUBKEY);
-        $this->assertCount(1, self::signingSubkeyIDs($key));
+        $this->assertCount(1, self::signingSubkeyIds($key));
         $this->assertSame(
             self::PLACEHOLDER_PRIMARY_KEY_ID,
-            $key->getSigningKeyPacket()->getKeyID(true),
+            $key->getSigningKeyPacket()->getKeyId(true),
         );
-        $this->assertSame($key->getKeyID(), self::signedBy($key));
+        $this->assertSame($key->getKeyId(), self::signedBy($key));
     }
 
     public function testCertifyOnlyKeyWithoutUsableSubkeyDoesNotSign(): void
@@ -239,20 +239,20 @@ EOT;
         );
     }
 
-    private static function signingSubkeyIDs(PrivateKeyInterface $key): array
+    private static function signingSubkeyIds(PrivateKeyInterface $key): array
     {
-        $keyIDs = [];
+        $keyIds = [];
         foreach ($key->getSubkeys() as $subkey) {
             if ($subkey->isSigningKey()) {
-                $keyIDs[] = $subkey->getKeyID();
+                $keyIds[] = $subkey->getKeyId();
             }
         }
-        return $keyIDs;
+        return $keyIds;
     }
 
     /**
      * Sign with the key, check that the signature verifies, and return
-     * the key ID of the key packet that made it.
+     * the key Id of the key packet that made it.
      */
     private static function signedBy(PrivateKeyInterface $key): string
     {
@@ -262,6 +262,6 @@ EOT;
             OpenPGP::createLiteralMessage("Hello")->getLiteralData(),
         )[0];
         self::assertTrue($verification->isVerified());
-        return $verification->getKeyID();
+        return $verification->getKeyId();
     }
 }

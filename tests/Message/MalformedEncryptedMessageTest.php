@@ -2,10 +2,10 @@
 
 namespace OpenPGP\Tests\Message;
 
+use OpenPGP\OpenPGP;
 use OpenPGP\Common\{Config, Helper};
 use OpenPGP\Enum\{KeyType, LiteralFormat, SymmetricAlgorithm};
 use OpenPGP\Message\EncryptedMessage;
-use OpenPGP\OpenPGP;
 use OpenPGP\Packet\{
     LiteralData,
     OnePassSignature,

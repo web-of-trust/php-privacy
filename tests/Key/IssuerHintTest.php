@@ -151,13 +151,13 @@ class IssuerHintTest extends OpenPGPTestCase
     }
 
     /**
-     * A binary signature whose hashed area names exactly the given key IDs
+     * A binary signature whose hashed area names exactly the given key Ids
      * as issuers, in this order, made with the private helpers of the
      * signature packet.
      */
     private static function signedWithHints(
         SecretKeyPacketInterface $signer,
-        array $keyIDs,
+        array $keyIds,
         string $data,
     ): Signature {
         $call = static fn(string $method, ...$args) => (new \ReflectionMethod(
@@ -167,7 +167,7 @@ class IssuerHintTest extends OpenPGPTestCase
         $hash = HashAlgorithm::Sha256;
         $subpackets = [
             SignatureCreationTime::fromTime(new \DateTime()),
-            ...array_map(IssuerKeyId::fromKeyId(...), $keyIDs),
+            ...array_map(IssuerKeyId::fromKeyId(...), $keyIds),
         ];
         $signatureData = implode([
             chr(4),

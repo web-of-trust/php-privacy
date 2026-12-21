@@ -8,7 +8,7 @@ use OpenPGP\OpenPGP;
 use OpenPGP\Tests\OpenPGPTestCase;
 
 /**
- * Testcase class for the issuer key ID subpacket in version 6 signatures
+ * Testcase class for the issuer key Id subpacket in version 6 signatures
  * (RFC 9580, section 5.2.3.12).
  */
 class V6IssuerKeyIdTest extends OpenPGPTestCase

@@ -38,7 +38,7 @@ EOT;
             [$publicKey],
             LiteralData::fromText(self::LITERAL_TEXT)
         )[0];
-        $this->assertSame("184d0dc4f5c532b2", $verification->getKeyID(true));
+        $this->assertSame("184d0dc4f5c532b2", $verification->getKeyId(true));
         $this->assertTrue($verification->isVerified());
     }
 
@@ -64,7 +64,7 @@ EOT;
             [$publicKey],
             LiteralData::fromText(self::LITERAL_TEXT)
         )[0];
-        $this->assertSame("e3b11d642248a092", $verification->getKeyID(true));
+        $this->assertSame("e3b11d642248a092", $verification->getKeyId(true));
         $this->assertTrue($verification->isVerified());
     }
 
@@ -90,7 +90,7 @@ EOT;
             [$publicKey],
             LiteralData::fromText(self::LITERAL_TEXT)
         )[0];
-        $this->assertSame("b202d9e2eada440c", $verification->getKeyID(true));
+        $this->assertSame("b202d9e2eada440c", $verification->getKeyId(true));
         $this->assertTrue($verification->isVerified());
     }
 
@@ -115,7 +115,7 @@ EOT;
             [$publicKey],
             LiteralData::fromText(self::LITERAL_TEXT)
         )[0];
-        $this->assertSame("1cbcd043db44c5d6", $verification->getKeyID(true));
+        $this->assertSame("1cbcd043db44c5d6", $verification->getKeyId(true));
         $this->assertTrue($verification->isVerified());
     }
 
@@ -140,7 +140,7 @@ EOT;
             [$publicKey],
             LiteralData::fromText(self::LITERAL_TEXT)
         )[0];
-        $this->assertSame("bdff135160c56a0b", $verification->getKeyID(true));
+        $this->assertSame("bdff135160c56a0b", $verification->getKeyId(true));
         $this->assertTrue($verification->isVerified());
     }
 }

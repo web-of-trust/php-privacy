@@ -61,7 +61,7 @@ class WorkbenchTest extends OpenPGPTestCase
     }
 
     /**
-     * Markup in a user ID, in a default value and in a refusal comes out
+     * Markup in a user Id, in a default value and in a refusal comes out
      * escaped, and every refusal goes through refusal().
      */
     public function testMarkupIsEscaped(): void

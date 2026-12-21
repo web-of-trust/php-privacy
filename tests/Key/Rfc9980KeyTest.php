@@ -43,7 +43,7 @@ class Rfc9980KeyTest extends OpenPGPTestCase
         $user = $privateKey->getUsers()[0];
         $this->assertSame(
             "PQC user (Test Key) <pqc-test-key@example.com>",
-            $user->getUserID()
+            $user->getUserId()
         );
         $this->assertTrue($user->verify());
     }
@@ -79,7 +79,7 @@ class Rfc9980KeyTest extends OpenPGPTestCase
         $user = $publicKey->getUsers()[0];
         $this->assertSame(
             "PQC user (Test Key) <pqc-test-key@example.com>",
-            $user->getUserID()
+            $user->getUserId()
         );
         $this->assertTrue($user->verify());
     }
@@ -116,7 +116,7 @@ class Rfc9980KeyTest extends OpenPGPTestCase
         $user = $privateKey->getUsers()[0];
         $this->assertSame(
             "PQC user (Test Key) <pqc-test-key@example.com>",
-            $user->getUserID()
+            $user->getUserId()
         );
         $this->assertTrue($user->verify());
     }
@@ -152,7 +152,7 @@ class Rfc9980KeyTest extends OpenPGPTestCase
         $user = $publicKey->getUsers()[0];
         $this->assertSame(
             "PQC user (Test Key) <pqc-test-key@example.com>",
-            $user->getUserID()
+            $user->getUserId()
         );
         $this->assertTrue($user->verify());
     }
@@ -189,7 +189,7 @@ class Rfc9980KeyTest extends OpenPGPTestCase
         $user = $privateKey->getUsers()[0];
         $this->assertSame(
             "PQC user (Test Key) <pqc-test-key@example.com>",
-            $user->getUserID()
+            $user->getUserId()
         );
         $this->assertTrue($user->verify());
     }
@@ -225,7 +225,7 @@ class Rfc9980KeyTest extends OpenPGPTestCase
         $user = $publicKey->getUsers()[0];
         $this->assertSame(
             "PQC user (Test Key) <pqc-test-key@example.com>",
-            $user->getUserID()
+            $user->getUserId()
         );
         $this->assertTrue($user->verify());
     }
@@ -262,7 +262,7 @@ class Rfc9980KeyTest extends OpenPGPTestCase
         $user = $privateKey->getUsers()[0];
         $this->assertSame(
             "PQC user (Test Key) <pqc-test-key@example.com>",
-            $user->getUserID()
+            $user->getUserId()
         );
         $this->assertTrue($user->verify());
     }
@@ -298,7 +298,7 @@ class Rfc9980KeyTest extends OpenPGPTestCase
         $user = $publicKey->getUsers()[0];
         $this->assertSame(
             "PQC user (Test Key) <pqc-test-key@example.com>",
-            $user->getUserID()
+            $user->getUserId()
         );
         $this->assertTrue($user->verify());
     }
@@ -335,7 +335,7 @@ class Rfc9980KeyTest extends OpenPGPTestCase
         $user = $privateKey->getUsers()[0];
         $this->assertSame(
             "PQC user (Test Key) <pqc-test-key@example.com>",
-            $user->getUserID()
+            $user->getUserId()
         );
         $this->assertTrue($user->verify());
     }
@@ -371,7 +371,7 @@ class Rfc9980KeyTest extends OpenPGPTestCase
         $user = $publicKey->getUsers()[0];
         $this->assertSame(
             "PQC user (Test Key) <pqc-test-key@example.com>",
-            $user->getUserID()
+            $user->getUserId()
         );
         $this->assertTrue($user->verify());
     }
@@ -408,7 +408,7 @@ class Rfc9980KeyTest extends OpenPGPTestCase
         $user = $privateKey->getUsers()[0];
         $this->assertSame(
             "PQC user (Test Key) <pqc-test-key@example.com>",
-            $user->getUserID()
+            $user->getUserId()
         );
         $this->assertTrue($user->verify());
     }
@@ -444,7 +444,7 @@ class Rfc9980KeyTest extends OpenPGPTestCase
         $user = $publicKey->getUsers()[0];
         $this->assertSame(
             "PQC user (Test Key) <pqc-test-key@example.com>",
-            $user->getUserID()
+            $user->getUserId()
         );
         $this->assertTrue($user->verify());
     }
@@ -481,7 +481,7 @@ class Rfc9980KeyTest extends OpenPGPTestCase
         $user = $privateKey->getUsers()[0];
         $this->assertSame(
             "PQC user (Test Key) <pqc-test-key@example.com>",
-            $user->getUserID()
+            $user->getUserId()
         );
         $this->assertTrue($user->verify());
     }
@@ -517,7 +517,7 @@ class Rfc9980KeyTest extends OpenPGPTestCase
         $user = $publicKey->getUsers()[0];
         $this->assertSame(
             "PQC user (Test Key) <pqc-test-key@example.com>",
-            $user->getUserID()
+            $user->getUserId()
         );
         $this->assertTrue($user->verify());
     }

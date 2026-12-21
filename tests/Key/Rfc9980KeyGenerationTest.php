@@ -21,10 +21,10 @@ class Rfc9980KeyGenerationTest extends OpenPGPTestCase
         $email = $this->faker->unique()->safeEmail();
         $comment = $this->faker->unique()->sentence(1);
         $passphrase = $this->faker->unique()->password();
-        $userID = implode([$name, "($comment)", "<$email>"]);
+        $userId = implode([$name, "($comment)", "<$email>"]);
 
         $privateKey = OpenPGP::generateKey(
-            [$userID],
+            [$userId],
             $passphrase,
             KeyType::MlDsa65Ed25519
         );
@@ -47,7 +47,7 @@ class Rfc9980KeyGenerationTest extends OpenPGPTestCase
         $user = $privateKey->getPrimaryUser();
         $this->assertTrue($user->verify());
         $this->assertSame(6, $user->getLatestSelfCertification()->getVersion());
-        $this->assertSame($userID, $user->getUserID());
+        $this->assertSame($userId, $user->getUserId());
 
         Config::setAeadProtect(false);
         Config::presetRFC4880();
@@ -62,10 +62,10 @@ class Rfc9980KeyGenerationTest extends OpenPGPTestCase
         $email = $this->faker->unique()->safeEmail();
         $comment = $this->faker->unique()->sentence(1);
         $passphrase = $this->faker->unique()->password();
-        $userID = implode([$name, "($comment)", "<$email>"]);
+        $userId = implode([$name, "($comment)", "<$email>"]);
 
         $privateKey = OpenPGP::generateKey(
-            [$userID],
+            [$userId],
             $passphrase,
             KeyType::MlDsa87Ed448
         );
@@ -88,7 +88,7 @@ class Rfc9980KeyGenerationTest extends OpenPGPTestCase
         $user = $privateKey->getPrimaryUser();
         $this->assertTrue($user->verify());
         $this->assertSame(6, $user->getLatestSelfCertification()->getVersion());
-        $this->assertSame($userID, $user->getUserID());
+        $this->assertSame($userId, $user->getUserId());
 
         Config::setAeadProtect(false);
         Config::presetRFC4880();
@@ -103,10 +103,10 @@ class Rfc9980KeyGenerationTest extends OpenPGPTestCase
         $email = $this->faker->unique()->safeEmail();
         $comment = $this->faker->unique()->sentence(1);
         $passphrase = $this->faker->unique()->password();
-        $userID = implode([$name, "($comment)", "<$email>"]);
+        $userId = implode([$name, "($comment)", "<$email>"]);
 
         $privateKey = OpenPGP::generateKey(
-            [$userID],
+            [$userId],
             $passphrase,
             KeyType::SlhDsaShake128s
         );
@@ -129,7 +129,7 @@ class Rfc9980KeyGenerationTest extends OpenPGPTestCase
         $user = $privateKey->getPrimaryUser();
         $this->assertTrue($user->verify());
         $this->assertSame(6, $user->getLatestSelfCertification()->getVersion());
-        $this->assertSame($userID, $user->getUserID());
+        $this->assertSame($userId, $user->getUserId());
 
         Config::setAeadProtect(false);
         Config::presetRFC4880();
@@ -144,10 +144,10 @@ class Rfc9980KeyGenerationTest extends OpenPGPTestCase
         $email = $this->faker->unique()->safeEmail();
         $comment = $this->faker->unique()->sentence(1);
         $passphrase = $this->faker->unique()->password();
-        $userID = implode([$name, "($comment)", "<$email>"]);
+        $userId = implode([$name, "($comment)", "<$email>"]);
 
         $privateKey = OpenPGP::generateKey(
-            [$userID],
+            [$userId],
             $passphrase,
             KeyType::SlhDsaShake128f
         );
@@ -170,7 +170,7 @@ class Rfc9980KeyGenerationTest extends OpenPGPTestCase
         $user = $privateKey->getPrimaryUser();
         $this->assertTrue($user->verify());
         $this->assertSame(6, $user->getLatestSelfCertification()->getVersion());
-        $this->assertSame($userID, $user->getUserID());
+        $this->assertSame($userId, $user->getUserId());
 
         Config::setAeadProtect(false);
         Config::presetRFC4880();
@@ -185,10 +185,10 @@ class Rfc9980KeyGenerationTest extends OpenPGPTestCase
         $email = $this->faker->unique()->safeEmail();
         $comment = $this->faker->unique()->sentence(1);
         $passphrase = $this->faker->unique()->password();
-        $userID = implode([$name, "($comment)", "<$email>"]);
+        $userId = implode([$name, "($comment)", "<$email>"]);
 
         $privateKey = OpenPGP::generateKey(
-            [$userID],
+            [$userId],
             $passphrase,
             KeyType::SlhDsaShake256s
         );
@@ -211,7 +211,7 @@ class Rfc9980KeyGenerationTest extends OpenPGPTestCase
         $user = $privateKey->getPrimaryUser();
         $this->assertTrue($user->verify());
         $this->assertSame(6, $user->getLatestSelfCertification()->getVersion());
-        $this->assertSame($userID, $user->getUserID());
+        $this->assertSame($userId, $user->getUserId());
 
         Config::setAeadProtect(false);
         Config::presetRFC4880();

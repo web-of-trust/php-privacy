@@ -87,7 +87,7 @@ EOT;
             base64_decode(self::$rsaSecretSubkey)
         )->decrypt(self::PASSPHRASE);
         $pkesk = $packets->offsetGet(0);
-        $this->assertSame($secretSubkey->getKeyID(), $pkesk->getKeyID());
+        $this->assertSame($secretSubkey->getKeyId(), $pkesk->getKeyId());
         $this->assertNull($pkesk->getSessionKey());
 
         $pkesk = $pkesk->decrypt($secretSubkey);
@@ -104,11 +104,11 @@ EOT;
             $secretSubkey->getPublicKey(),
             $sessionKey
         );
-        $this->assertSame($secretSubkey->getKeyID(), $pkesk->getKeyID());
+        $this->assertSame($secretSubkey->getKeyId(), $pkesk->getKeyId());
 
         $packets = PacketList::decode($pkesk->encode());
         $pkesk = $packets->offsetGet(0)->decrypt($secretSubkey);
-        $this->assertSame($secretSubkey->getKeyID(), $pkesk->getKeyID());
+        $this->assertSame($secretSubkey->getKeyId(), $pkesk->getKeyId());
         $this->assertEquals($sessionKey, $pkesk->getSessionKey());
     }
 
@@ -135,7 +135,7 @@ EOT;
             base64_decode(self::$elGamalSecretSubkey)
         )->decrypt(self::PASSPHRASE);
         $pkesk = $packets->offsetGet(0);
-        $this->assertSame($secretSubkey->getKeyID(), $pkesk->getKeyID());
+        $this->assertSame($secretSubkey->getKeyId(), $pkesk->getKeyId());
         $this->assertNull($pkesk->getSessionKey());
 
         $pkesk = $pkesk->decrypt($secretSubkey);
@@ -157,7 +157,7 @@ EOT;
             base64_decode(self::$ecdhP384SecretSubkey)
         )->decrypt(self::PASSPHRASE);
         $pkesk = $packets->offsetGet(0);
-        $this->assertSame($secretSubkey->getKeyID(), $pkesk->getKeyID());
+        $this->assertSame($secretSubkey->getKeyId(), $pkesk->getKeyId());
         $this->assertNull($pkesk->getSessionKey());
 
         $pkesk = $pkesk->decrypt($secretSubkey);
@@ -174,11 +174,11 @@ EOT;
             $secretSubkey->getPublicKey(),
             $sessionKey
         );
-        $this->assertSame($secretSubkey->getKeyID(), $pkesk->getKeyID());
+        $this->assertSame($secretSubkey->getKeyId(), $pkesk->getKeyId());
 
         $packets = PacketList::decode($pkesk->encode());
         $pkesk = $packets->offsetGet(0)->decrypt($secretSubkey);
-        $this->assertSame($secretSubkey->getKeyID(), $pkesk->getKeyID());
+        $this->assertSame($secretSubkey->getKeyId(), $pkesk->getKeyId());
         $this->assertEquals($sessionKey, $pkesk->getSessionKey());
     }
 
@@ -197,7 +197,7 @@ EOT;
             base64_decode(self::$ecdhBrainpoolSecretSubkey)
         )->decrypt(self::PASSPHRASE);
         $pkesk = $packets->offsetGet(0);
-        $this->assertSame($secretSubkey->getKeyID(), $pkesk->getKeyID());
+        $this->assertSame($secretSubkey->getKeyId(), $pkesk->getKeyId());
         $this->assertNull($pkesk->getSessionKey());
 
         $pkesk = $pkesk->decrypt($secretSubkey);
@@ -214,11 +214,11 @@ EOT;
             $secretSubkey->getPublicKey(),
             $sessionKey
         );
-        $this->assertSame($secretSubkey->getKeyID(), $pkesk->getKeyID());
+        $this->assertSame($secretSubkey->getKeyId(), $pkesk->getKeyId());
 
         $packets = PacketList::decode($pkesk->encode());
         $pkesk = $packets->offsetGet(0)->decrypt($secretSubkey);
-        $this->assertSame($secretSubkey->getKeyID(), $pkesk->getKeyID());
+        $this->assertSame($secretSubkey->getKeyId(), $pkesk->getKeyId());
         $this->assertEquals($sessionKey, $pkesk->getSessionKey());
     }
 
@@ -236,7 +236,7 @@ EOT;
             base64_decode(self::$ecdhCurve25519SecretSubkey)
         )->decrypt(self::PASSPHRASE);
         $pkesk = $packets->offsetGet(0);
-        $this->assertSame($secretSubkey->getKeyID(), $pkesk->getKeyID());
+        $this->assertSame($secretSubkey->getKeyId(), $pkesk->getKeyId());
         $this->assertNull($pkesk->getSessionKey());
 
         $pkesk = $pkesk->decrypt($secretSubkey);
@@ -253,11 +253,11 @@ EOT;
             $secretSubkey->getPublicKey(),
             $sessionKey
         );
-        $this->assertSame($secretSubkey->getKeyID(), $pkesk->getKeyID());
+        $this->assertSame($secretSubkey->getKeyId(), $pkesk->getKeyId());
 
         $packets = PacketList::decode($pkesk->encode());
         $pkesk = $packets->offsetGet(0)->decrypt($secretSubkey);
-        $this->assertSame($secretSubkey->getKeyID(), $pkesk->getKeyID());
+        $this->assertSame($secretSubkey->getKeyId(), $pkesk->getKeyId());
         $this->assertEquals($sessionKey, $pkesk->getSessionKey());
     }
 
@@ -353,7 +353,7 @@ EOT;
             $wrappedKey = $cryptor->getWrappedKey();
             $prefix = implode([
                 "\x03",
-                $secretSubkey->getKeyID(),
+                $secretSubkey->getKeyId(),
                 $keyAlgorithm->value,
                 $cryptor->getEphemeralKey(),
             ]);
@@ -378,7 +378,7 @@ EOT;
             $pkesk = PublicKeyEncryptedSessionKey::fromBytes(
                 (new PublicKeyEncryptedSessionKey(
                     PublicKeyEncryptedSessionKey::VERSION_3,
-                    $secretSubkey->getKeyID(),
+                    $secretSubkey->getKeyId(),
                     $secretSubkey->getVersion(),
                     $secretSubkey->getFingerprint(),
                     $keyAlgorithm,

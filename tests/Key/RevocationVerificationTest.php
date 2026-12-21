@@ -51,7 +51,7 @@ class RevocationVerificationTest extends OpenPGPTestCase
         $public = $alice->toPublic();
         $primary = $public->getKeyPacket();
         $subkey = $public->getSubkeys()[0]->getKeyPacket();
-        $userID = $public->getUsers()[0]->getUserIDPacket();
+        $userId = $public->getUsers()[0]->getUserIdPacket();
         $packets = $public->getPacketList()->getPackets();
         $wrongKey = $other->getSecretKeyPacket();
 
@@ -72,8 +72,8 @@ class RevocationVerificationTest extends OpenPGPTestCase
             ],
             "user ID" => [
                 SignatureType::CertRevocation,
-                $primary->getSignBytes() . $userID->getSignBytes(),
-                PacketTag::UserID,
+                $primary->getSignBytes() . $userId->getSignBytes(),
+                PacketTag::UserId,
                 static fn(PublicKey $key) => $key->getUsers()[0]->isRevoked(),
             ],
         ];
@@ -116,7 +116,7 @@ class RevocationVerificationTest extends OpenPGPTestCase
         $public = $alice->toPublic();
         $this->assertTrue($public->revokeBy($alice)->isRevoked());
         $this->assertTrue(
-            $alice->revokeSubkey($public->getSubkeys()[0]->getKeyID())
+            $alice->revokeSubkey($public->getSubkeys()[0]->getKeyId())
                 ->toPublic()->getSubkeys()[0]->isRevoked()
         );
         $this->assertTrue(

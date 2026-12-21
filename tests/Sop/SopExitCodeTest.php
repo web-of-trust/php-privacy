@@ -295,11 +295,11 @@ EOT;
         $password = self::file('rsa-sign-password', 'rsa-password');
         [$code, $signature, $stderr] = self::sop(['sign', '--with-key-password', $password, $rsaKey], 'data');
         $this->assertSame(0, $code);
-        $this->assertStringContainsString(strtoupper($rsa->getKeyID(true)), $stderr);
+        $this->assertStringContainsString(strtoupper($rsa->getKeyId(true)), $stderr);
 
         [$code, $signature, $stderr] = self::sop(['inline-sign', '--with-key-password', $password, $rsaKey], 'data');
         $this->assertSame(0, $code);
-        $this->assertStringContainsString(strtoupper($rsa->getKeyID(true)), $stderr);
+        $this->assertStringContainsString(strtoupper($rsa->getKeyId(true)), $stderr);
 
         [$code, , $stderr] = self::sop(['sign', self::file('key', self::$key)], 'data');
         $this->assertSame(0, $code);
@@ -315,7 +315,7 @@ EOT;
         $cert = self::file('rsa-primary-cert', $rsa->toPublic()->armor());
         [$code, , $stderr] = self::sop(['encrypt', $cert], 'data');
         $this->assertSame(0, $code);
-        $this->assertStringContainsString(strtoupper($rsa->getKeyID(true)), $stderr);
+        $this->assertStringContainsString(strtoupper($rsa->getKeyId(true)), $stderr);
     }
 
     public function testInlineSignAndVerify()

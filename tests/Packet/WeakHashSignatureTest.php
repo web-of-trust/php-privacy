@@ -5,7 +5,7 @@ namespace OpenPGP\Tests\Packet;
 use OpenPGP\Contracts\Packet\SecretKeyPacketInterface;
 use OpenPGP\Enum\{HashAlgorithm, KeyType, SignatureType};
 use OpenPGP\Packet\Signature;
-use OpenPGP\Packet\Signature\{IssuerKeyID, SignatureCreationTime};
+use OpenPGP\Packet\Signature\{IssuerKeyId, SignatureCreationTime};
 use OpenPGP\OpenPGP;
 use OpenPGP\Tests\OpenPGPTestCase;
 
@@ -46,7 +46,7 @@ class WeakHashSignatureTest extends OpenPGPTestCase
         $key = self::secretKey();
         $hashed = [
             SignatureCreationTime::fromTime(new \DateTime("2010-01-01")),
-            IssuerKeyID::fromKeyID($key->getKeyID()),
+            IssuerKeyId::fromKeyId($key->getKeyId()),
         ];
         $empty = new Signature(
             4,

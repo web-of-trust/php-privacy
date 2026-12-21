@@ -47,7 +47,7 @@ class DecryptionErrorTest extends OpenPGPTestCase
         openssl_public_encrypt($block, $encrypted, $pem, OPENSSL_NO_PADDING);
         $pkesk = new PKESK(
             3,
-            $subkey->getKeyID(),
+            $subkey->getKeyId(),
             4,
             $subkey->getFingerprint(),
             KeyAlgorithm::RsaEncryptSign,

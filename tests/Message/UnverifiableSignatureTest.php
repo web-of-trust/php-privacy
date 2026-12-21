@@ -19,10 +19,10 @@ class UnverifiableSignatureTest extends OpenPGPTestCase
         Config::presetRFC4880();
     }
 
-    private static function key(string $userID): PrivateKeyInterface
+    private static function key(string $userId): PrivateKeyInterface
     {
         return OpenPGP::generateKey(
-            [$userID],
+            [$userId],
             "password",
             KeyType::Ecc,
             curve: EcAlgorithm::Ed25519,

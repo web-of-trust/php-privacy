@@ -176,7 +176,7 @@ class EcdhLongPaddingTest extends OpenPGPTestCase
         return PublicKeyEncryptedSessionKey::fromBytes(
             implode([
                 "\x03",
-                $keyPacket->getKeyID(),
+                $keyPacket->getKeyId(),
                 "\x12",
                 pack("n", 263),
                 $point,

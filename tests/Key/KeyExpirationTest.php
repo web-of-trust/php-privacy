@@ -27,19 +27,19 @@ class KeyExpirationTest extends OpenPGPTestCase
             time: $created
         )->decrypt("password");
         $packet = $key->getSecretKeyPacket();
-        $userID = $key->getUsers()[0]->getUserIDPacket();
+        $userId = $key->getUsers()[0]->getUserIdPacket();
 
         // The self-signature is renewed four years after the key was made.
         $selfSignature = Signature::createSignature(
             $packet,
             SignatureType::CertPositive,
-            $packet->getSignBytes() . $userID->getSignBytes(),
+            $packet->getSignBytes() . $userId->getSignBytes(),
             HashAlgorithm::Sha256,
             [KeyFlags::fromFlags(3), KeyExpirationTime::fromTime($fiveYears)],
             $renewed
         );
         $public = new PublicKey(
-            new PacketList([$packet->getPublicKey(), $userID, $selfSignature])
+            new PacketList([$packet->getPublicKey(), $userId, $selfSignature])
         );
 
         // Five years after the key creation time, not after the

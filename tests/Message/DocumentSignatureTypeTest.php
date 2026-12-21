@@ -64,7 +64,7 @@ class DocumentSignatureTypeTest extends OpenPGPTestCase
         $certification = $public->getUsers()[0]->getSelfCertifications()[0];
         $certifiedData =
             $public->getKeyPacket()->getSignBytes() .
-            $public->getUsers()[0]->getUserIDPacket()->getSignBytes();
+            $public->getUsers()[0]->getUserIdPacket()->getSignBytes();
 
         $this->assertFalse(
             self::verifies(
