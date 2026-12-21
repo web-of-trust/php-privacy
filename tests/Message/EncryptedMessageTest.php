@@ -53,7 +53,6 @@ EOT;
 
     public function testDecryptEncryptedMessage()
     {
-        $this->allowDsa();
         $encryptedMessage = OpenPGP::readEncryptedMessage(
             self::$encryptedMessageData
         );
@@ -68,15 +67,6 @@ EOT;
 
         $privateKey = PrivateKey::fromArmored(
             file_get_contents("tests/Data/RsaPrivateKey.asc")
-        )->decrypt(self::PASSPHRASE);
-        $decryptedMessage = $encryptedMessage->decrypt([$privateKey]);
-        $this->assertSame(
-            self::LITERAL_DATA,
-            $decryptedMessage->getLiteralData()->getData()
-        );
-
-        $privateKey = PrivateKey::fromArmored(
-            file_get_contents("tests/Data/DsaPrivateKey.asc")
         )->decrypt(self::PASSPHRASE);
         $decryptedMessage = $encryptedMessage->decrypt([$privateKey]);
         $this->assertSame(

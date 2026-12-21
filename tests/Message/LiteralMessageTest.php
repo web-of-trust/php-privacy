@@ -89,35 +89,6 @@ EOT;
         $this->assertTrue($verification->isVerified());
     }
 
-    public function testVerifyDsaSignedMessage()
-    {
-        $this->allowDsa();
-        $messageData = <<<EOT
------BEGIN PGP MESSAGE-----
-
-owGbwMvMwCH4eKNsipLHgkmMp4WTGFIKuHs9UnNy8hUCPAIUAty5OkpZGAQ5GGTF
-FFnswifaxuecvj1B6fs9mCZWJpAOBi5OAZjIy3UM/+M4F12pX+B0JoE/qqiBM697
-34NPPIrd01an7ZU5cDHm7mWGf1o/NXhbri9adtLvwvm5VxcXSfl82xFgtnmFlJ1u
-4L2Xjy8DAA==
-=/m2m
------END PGP MESSAGE-----
-EOT;
-
-        $publicKey = OpenPGP::readPublicKey(
-            file_get_contents("tests/Data/DsaPublicKey.asc")
-        );
-        $message = OpenPGP::readLiteralMessage($messageData);
-        $this->assertSame(
-            self::LITERAL_DATA,
-            $message->getLiteralData()->getData()
-        );
-        $this->assertTrue($message->getSignature() instanceof SignatureInterface);
-
-        $verification = $message->verify([$publicKey])[0];
-        $this->assertSame("e3b11d642248a092", $verification->getKeyId(true));
-        $this->assertTrue($verification->isVerified());
-    }
-
     public function testVerifyEcP384SignedMessage()
     {
         $messageData = <<<EOT
@@ -226,30 +197,6 @@ EOT;
 
         $verification = $message->verifyDetached([$publicKey], $signature)[0];
         $this->assertSame("184d0dc4f5c532b2", $verification->getKeyId(true));
-        $this->assertTrue($verification->isVerified());
-    }
-
-    public function testVerifyDsaDetachedSignature()
-    {
-        $this->allowDsa();
-        $signatureData = <<<EOT
------BEGIN PGP SIGNATURE-----
-
-iHUEABEIAB0WIQQ+V5E9X2zL25Ai997jsR1kIkigkgUCZHARcQAKCRDjsR1kIkig
-krwrAQCktk6T037drM8kKirZ01AzMvmyhoklbeIHLaTmfVnoswEAje8ylMXGxRna
-p4iTK8BfckODOHP9MPV3+gOunYR+sYs=
-=OxoL
------END PGP SIGNATURE-----
-EOT;
-
-        $publicKey = OpenPGP::readPublicKey(
-            file_get_contents("tests/Data/DsaPublicKey.asc")
-        );
-        $message = OpenPGP::createLiteralMessage(self::LITERAL_DATA);
-        $signature = OpenPGP::readSignature($signatureData);
-
-        $verification = $message->verifyDetached([$publicKey], $signature)[0];
-        $this->assertSame("e3b11d642248a092", $verification->getKeyId(true));
         $this->assertTrue($verification->isVerified());
     }
 

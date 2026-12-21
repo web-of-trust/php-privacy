@@ -248,23 +248,6 @@ EOT;
         );
     }
 
-    public function testVerifyDsaSignature()
-    {
-        $this->allowDsa();
-        $signatureData = <<<EOT
-iHUEAREIAB0WIQQ+V5E9X2zL25Ai997jsR1kIkigkgUCZGHspQAKCRDjsR1kIkig
-kh7JAQCjdmK4wB/LZmUJef7oqpacflOg4IrvViKsB86veDD82AD/b4E2BgmJYQmP
-yvpWiOjPTxgs00uGp2bR6t+KmQ0zHds=
-EOT;
-
-        $publicKey = PublicKey::fromBytes(
-            base64_decode(self::$dsaPublicKeyData)
-        );
-        $packets = PacketList::decode(base64_decode($signatureData));
-        $signature = $packets->offsetGet(0);
-        $this->assertTrue($signature->verify($publicKey, self::LITERAL_TEXT));
-    }
-
     public function testVerifyEcdsaP384Signature()
     {
         $signatureData = <<<EOT

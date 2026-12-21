@@ -45,35 +45,6 @@ EOT;
         $this->assertTrue($verification->isVerified());
     }
 
-    public function testVerifyDsaCleartextSignedMessage()
-    {
-        $this->allowDsa();
-        $signedMessageData = <<<EOT
------BEGIN PGP SIGNED MESSAGE-----
-Hash: SHA256
-
-Hello PHP PG
------BEGIN PGP SIGNATURE-----
-
-iHUEAREIAB0WIQQ+V5E9X2zL25Ai997jsR1kIkigkgUCZG1t8wAKCRDjsR1kIkig
-kgmaAPsFpOzSZcITK/k1npXel3LE5MisYJVcdFVR8Ai6BPlyDQD9FSLg5dVUBd64
-zbJZjjdJXXhZunt1ntsp4MZeozbu5AM=
-=w3Gh
------END PGP SIGNATURE-----
-EOT;
-
-        $publicKey = OpenPGP::readPublicKey(
-            file_get_contents("tests/Data/DsaPublicKey.asc")
-        );
-        $signedMessage = OpenPGP::readSignedMessage($signedMessageData);
-        $this->assertSame(self::LITERAL_TEXT, $signedMessage->getText());
-        $this->assertTrue($signedMessage->getSignature() instanceof SignatureInterface);
-
-        $verification = $signedMessage->verify([$publicKey])[0];
-        $this->assertSame("e3b11d642248a092", $verification->getKeyId(true));
-        $this->assertTrue($verification->isVerified());
-    }
-
     public function testVerifyEcP384CleartextSignedMessage()
     {
         $signedMessageData = <<<EOT

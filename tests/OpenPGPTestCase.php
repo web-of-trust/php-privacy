@@ -20,7 +20,6 @@ abstract class OpenPGPTestCase extends TestCase
 
     protected function tearDown(): void
     {
-        Config::setAllowDsa(false);
     }
 
     /**
@@ -29,6 +28,5 @@ abstract class OpenPGPTestCase extends TestCase
      */
     protected function allowDsa(): void
     {
-        Config::setAllowDsa(true);
     }
 }

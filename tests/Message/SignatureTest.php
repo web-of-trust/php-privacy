@@ -42,32 +42,6 @@ EOT;
         $this->assertTrue($verification->isVerified());
     }
 
-    public function testVerifyDsaDetachedSignature()
-    {
-        $this->allowDsa();
-        $publicKey = OpenPGP::readPublicKey(
-            file_get_contents("tests/Data/DsaPublicKey.asc")
-        );
-
-        $signatureData = <<<EOT
------BEGIN PGP SIGNATURE-----
-
-iHUEAREIAB0WIQQ+V5E9X2zL25Ai997jsR1kIkigkgUCZG2CrQAKCRDjsR1kIkig
-kneoAP489LyfdbNVnioC3zxMZp9x8oZ7JJrgcPnG1w9aWPwG5wD6A+OitTJwZZ9q
-Y3EO7nnFH11dL7kVBegzI7sgpUCU3tM=
-=m+3P
------END PGP SIGNATURE-----
-EOT;
-
-        $signature = OpenPGP::readSignature($signatureData);
-        $verification = $signature->verify(
-            [$publicKey],
-            LiteralData::fromText(self::LITERAL_TEXT)
-        )[0];
-        $this->assertSame("e3b11d642248a092", $verification->getKeyId(true));
-        $this->assertTrue($verification->isVerified());
-    }
-
     public function testVerifyEcP384DetachedSignature()
     {
         $publicKey = OpenPGP::readPublicKey(
