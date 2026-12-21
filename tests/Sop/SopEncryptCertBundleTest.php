@@ -3,7 +3,7 @@
 namespace OpenPGP\Tests\Sop;
 
 use DateTimeImmutable;
-use OpenPGP\Enum\{Ecc, KeyType};
+use OpenPGP\Enum\{EcAlgorithm, KeyType};
 use OpenPGP\OpenPGP;
 use OpenPGP\Tests\OpenPGPTestCase;
 
@@ -57,7 +57,7 @@ class SopEncryptCertBundleTest extends OpenPGPTestCase
             ["Alice <alice@example.org>"],
             "password",
             KeyType::Ecc,
-            curve: Ecc::Ed25519,
+            curve: EcAlgorithm::Ed25519,
             keyExpiry: $expiry,
             signOnly: $signOnly,
             time: $time,

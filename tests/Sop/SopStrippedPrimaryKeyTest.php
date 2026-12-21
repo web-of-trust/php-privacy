@@ -2,7 +2,7 @@
 
 namespace OpenPGP\Tests\Sop;
 
-use OpenPGP\Enum\{Ecc, KeyAlgorithm};
+use OpenPGP\Enum\{EcAlgorithm, KeyAlgorithm};
 use OpenPGP\Key\PrivateKey;
 use OpenPGP\OpenPGP;
 use OpenPGP\Packet\{PacketList, SecretKey, SecretSubkey};
@@ -59,7 +59,7 @@ class SopStrippedPrimaryKeyTest extends OpenPGPTestCase
         $key = $key->addSubkey(
             'password',
             KeyAlgorithm::EdDsaLegacy,
-            curve: Ecc::Ed25519,
+            curve: EcAlgorithm::Ed25519,
             forSigning: true,
         );
         $packets = [];
