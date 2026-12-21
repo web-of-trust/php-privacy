@@ -55,7 +55,7 @@ class EdDsaLegacySecretKeyMaterial extends EcSecretKeyMaterial implements
         } while ($d->getLengthInBytes() !== Ed25519::SIZE);
         return new self(
             $d,
-            new EdDSALegacyPublicKeyMaterial(
+            new EdDsaLegacyPublicKeyMaterial(
                 $curve->value,
                 Helper::bin2BigInt(
                     "\x40" . $privateKey->getEncodedCoordinates(),
