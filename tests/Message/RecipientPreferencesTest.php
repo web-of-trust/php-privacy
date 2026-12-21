@@ -5,7 +5,7 @@ namespace OpenPGP\Tests\Message;
 use OpenPGP\Contracts\Key\PrivateKeyInterface;
 use OpenPGP\Enum\{
     AeadAlgorithm,
-    Ecc,
+    EcAlgorithm,
     HashAlgorithm,
     KeyFlag,
     KeyType,
@@ -191,7 +191,7 @@ class RecipientPreferencesTest extends OpenPGPTestCase
                 "password",
                 $type,
                 RSAKeySize::Normal,
-                Ecc::Ed25519,
+                EcAlgorithm::Ed25519,
                 time: new \DateTime("-1 hour"),
             )->armor(),
             "password",

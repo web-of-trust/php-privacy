@@ -3,7 +3,7 @@
 namespace OpenPGP\Tests\Packet;
 
 use OpenPGP\Common\Helper;
-use OpenPGP\Enum\Ecc;
+use OpenPGP\Enum\EcAlgorithm;
 use OpenPGP\Packet\Key\{
     ECDHPublicKeyMaterial,
     ECDHSecretKeyMaterial,
@@ -41,7 +41,7 @@ class ECDHPublicKeyLengthTest extends OpenPGPTestCase
 
     private static function material(): ECDHSecretKeyMaterial
     {
-        $curve = Ecc::Curve25519;
+        $curve = EcAlgorithm::Curve25519;
         // The short public key comes from the OpenSSL engine of phpseclib,
         // which loads the private key here.
         EC::forceEngine("OpenSSL");
@@ -78,7 +78,7 @@ class ECDHPublicKeyLengthTest extends OpenPGPTestCase
     public function testOtherKeysAreUnchanged()
     {
         for ($i = 0; $i < 5; $i++) {
-            $material = ECDHSecretKeyMaterial::generate(Ecc::Curve25519);
+            $material = ECDHSecretKeyMaterial::generate(EcAlgorithm::Curve25519);
             $q = $material->getPublicMaterial()->getQ()->toBytes();
             $this->assertSame(33, strlen($q));
             $this->assertSame("\x40", $q[0]);

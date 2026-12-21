@@ -3,7 +3,7 @@
 namespace OpenPGP\Tests\Message;
 
 use OpenPGP\Common\Config;
-use OpenPGP\Enum\{Ecc, KeyType};
+use OpenPGP\Enum\{EcAlgorithm, KeyType};
 use OpenPGP\Message\EncryptedMessage;
 use OpenPGP\OpenPGP;
 use OpenPGP\Packet\{PacketList, PublicKeyEncryptedSessionKey};
@@ -58,7 +58,7 @@ EOT;
             ["Other <other@example.org>"],
             "password",
             KeyType::Ecc,
-            curve: Ecc::Ed25519,
+            curve: EcAlgorithm::Ed25519,
         )->decrypt("password");
         $key = OpenPGP::readPrivateKey(self::KEY);
         $this->assertSame(

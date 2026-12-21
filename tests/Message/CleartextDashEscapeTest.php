@@ -2,7 +2,7 @@
 
 namespace OpenPGP\Tests\Message;
 
-use OpenPGP\Enum\{Ecc, KeyType};
+use OpenPGP\Enum\{EcAlgorithm, KeyType};
 use OpenPGP\OpenPGP;
 use OpenPGP\Tests\OpenPGPTestCase;
 
@@ -20,7 +20,7 @@ class CleartextDashEscapeTest extends OpenPGPTestCase
             ["Alice <alice@example.com>"],
             "password",
             KeyType::Ecc,
-            curve: Ecc::Ed25519,
+            curve: EcAlgorithm::Ed25519,
         )->decrypt("password");
     }
 

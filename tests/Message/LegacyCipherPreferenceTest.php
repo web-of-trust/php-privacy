@@ -4,7 +4,7 @@ namespace OpenPGP\Tests\Message;
 
 use OpenPGP\Contracts\Key\PrivateKeyInterface;
 use OpenPGP\Enum\{
-    Ecc,
+    EcAlgorithm,
     HashAlgorithm,
     KeyFlag,
     KeyType,
@@ -104,7 +104,7 @@ class LegacyCipherPreferenceTest extends OpenPGPTestCase
                 "password",
                 KeyType::Ecc,
                 RSAKeySize::Normal,
-                Ecc::Ed25519,
+                EcAlgorithm::Ed25519,
                 time: new \DateTime("-1 hour"),
             )->armor(),
             "password",

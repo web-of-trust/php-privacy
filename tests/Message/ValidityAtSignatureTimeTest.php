@@ -5,7 +5,7 @@ namespace OpenPGP\Tests\Message;
 use OpenPGP\Contracts\Key\{KeyInterface, PrivateKeyInterface};
 use OpenPGP\Contracts\Message\SignatureInterface;
 use OpenPGP\Enum\{
-    Ecc,
+    EcAlgorithm,
     HashAlgorithm,
     KeyFlag,
     KeyType,
@@ -127,7 +127,7 @@ class ValidityAtSignatureTimeTest extends OpenPGPTestCase
                 ["validity <validity@example.org>"],
                 "password",
                 KeyType::Ecc,
-                curve: Ecc::Ed25519,
+                curve: EcAlgorithm::Ed25519,
                 time: new \DateTime("-4 hours"),
             )->armor(),
             "password",

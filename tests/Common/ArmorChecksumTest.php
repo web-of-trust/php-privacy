@@ -4,7 +4,7 @@ namespace OpenPGP\Tests\Common;
 
 use OpenPGP\Common\{Armor, Config};
 use OpenPGP\Contracts\Key\PrivateKeyInterface;
-use OpenPGP\Enum\{ArmorType, Ecc, KeyType};
+use OpenPGP\Enum\{ArmorType, EcAlgorithm, KeyType};
 use OpenPGP\Key\PublicKey;
 use OpenPGP\OpenPGP;
 use OpenPGP\Tests\OpenPGPTestCase;
@@ -39,7 +39,7 @@ class ArmorChecksumTest extends OpenPGPTestCase
             ["Alice <alice@example.com>"],
             "password",
             KeyType::Ecc,
-            curve: Ecc::Ed25519,
+            curve: EcAlgorithm::Ed25519,
         );
     }
 

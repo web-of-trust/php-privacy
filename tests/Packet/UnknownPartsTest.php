@@ -3,7 +3,7 @@
 namespace OpenPGP\Tests\Packet;
 
 use OpenPGP\Common\Config;
-use OpenPGP\Enum\{Ecc, HashAlgorithm, KeyType, SignatureType};
+use OpenPGP\Enum\{EcAlgorithm, HashAlgorithm, KeyType, SignatureType};
 use OpenPGP\Key\PublicKey;
 use OpenPGP\OpenPGP;
 use OpenPGP\Packet\{PacketList, Signature, SignatureSubpacket};
@@ -34,7 +34,7 @@ class UnknownPartsTest extends OpenPGPTestCase
             ["Alice <alice@example.com>"],
             "password",
             KeyType::Ecc,
-            curve: Ecc::Ed25519,
+            curve: EcAlgorithm::Ed25519,
         )->decrypt("password");
         $certificate = $key->toPublic()->getPacketList()->encode();
         $time = pack("N", time());
@@ -90,7 +90,7 @@ class UnknownPartsTest extends OpenPGPTestCase
             ["Alice <alice@example.com>"],
             "password",
             KeyType::Ecc,
-            curve: Ecc::Ed25519,
+            curve: EcAlgorithm::Ed25519,
         )->decrypt("password");
         $message = OpenPGP::encrypt(
             OpenPGP::createLiteralMessage("Hello"),

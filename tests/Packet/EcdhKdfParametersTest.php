@@ -4,7 +4,7 @@ namespace OpenPGP\Tests\Packet;
 
 use OpenPGP\Common\Config;
 use OpenPGP\Enum\{
-    Ecc,
+    EcAlgorithm,
     HashAlgorithm,
     KeyAlgorithm,
     SymmetricAlgorithm,
@@ -89,7 +89,7 @@ class EcdhKdfParametersTest extends OpenPGPTestCase
         HashAlgorithm $hash,
         SymmetricAlgorithm $kek,
     ): void {
-        $subkey = SecretSubkey::generate(KeyAlgorithm::Ecdh, curve: Ecc::Secp256r1);
+        $subkey = SecretSubkey::generate(KeyAlgorithm::Ecdh, curve: EcAlgorithm::Secp256r1);
         $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessageMatches("/^ECDH (KDF hash|key wrap algorithm) /");
         PublicKeyEncryptedSessionKey::encryptSessionKey(
@@ -106,7 +106,7 @@ class EcdhKdfParametersTest extends OpenPGPTestCase
         HashAlgorithm $hash,
         SymmetricAlgorithm $kek,
     ): void {
-        $subkey = SecretSubkey::generate(KeyAlgorithm::Ecdh, curve: Ecc::Secp256r1);
+        $subkey = SecretSubkey::generate(KeyAlgorithm::Ecdh, curve: EcAlgorithm::Secp256r1);
         $pkesk = PublicKeyEncryptedSessionKey::encryptSessionKey(
             $subkey->getPublicKey(),
             SessionKey::produceKey(),
@@ -122,10 +122,10 @@ class EcdhKdfParametersTest extends OpenPGPTestCase
     {
         foreach (
             [
-                [Ecc::Secp256r1, HashAlgorithm::Sha256, SymmetricAlgorithm::Aes128],
-                [Ecc::Secp256r1, HashAlgorithm::Sha512, SymmetricAlgorithm::Aes256],
-                [Ecc::BrainpoolP256r1, HashAlgorithm::Sha256, SymmetricAlgorithm::Camellia128],
-                [Ecc::Curve25519, HashAlgorithm::Sha256, SymmetricAlgorithm::Aes128],
+                [EcAlgorithm::Secp256r1, HashAlgorithm::Sha256, SymmetricAlgorithm::Aes128],
+                [EcAlgorithm::Secp256r1, HashAlgorithm::Sha512, SymmetricAlgorithm::Aes256],
+                [EcAlgorithm::BrainpoolP256r1, HashAlgorithm::Sha256, SymmetricAlgorithm::Camellia128],
+                [EcAlgorithm::Curve25519, HashAlgorithm::Sha256, SymmetricAlgorithm::Aes128],
             ]
             as [$curve, $hash, $kek]
         ) {
@@ -145,7 +145,7 @@ class EcdhKdfParametersTest extends OpenPGPTestCase
 
     public function testVersion6KeyMustUseTheParametersOfItsCurve(): void
     {
-        $subkey = SecretSubkey::generate(KeyAlgorithm::Ecdh, curve: Ecc::Secp256r1);
+        $subkey = SecretSubkey::generate(KeyAlgorithm::Ecdh, curve: EcAlgorithm::Secp256r1);
 
         $matching = self::withParameters(
             $subkey,

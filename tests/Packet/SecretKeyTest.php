@@ -3,7 +3,7 @@
 namespace OpenPGP\Tests\Packet;
 
 use OpenPGP\Common\Config;
-use OpenPGP\Enum\{Ecc, KeyAlgorithm};
+use OpenPGP\Enum\{EcAlgorithm, KeyAlgorithm};
 use OpenPGP\Packet\SecretKey;
 use OpenPGP\Packet\SecretSubkey;
 use OpenPGP\Tests\OpenPGPTestCase;
@@ -376,7 +376,7 @@ EOT;
     {
         $secretKey = SecretKey::generate(
             KeyAlgorithm::EcDsa,
-            curve: Ecc::Secp521r1
+            curve: EcAlgorithm::Secp521r1
         );
         $this->assertFalse($secretKey->isEncrypted());
         $this->assertTrue($secretKey->getKeyMaterial()->isValid());
@@ -406,7 +406,7 @@ EOT;
     {
         $secretKey = SecretKey::generate(
             KeyAlgorithm::EcDsa,
-            curve: Ecc::BrainpoolP512r1
+            curve: EcAlgorithm::BrainpoolP512r1
         );
         $this->assertFalse($secretKey->isEncrypted());
         $this->assertTrue($secretKey->getKeyMaterial()->isValid());
@@ -436,7 +436,7 @@ EOT;
     {
         $secretKey = SecretKey::generate(
             KeyAlgorithm::EdDsaLegacy,
-            curve: Ecc::Ed25519
+            curve: EcAlgorithm::Ed25519
         );
         $this->assertFalse($secretKey->isEncrypted());
         $this->assertTrue($secretKey->getKeyMaterial()->isValid());
@@ -466,7 +466,7 @@ EOT;
     {
         $secretKey = SecretKey::generate(
             KeyAlgorithm::Ecdh,
-            curve: Ecc::Secp521r1
+            curve: EcAlgorithm::Secp521r1
         );
         $this->assertFalse($secretKey->isEncrypted());
         $this->assertTrue($secretKey->getKeyMaterial()->isValid());
@@ -496,7 +496,7 @@ EOT;
     {
         $secretKey = SecretKey::generate(
             KeyAlgorithm::Ecdh,
-            curve: Ecc::BrainpoolP512r1
+            curve: EcAlgorithm::BrainpoolP512r1
         );
         $this->assertFalse($secretKey->isEncrypted());
         $this->assertTrue($secretKey->getKeyMaterial()->isValid());
@@ -526,7 +526,7 @@ EOT;
     {
         $secretKey = SecretKey::generate(
             KeyAlgorithm::Ecdh,
-            curve: Ecc::Curve25519
+            curve: EcAlgorithm::Curve25519
         );
         $this->assertFalse($secretKey->isEncrypted());
         $this->assertTrue($secretKey->getKeyMaterial()->isValid());
@@ -726,12 +726,12 @@ EOT;
     public function testGenerateEcDsaSecretKeyException()
     {
         $this->expectException(\InvalidArgumentException::class);
-        SecretKey::generate(KeyAlgorithm::EcDsa, curve: Ecc::Curve25519);
+        SecretKey::generate(KeyAlgorithm::EcDsa, curve: EcAlgorithm::Curve25519);
     }
 
     public function testGenerateEcdhSecretKeyException()
     {
         $this->expectException(\InvalidArgumentException::class);
-        SecretKey::generate(KeyAlgorithm::Ecdh, curve: Ecc::Ed25519);
+        SecretKey::generate(KeyAlgorithm::Ecdh, curve: EcAlgorithm::Ed25519);
     }
 }

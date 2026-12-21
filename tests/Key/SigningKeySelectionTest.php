@@ -4,7 +4,7 @@ namespace OpenPGP\Tests\Key;
 
 use OpenPGP\Contracts\Key\PrivateKeyInterface;
 use OpenPGP\Enum\{
-    Ecc,
+    EcAlgorithm,
     HashAlgorithm,
     KeyAlgorithm,
     KeyFlag,
@@ -162,7 +162,7 @@ EOT;
                 ["selection <selection@example.org>"],
                 "password",
                 KeyType::Ecc,
-                curve: Ecc::Ed25519,
+                curve: EcAlgorithm::Ed25519,
                 time: new \DateTime("-4 hours"),
             )->armor(),
             "password",
@@ -182,7 +182,7 @@ EOT;
             $key = $key->addSubkey(
                 "password",
                 KeyAlgorithm::EdDsaLegacy,
-                curve: Ecc::Ed25519,
+                curve: EcAlgorithm::Ed25519,
                 keyExpiry: $keyExpiry,
                 forSigning: true,
                 time: new \DateTime($time),
@@ -203,7 +203,7 @@ EOT;
         $primary = $key->getSecretKeyPacket();
         $subkey = SecretSubkey::generate(
             KeyAlgorithm::EdDsaLegacy,
-            curve: Ecc::Ed25519,
+            curve: EcAlgorithm::Ed25519,
             time: $time,
         );
         $signBytes = implode([

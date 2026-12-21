@@ -3,7 +3,7 @@
 namespace OpenPGP\Tests\Packet;
 
 use OpenPGP\Common\{Config, Helper};
-use OpenPGP\Enum\{Ecc, KeyType, KeyVersion};
+use OpenPGP\Enum\{EcAlgorithm, KeyType, KeyVersion};
 use OpenPGP\OpenPGP;
 use OpenPGP\Packet\{PublicKeyEncryptedSessionKey, Signature};
 use OpenPGP\Tests\OpenPGPTestCase;
@@ -37,7 +37,7 @@ class MalformedMpiTest extends OpenPGPTestCase
             ["Alice <alice@example.com>"],
             "password",
             KeyType::Ecc,
-            curve: Ecc::Secp384r1,
+            curve: EcAlgorithm::Secp384r1,
         )->decrypt("password");
     }
 

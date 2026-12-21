@@ -5,7 +5,7 @@ namespace OpenPGP\Tests\Key;
 use OpenPGP\Contracts\Key\PrivateKeyInterface;
 use OpenPGP\Contracts\Packet\SecretKeyPacketInterface;
 use OpenPGP\Enum\{
-    Ecc,
+    EcAlgorithm,
     HashAlgorithm,
     KeyAlgorithm,
     KeyFlag,
@@ -202,7 +202,7 @@ class IssuerHintTest extends OpenPGPTestCase
             $key = $key->addSubkey(
                 "password",
                 KeyAlgorithm::EdDsaLegacy,
-                curve: Ecc::Ed25519,
+                curve: EcAlgorithm::Ed25519,
                 forSigning: true,
             );
         }
@@ -224,7 +224,7 @@ class IssuerHintTest extends OpenPGPTestCase
                 ["issuer <issuer@example.org>"],
                 "password",
                 KeyType::Ecc,
-                curve: Ecc::Ed25519,
+                curve: EcAlgorithm::Ed25519,
             )->armor(),
             "password",
         );
@@ -238,7 +238,7 @@ class IssuerHintTest extends OpenPGPTestCase
                 ->addSubkey(
                     "password",
                     KeyAlgorithm::EdDsaLegacy,
-                    curve: Ecc::Ed25519,
+                    curve: EcAlgorithm::Ed25519,
                     forSigning: true,
                 )
                 ->armor(),

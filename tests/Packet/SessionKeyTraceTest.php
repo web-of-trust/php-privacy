@@ -3,7 +3,7 @@
 namespace OpenPGP\Tests\Packet;
 
 use OpenPGP\Common\Helper;
-use OpenPGP\Enum\{Ecc, KeyType};
+use OpenPGP\Enum\{EcAlgorithm, KeyType};
 use OpenPGP\Packet\{PacketList, PublicKeyEncryptedSessionKey};
 use OpenPGP\SessionKey\{KeyWrapper, SessionKey};
 use OpenPGP\OpenPGP;
@@ -37,17 +37,17 @@ class SessionKeyTraceTest extends OpenPGPTestCase
     public static function keyProvider(): array
     {
         return [
-            "ECDH P-256" => [KeyType::Ecc, Ecc::Secp256r1],
-            "ECDH Curve25519" => [KeyType::Ecc, Ecc::Curve25519],
-            "X25519" => [KeyType::Curve25519, Ecc::Secp521r1],
-            "X448" => [KeyType::Curve448, Ecc::Secp521r1],
+            "ECDH P-256" => [KeyType::Ecc, EcAlgorithm::Secp256r1],
+            "ECDH Curve25519" => [KeyType::Ecc, EcAlgorithm::Curve25519],
+            "X25519" => [KeyType::Curve25519, EcAlgorithm::Secp521r1],
+            "X448" => [KeyType::Curve448, EcAlgorithm::Secp521r1],
         ];
     }
 
     /**
      * @dataProvider keyProvider
      */
-    public function testKeyEncryptionKeyIsNotInTrace(KeyType $type, Ecc $curve)
+    public function testKeyEncryptionKeyIsNotInTrace(KeyType $type, EcAlgorithm $curve)
     {
         if (PHP_VERSION_ID < 80200) {
             $this->markTestSkipped("#[\SensitiveParameter] needs PHP 8.2.");

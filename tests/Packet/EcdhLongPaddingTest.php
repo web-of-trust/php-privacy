@@ -4,7 +4,7 @@ namespace OpenPGP\Tests\Packet;
 
 use OpenPGP\Contracts\Key\PrivateKeyInterface;
 use OpenPGP\Contracts\SessionKey\SessionKeyInterface;
-use OpenPGP\Enum\{Ecc, KekSize, KeyType, SymmetricAlgorithm};
+use OpenPGP\Enum\{EcAlgorithm, KekSize, KeyType, SymmetricAlgorithm};
 use OpenPGP\Message\EncryptedMessage;
 use OpenPGP\OpenPGP;
 use OpenPGP\Packet\{
@@ -89,7 +89,7 @@ class EcdhLongPaddingTest extends OpenPGPTestCase
                 ["ecdh user <ecdh@example.org>"],
                 "password",
                 KeyType::Ecc,
-                curve: Ecc::Ed25519,
+                curve: EcAlgorithm::Ed25519,
             )->armor(),
             "password",
         );
@@ -131,7 +131,7 @@ class EcdhLongPaddingTest extends OpenPGPTestCase
         $ephemeral = sodium_crypto_scalarmult_base($ephemeralSecret);
         $shared = sodium_crypto_scalarmult($ephemeralSecret, $recipient);
 
-        $oid = Ecc::Curve25519->encodeOid();
+        $oid = EcAlgorithm::Curve25519->encodeOid();
         $param = implode([
             chr(strlen($oid)),
             $oid,

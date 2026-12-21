@@ -2,7 +2,7 @@
 
 namespace OpenPGP\Tests\Packet;
 
-use OpenPGP\Enum\{Ecc, HashAlgorithm, KeyType};
+use OpenPGP\Enum\{EcAlgorithm, HashAlgorithm, KeyType};
 use OpenPGP\OpenPGP;
 use OpenPGP\Tests\OpenPGPTestCase;
 
@@ -17,7 +17,7 @@ class EdDSALegacySignatureTest extends OpenPGPTestCase
             ["Alice <alice@example.org>"],
             "password",
             KeyType::Ecc,
-            curve: Ecc::Ed25519
+            curve: EcAlgorithm::Ed25519
         )
             ->decrypt("password")
             ->getSecretKeyPacket()

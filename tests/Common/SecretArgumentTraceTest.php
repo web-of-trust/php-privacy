@@ -2,7 +2,7 @@
 
 namespace OpenPGP\Tests\Common;
 
-use OpenPGP\Enum\{Ecc, KeyAlgorithm, KeyType};
+use OpenPGP\Enum\{EcAlgorithm, KeyAlgorithm, KeyType};
 use OpenPGP\OpenPGP;
 use OpenPGP\Packet\Key\SessionKey;
 use OpenPGP\Packet\{
@@ -99,7 +99,7 @@ class SecretArgumentTraceTest extends OpenPGPTestCase
     public static function keyProvider(): array
     {
         return [
-            "v4" => [KeyType::Ecc],
+            "v4" => [KeyType::EcAlgorithm],
             "v6" => [KeyType::Curve25519],
         ];
     }
@@ -113,7 +113,7 @@ class SecretArgumentTraceTest extends OpenPGPTestCase
             ["Trace <trace@example.com>"],
             self::PASSPHRASE,
             $type,
-            curve: Ecc::Ed25519,
+            curve: EcAlgorithm::Ed25519,
         )->armor();
         $wrong = "wrong-" . self::PASSPHRASE;
         $this->assertNotInTrace(
@@ -193,8 +193,8 @@ class SecretArgumentTraceTest extends OpenPGPTestCase
             OpenPGP::generateKey(
                 ["Trace <trace@example.com>"],
                 self::PASSPHRASE,
-                KeyType::Ecc,
-                curve: Ecc::Ed25519,
+                KeyType::EcAlgorithm,
+                curve: EcAlgorithm::Ed25519,
             )->armor()
         );
         $this->assertNotInTrace(

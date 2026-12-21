@@ -2,7 +2,7 @@
 
 namespace OpenPGP\Tests\Key;
 
-use OpenPGP\Enum\{Ecc, KeyAlgorithm, KeyType};
+use OpenPGP\Enum\{EcAlgorithm, KeyAlgorithm, KeyType};
 use OpenPGP\Key\PrivateKey;
 use OpenPGP\OpenPGP;
 use OpenPGP\Packet\{PacketList, SecretKey, SecretSubkey};
@@ -24,11 +24,11 @@ class StrippedPrimaryKeyTest extends OpenPGPTestCase
             ["Alice <alice@example.com>"],
             "password",
             KeyType::Ecc,
-            curve: Ecc::Ed25519,
+            curve: EcAlgorithm::Ed25519,
         )->decrypt("password")->addSubkey(
             "password",
             KeyAlgorithm::EdDsaLegacy,
-            curve: Ecc::Ed25519,
+            curve: EcAlgorithm::Ed25519,
             forSigning: true,
         )->decrypt("password");
     }
@@ -104,7 +104,7 @@ class StrippedPrimaryKeyTest extends OpenPGPTestCase
             ["Alice <alice@example.com>"],
             "password",
             KeyType::Ecc,
-            curve: Ecc::Ed25519,
+            curve: EcAlgorithm::Ed25519,
         )->decrypt("password");
         $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessage("Could not find valid signing key packet.");

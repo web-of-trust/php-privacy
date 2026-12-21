@@ -2,7 +2,7 @@
 
 namespace OpenPGP\Tests\Key;
 
-use OpenPGP\Enum\{Ecc, KeyType};
+use OpenPGP\Enum\{EcAlgorithm, KeyType};
 use OpenPGP\Key\PublicKey;
 use OpenPGP\OpenPGP;
 use OpenPGP\Tests\OpenPGPTestCase;
@@ -27,7 +27,7 @@ class UnknownCertificateInBundleTest extends OpenPGPTestCase
             ["known <known@example.org>"],
             "password",
             KeyType::Ecc,
-            curve: Ecc::Ed25519,
+            curve: EcAlgorithm::Ed25519,
         )->toPublic();
         $known = $cert->getPacketList()->encode();
         foreach (self::ALGORITHMS as $algorithm) {

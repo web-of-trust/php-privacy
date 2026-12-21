@@ -3,7 +3,7 @@
 namespace OpenPGP\Tests\Key;
 
 use OpenPGP\Common\Config;
-use OpenPGP\Enum\{Ecc, KeyAlgorithm, KeyType, PacketTag};
+use OpenPGP\Enum\{EcAlgorithm, KeyAlgorithm, KeyType, PacketTag};
 use OpenPGP\Type\{PublicKeyInterface, SecretKeyPacketInterface};
 use OpenPGP\OpenPGP;
 use OpenPGP\Tests\OpenPGPTestCase;
@@ -476,7 +476,7 @@ class PrivateKeyTest extends OpenPGPTestCase
         $this->assertTrue($user->isRevoked());
     }
 
-    public function testGenerateEccSecp521r1PrivateKey()
+    public function testGenerateEcAlgorithmSecp521r1PrivateKey()
     {
         $name = $this->faker->unique()->name();
         $email = $this->faker->unique()->safeEmail();
@@ -490,7 +490,7 @@ class PrivateKeyTest extends OpenPGPTestCase
             [$userID],
             $passphrase,
             KeyType::Ecc,
-            curve: Ecc::Secp521r1
+            curve: EcAlgorithm::Secp521r1
         );
         $this->assertTrue($privateKey->isEncrypted());
         $this->assertTrue($privateKey->isDecrypted());
@@ -523,7 +523,7 @@ class PrivateKeyTest extends OpenPGPTestCase
         $privateKey = $privateKey->addSubkey(
             $passphrase,
             KeyAlgorithm::Ecdh,
-            curve: Ecc::Secp521r1,
+            curve: EcAlgorithm::Secp521r1,
             keyExpiry: $keyExpiry,
             time: $now
         );
@@ -543,7 +543,7 @@ class PrivateKeyTest extends OpenPGPTestCase
         $this->assertTrue($user->isRevoked());
     }
 
-    public function testGenerateEccBrainpoolP512r1PrivateKey()
+    public function testGenerateEcAlgorithmBrainpoolP512r1PrivateKey()
     {
         $name = $this->faker->unique()->name();
         $email = $this->faker->unique()->safeEmail();
@@ -557,7 +557,7 @@ class PrivateKeyTest extends OpenPGPTestCase
             [$userID],
             $passphrase,
             KeyType::Ecc,
-            curve: Ecc::BrainpoolP512r1
+            curve: EcAlgorithm::BrainpoolP512r1
         );
         $this->assertTrue($privateKey->isEncrypted());
         $this->assertTrue($privateKey->isDecrypted());
@@ -590,7 +590,7 @@ class PrivateKeyTest extends OpenPGPTestCase
         $privateKey = $privateKey->addSubkey(
             $passphrase,
             KeyAlgorithm::Ecdh,
-            curve: Ecc::BrainpoolP512r1,
+            curve: EcAlgorithm::BrainpoolP512r1,
             keyExpiry: $keyExpiry,
             time: $now
         );
@@ -610,7 +610,7 @@ class PrivateKeyTest extends OpenPGPTestCase
         $this->assertTrue($user->isRevoked());
     }
 
-    public function testGenerateEccEd25519PrivateKey()
+    public function testGenerateEcAlgorithmEd25519PrivateKey()
     {
         $name = $this->faker->unique()->name();
         $email = $this->faker->unique()->safeEmail();
@@ -624,7 +624,7 @@ class PrivateKeyTest extends OpenPGPTestCase
             [$userID],
             $passphrase,
             KeyType::Ecc,
-            curve: Ecc::Ed25519
+            curve: EcAlgorithm::Ed25519
         );
         $this->assertTrue($privateKey->isEncrypted());
         $this->assertTrue($privateKey->isDecrypted());
@@ -657,7 +657,7 @@ class PrivateKeyTest extends OpenPGPTestCase
         $privateKey = $privateKey->addSubkey(
             $passphrase,
             KeyAlgorithm::Ecdh,
-            curve: Ecc::Curve25519,
+            curve: EcAlgorithm::Curve25519,
             keyExpiry: $keyExpiry,
             time: $now
         );
@@ -721,7 +721,7 @@ class PrivateKeyTest extends OpenPGPTestCase
         Config::presetRFC4880();
     }
 
-    public function testGenerateV6EccKeyWithAeadProtect()
+    public function testGenerateV6EcAlgorithmKeyWithAeadProtect()
     {
         Config::presetRFC9580();
         Config::setAeadProtect(true);
@@ -736,7 +736,7 @@ class PrivateKeyTest extends OpenPGPTestCase
             [$userID],
             $passphrase,
             KeyType::Ecc,
-            curve: Ecc::Secp521r1
+            curve: EcAlgorithm::Secp521r1
         );
         $this->assertSame(6, $privateKey->getVersion());
         $this->assertSame(521, $privateKey->getKeyStrength());

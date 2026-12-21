@@ -4,7 +4,7 @@ namespace OpenPGP\Tests\Message;
 
 use OpenPGP\Common\Config;
 use OpenPGP\Contracts\Key\PrivateKeyInterface;
-use OpenPGP\Enum\{Ecc, HashAlgorithm, KeyType, LiteralFormat, SignatureType};
+use OpenPGP\Enum\{EcAlgorithm, HashAlgorithm, KeyType, LiteralFormat, SignatureType};
 use OpenPGP\Message\Signature as MessageSignature;
 use OpenPGP\OpenPGP;
 use OpenPGP\Packet\{LiteralData, PacketList, Signature};
@@ -28,7 +28,7 @@ class SignatureCreationTimeTest extends OpenPGPTestCase
             ["Alice <alice@example.com>"],
             "password",
             KeyType::Ecc,
-            curve: Ecc::Ed25519,
+            curve: EcAlgorithm::Ed25519,
             time: $createdAt ?? new \DateTime("-1 day"),
         )->decrypt("password");
     }

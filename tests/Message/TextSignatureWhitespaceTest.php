@@ -2,7 +2,7 @@
 
 namespace OpenPGP\Tests\Message;
 
-use OpenPGP\Enum\{Ecc, KeyType, SignatureType};
+use OpenPGP\Enum\{EcAlgorithm, KeyType, SignatureType};
 use OpenPGP\Message\Signature;
 use OpenPGP\OpenPGP;
 use OpenPGP\Packet\{LiteralData, PacketList, Signature as SignaturePacket};
@@ -22,7 +22,7 @@ class TextSignatureWhitespaceTest extends OpenPGPTestCase
             ["Alice <alice@example.com>"],
             "password",
             KeyType::Ecc,
-            curve: Ecc::Ed25519,
+            curve: EcAlgorithm::Ed25519,
         )->decrypt("password");
         $public = $key->toPublic();
         $sign = static fn(string $data) => new Signature(new PacketList([
@@ -67,7 +67,7 @@ class TextSignatureWhitespaceTest extends OpenPGPTestCase
             ["Alice <alice@example.com>"],
             "password",
             KeyType::Ecc,
-            curve: Ecc::Ed25519,
+            curve: EcAlgorithm::Ed25519,
         )->decrypt("password");
         $signed = OpenPGP::signCleartext("one \ntwo\n", [$key]);
         $read = OpenPGP::readSignedMessage($signed->armor());
@@ -80,7 +80,7 @@ class TextSignatureWhitespaceTest extends OpenPGPTestCase
             ["Alice <alice@example.com>"],
             "password",
             KeyType::Ecc,
-            curve: Ecc::Ed25519,
+            curve: EcAlgorithm::Ed25519,
         )->decrypt("password");
         $public = $key->toPublic();
         $signature = new Signature(new PacketList([

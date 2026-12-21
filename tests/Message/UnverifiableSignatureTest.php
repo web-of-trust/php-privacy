@@ -3,7 +3,7 @@
 namespace OpenPGP\Tests\Message;
 
 use OpenPGP\Common\Config;
-use OpenPGP\Enum\{Ecc, KeyType};
+use OpenPGP\Enum\{EcAlgorithm, KeyType};
 use OpenPGP\OpenPGP;
 use OpenPGP\Type\PrivateKeyInterface;
 use OpenPGP\Tests\OpenPGPTestCase;
@@ -25,7 +25,7 @@ class UnverifiableSignatureTest extends OpenPGPTestCase
             [$userID],
             "password",
             KeyType::Ecc,
-            curve: Ecc::Ed25519,
+            curve: EcAlgorithm::Ed25519,
         )->decrypt("password");
     }
 

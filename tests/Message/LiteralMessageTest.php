@@ -6,7 +6,7 @@ use OpenPGP\Common\Config;
 use OpenPGP\Enum\{
     AeadAlgorithm,
     CompressionAlgorithm,
-    Ecc,
+    EcAlgorithm,
     KeyType,
     PacketTag
 };
@@ -655,7 +655,7 @@ EOT;
             ["Alice <alice@example.com>"],
             self::PASSPHRASE,
             KeyType::Ecc,
-            curve: Ecc::Ed25519
+            curve: EcAlgorithm::Ed25519
         )->decrypt(self::PASSPHRASE);
         $v6Key = OpenPGP::generateKey(
             ["Bob <bob@example.com>"],

@@ -4,7 +4,7 @@ namespace OpenPGP\Tests\Key;
 
 use OpenPGP\Common\Config;
 use OpenPGP\Contracts\Packet\{KeyPacketInterface, SecretKeyPacketInterface};
-use OpenPGP\Enum\{Ecc, HashAlgorithm, KeyType, SignatureType, SymmetricAlgorithm};
+use OpenPGP\Enum\{EcAlgorithm, HashAlgorithm, KeyType, SignatureType, SymmetricAlgorithm};
 use OpenPGP\Key\PublicKey;
 use OpenPGP\OpenPGP;
 use OpenPGP\Packet\{PacketList, Signature};
@@ -97,13 +97,13 @@ class SelfSignatureVerificationTest extends OpenPGPTestCase
             ["Alice <alice@example.org>"],
             "password",
             KeyType::Ecc,
-            curve: Ecc::Ed25519,
+            curve: EcAlgorithm::Ed25519,
         )->decrypt("password");
         $other = OpenPGP::generateKey(
             ["Bob <bob@example.org>"],
             "password",
             KeyType::Ecc,
-            curve: Ecc::Ed25519,
+            curve: EcAlgorithm::Ed25519,
         )->decrypt("password");
         $public = $key->toPublic();
         $primary = $public->getKeyPacket();
@@ -144,13 +144,13 @@ class SelfSignatureVerificationTest extends OpenPGPTestCase
             ["Alice <alice@example.org>"],
             "password",
             KeyType::Ecc,
-            curve: Ecc::Ed25519,
+            curve: EcAlgorithm::Ed25519,
         )->decrypt("password");
         $other = OpenPGP::generateKey(
             ["Bob <bob@example.org>"],
             "password",
             KeyType::Ecc,
-            curve: Ecc::Ed25519,
+            curve: EcAlgorithm::Ed25519,
         )->decrypt("password");
         $public = $key->toPublic();
         $primary = $public->getKeyPacket();
