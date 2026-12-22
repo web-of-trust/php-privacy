@@ -182,7 +182,7 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
             $keyAlgorithm->keyVersion() === KeyVersion::V4->value
         ) {
             throw new \InvalidArgumentException(
-                "UserIDs are required for version 4 key generation.",
+                "UserIds are required for version 4 key generation.",
             );
         }
 
