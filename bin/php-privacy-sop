@@ -684,17 +684,35 @@ function verifyDetached(Signature $signature, array $certs, string $data): array
     return $verifications;
 }
 
-function cmdVerify(array $args): string
+/**
+ * The certificates to verify with: those given as CERTS, and the public
+ * parts of the keys given with --with-key. A key given that way is only
+ * read, never unlocked, so --with-key-password is accepted and not needed.
+ *
+ * @return list<KeyInterface>
+ */
+function verificationCerts(array $certFiles, array $options): array
 {
-    [$options, $positional] = parseArgs($args, ['not-before', 'not-after'], []);
-    if (count($positional) < 2) {
-        fail(MISSING_ARG, 'verify needs SIGNATURES and at least one CERTS');
-    }
-    $signature = readSignature(readInput(array_shift($positional)));
     $certs = [];
-    foreach ($positional as $file) {
+    foreach ($certFiles as $file) {
         array_push($certs, ...readCerts(readInput($file)));
     }
+    foreach ($options['with-key'] ?? [] as $file) {
+        foreach (readKeys(readInput($file)) as $key) {
+            $certs[] = $key->toPublic();
+        }
+    }
+    return $certs;
+}
+
+function cmdVerify(array $args): string
+{
+    [$options, $positional] = parseArgs($args, ['not-before', 'not-after', 'with-key', 'with-key-password'], []);
+    if ($positional === [] || (count($positional) < 2 && !isset($options['with-key']))) {
+        fail(MISSING_ARG, 'verify needs SIGNATURES and at least one CERTS or --with-key');
+    }
+    $signature = readSignature(readInput(array_shift($positional)));
+    $certs = verificationCerts($positional, $options);
     $notBefore = parseDate(last($options, 'not-before', '-'));
     $notAfter = parseDate(last($options, 'not-after', 'now'));
     $verifications = verifyDetached($signature, $certs, readStdin());
@@ -729,15 +747,13 @@ function cmdInlineSign(array $args): string
 
 function cmdInlineVerify(array $args): string
 {
-    [$options, $positional] = parseArgs($args, ['not-before', 'not-after', 'verifications-out'], []);
-    if ($positional === []) {
-        fail(MISSING_ARG, 'inline-verify needs at least one CERTS');
+    [$options, $positional] = parseArgs(
+        $args, ['not-before', 'not-after', 'verifications-out', 'with-key', 'with-key-password'], []);
+    if ($positional === [] && !isset($options['with-key'])) {
+        fail(MISSING_ARG, 'inline-verify needs at least one CERTS or --with-key');
     }
     $target = isset($options['verifications-out']) ? outputTarget(last($options, 'verifications-out')) : null;
-    $certs = [];
-    foreach ($positional as $file) {
-        array_push($certs, ...readCerts(readInput($file)));
-    }
+    $certs = verificationCerts($positional, $options);
     $notBefore = parseDate(last($options, 'not-before', '-'));
     $notAfter = parseDate(last($options, 'not-after', 'now'));
     $data = readStdin();
