@@ -38,11 +38,11 @@ descriptor (section 7.1 of the draft). An output given by name (for example
 | `generate-key` | `--profile`, `--with-key-password`, `--signing-only`, `--no-armor`, one or more user IDs |
 | `extract-cert` | `--no-armor` |
 | `sign` | `--as=binary\|text`, `--with-key-password`, `--micalg-out`, `--no-armor` |
-| `verify` | `--not-before`, `--not-after` |
+| `verify` | `--not-before`, `--not-after`, `--with-key`, `--with-key-password` |
 | `encrypt` | `--as=binary\|text`, `--with-password`, `--sign-with`, `--with-key-password`, `--profile`, `--no-armor` |
 | `decrypt` | `--with-password`, `--with-key-password`, `--with-session-key`, `--session-key-out`, `--verify-with`, `--verifications-out`, `--verify-not-before`, `--verify-not-after` |
 | `inline-sign` | `--as=binary\|text\|clearsigned`, `--with-key-password`, `--no-armor` |
-| `inline-verify` | `--not-before`, `--not-after`, `--verifications-out` |
+| `inline-verify` | `--not-before`, `--not-after`, `--verifications-out`, `--with-key`, `--with-key-password` |
 | `armor` | `--label` (accepted, the label comes from the data) |
 | `dearmor` | |
 
@@ -69,6 +69,12 @@ Notes on the subcommands:
   data with line endings converted to CR LF, a binary signature over the bytes
   as given. Without `--not-after`, signatures made after the current time do
   not count.
+- `verify` and `inline-verify` also check against the keys given with
+  `--with-key`, by their public parts, as if they were given as CERTS. The
+  keys are not unlocked; `--with-key-password` is accepted and not needed.
+  Packets of a non-critical type that PHP Privacy does not know, such as a
+  persistent symmetric key at the start of a key bundle, are ignored (section
+  4.3).
 - Passwords for `encrypt` are used without trailing whitespace (section 5.4.3).
   `decrypt` tries each password on its own, as given and without trailing
   whitespace (section 5.4.4); the same holds for key passwords (section 11.8.2).
