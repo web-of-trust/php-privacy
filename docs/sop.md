@@ -35,7 +35,7 @@ descriptor (section 7.1 of the draft). An output given by name (for example
 |---|---|
 | `version` | `--backend`, `--extended`, `--sop-spec`, `--sopv` |
 | `list-profiles` | the subcommand, for example `list-profiles generate-key` |
-| `generate-key` | `--profile`, `--with-key-password`, `--signing-only`, `--no-armor`, one or more user IDs |
+| `generate-key` | `--profile`, `--with-key-password`, `--signing-only`, `--no-armor`, user IDs (none only with `rfc9580`) |
 | `extract-cert` | `--no-armor` |
 | `sign` | `--as=binary\|text`, `--with-key-password`, `--micalg-out`, `--no-armor` |
 | `verify` | `--not-before`, `--not-after`, `--with-key`, `--with-key-password` |
@@ -60,7 +60,8 @@ Notes on the subcommands:
   above one.
 - `generate-key` offers two profiles: `rfc4880` (the default; EdDSA and ECDH
   over Curve25519, v4 key) and `rfc9580` (Ed25519 and X25519, v6 key). A key
-  without a user ID is not supported. User IDs must be UTF-8 text.
+  without a user ID is a v6 key, so it needs `rfc9580` (RFC 9580, section
+  10.1.1). User IDs must be UTF-8 text.
 - `encrypt` offers two profiles: `rfc4880` (the default; SEIPD v2 only if
   every certificate supports it, SKESK v4 for passwords) and `rfc9580` (also
   SKESK v6 and SEIPD v2 for data encrypted only with a password).
