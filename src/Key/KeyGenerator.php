@@ -56,11 +56,23 @@ class KeyGenerator implements KeyGeneratorInterface
         bool $signOnly = false, ?DateTimeInterface $time = null
     ): PrivateKeyInterface
     {
-        if (empty($this->userIds) || empty($this->passphrase)) {
-            throw new \UnexpectedValueException(
-                "UserIds and passphrase are required for key generation.",
+        if (empty($this->passphrase)) {
+            throw new \InvalidArgumentException(
+                "Passphrase is required for key generation.",
             );
         }
+        // RFC 9580, section 10.1.1: a version 6 key may have no User ID,
+        // its Direct Key signature carries the key metadata.
+        // A version 4 key needs a User ID self-signature for that.
+        if (
+            empty($this->userIds) &&
+            $this->keyAlgorithm->keyVersion() === KeyVersion::V4->value
+        ) {
+            throw new \InvalidArgumentException(
+                "UserIds are required for version 4 key generation.",
+            );
+        }
+
         $secretKey = SecretKey::generate(
             $this->keyAlgorithm,
             $this->rsaKeySize,

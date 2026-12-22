@@ -120,11 +120,6 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
         bool $signOnly = false,
         ?DateTimeInterface $time = null,
     ): self {
-        if (empty($passphrase)) {
-            throw new \InvalidArgumentException(
-                "Passphrase is required for key generation.",
-            );
-        }
         $subkeyEcAlgorithm = $ecAlgorithm;
         switch ($type) {
             case KeyType::Rsa:
@@ -173,17 +168,6 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
                 $keyAlgorithm = KeyAlgorithm::Ed25519;
                 $subkeyAlgorithm = KeyAlgorithm::X25519;
                 break;
-        }
-        // RFC 9580, section 10.1.1: a version 6 key may have no User ID,
-        // its Direct Key signature carries the key metadata.
-        // A version 4 key needs a User ID self-signature for that.
-        if (
-            empty($userIds) &&
-            $keyAlgorithm->keyVersion() === KeyVersion::V4->value
-        ) {
-            throw new \InvalidArgumentException(
-                "UserIds are required for version 4 key generation.",
-            );
         }
 
         $generator = new KeyGenerator();
