@@ -560,8 +560,9 @@ function cmdGenerateKey(array $args): string
     [$options, $userIds] = parseArgs($args, ['with-key-password', 'profile'], ['no-armor', 'signing-only']);
     $profile = selectProfile(last($options, 'profile'), KEY_PROFILES);
     $password = isset($options['with-key-password']) ? readPassword(last($options, 'with-key-password')) : null;
-    if ($userIds === []) {
-        fail(UNSUPPORTED_OPTION, 'a key without user ID is not supported');
+    // RFC 9580, section 10.1.1: only a version 6 key may go without a user ID.
+    if ($userIds === [] && $profile !== 'rfc9580') {
+        fail(UNSUPPORTED_OPTION, 'a key without user ID needs the profile rfc9580');
     }
     foreach ($userIds as $userId) {
         if (!mb_check_encoding($userId, 'UTF-8')) {
