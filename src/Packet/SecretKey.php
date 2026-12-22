@@ -34,6 +34,7 @@ use OpenPGP\Enum\S2kUsage;
 use OpenPGP\Enum\SlhDsaAlgorithm;
 use OpenPGP\Enum\SymmetricAlgorithm;
 use OpenPGP\KeyMaterial;
+use phpseclib4\Exception\NoKeyLoadedException;
 
 /**
  * Implementation a possibly encrypted private key (Tag 5).
@@ -826,6 +827,12 @@ class SecretKey extends AbstractPacket implements SecretKeyPacketInterface
             if (!$keyMaterial->isValid()) {
                 throw new \RuntimeException("Key material is not consistent.");
             }
+        } catch (NoKeyLoadedException) {
+            // phpseclib refuses parameters that do not form a key of the
+            // algorithm; the key packet is rejected as malformed.
+            throw new \UnexpectedValueException(
+                "Key material does not form a {$publicKey->getKeyAlgorithm()->name} key.",
+            );
         } catch (\Throwable $e) {
             // The key material can stand in the arguments of the trace of
             // an exception from below, also from a library that does not

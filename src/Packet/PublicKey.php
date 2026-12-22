@@ -26,6 +26,7 @@ use OpenPGP\Enum\PacketTag;
 use OpenPGP\Enum\SlhDsaAlgorithm;
 use OpenPGP\KeyMaterial;
 use phpseclib4\Common\Functions\Strings;
+use phpseclib4\Exception\NoKeyLoadedException;
 
 /**
  * Implementation an OpenPGP public key packet (Tag 6).
@@ -319,7 +320,23 @@ class PublicKey extends AbstractPacket implements PublicKeyPacketInterface
     }
 
     private static function readKeyMaterial(
-        string $bytes,
+        #[\SensitiveParameter] string $bytes,
+        KeyAlgorithm $keyAlgorithm,
+    ): KeyMaterialInterface {
+        try {
+            return self::keyMaterialOf($bytes, $keyAlgorithm);
+        } catch (NoKeyLoadedException) {
+            // phpseclib refuses parameters that do not form a key of the
+            // algorithm. The key packet is rejected as malformed, like key
+            // material that this library itself finds wrong.
+            throw new \UnexpectedValueException(
+                "Key material does not form a {$keyAlgorithm->name} key.",
+            );
+        }
+    }
+
+    private static function keyMaterialOf(
+        #[\SensitiveParameter] string $bytes,
         KeyAlgorithm $keyAlgorithm,
     ): KeyMaterialInterface {
         return match ($keyAlgorithm) {

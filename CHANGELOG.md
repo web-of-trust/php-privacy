@@ -424,3 +424,6 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - Add the Alice and Bob example chain
 - Add a workbench to try the example chain in the browser
 - Bring the single examples into the form of the chain
+- Add --with-key to verify and inline-verify
+- Reject key material that phpseclib does not load as a key
+- Allow generating a v6 key without User ID

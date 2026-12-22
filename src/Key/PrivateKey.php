@@ -98,6 +98,7 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
      * SlhDsaShake128s, SlhDsaShake128f & SlhDsaShake256s key types.
      * The generated primary key will have signing capabilities.
      * One subkey with encryption capabilities is also generated if `signOnly` is false.
+     * A version 6 key may be generated without User IDs (RFC 9580, section 10.1.1).
      *
      * @param array<string> $userIds
      * @param string $passphrase
@@ -119,9 +120,9 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
         bool $signOnly = false,
         ?DateTimeInterface $time = null,
     ): self {
-        if (empty($userIds) || empty($passphrase)) {
+        if (empty($passphrase)) {
             throw new \InvalidArgumentException(
-                "UserIds and passphrase are required for key generation.",
+                "Passphrase is required for key generation.",
             );
         }
         $subkeyEcAlgorithm = $ecAlgorithm;
@@ -172,6 +173,17 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
                 $keyAlgorithm = KeyAlgorithm::Ed25519;
                 $subkeyAlgorithm = KeyAlgorithm::X25519;
                 break;
+        }
+        // RFC 9580, section 10.1.1: a version 6 key may have no User ID,
+        // its Direct Key signature carries the key metadata.
+        // A version 4 key needs a User ID self-signature for that.
+        if (
+            empty($userIds) &&
+            $keyAlgorithm->keyVersion() === KeyVersion::V4->value
+        ) {
+            throw new \InvalidArgumentException(
+                "UserIDs are required for version 4 key generation.",
+            );
         }
 
         $generator = new KeyGenerator();
