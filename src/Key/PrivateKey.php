@@ -16,6 +16,7 @@ use OpenPGP\Enum\{
     Ecc,
     KeyAlgorithm,
     KeyType,
+    KeyVersion,
     RevocationReasonTag,
     RSAKeySize,
     SymmetricAlgorithm,
@@ -95,6 +96,7 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
      * Generate a new OpenPGP key pair. Support RSA, ECC, Curve25519 and Curve448 key types.
      * The generated primary key will have signing capabilities.
      * One subkey with encryption capabilities is also generated if `signOnly` is false.
+     * A version 6 key may be generated without User IDs (RFC 9580, section 10.1.1).
      *
      * @param array<string> $userIDs
      * @param string $passphrase
@@ -116,9 +118,9 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
         bool $signOnly = false,
         ?DateTimeInterface $time = null,
     ): self {
-        if (empty($userIDs) || empty($passphrase)) {
+        if (empty($passphrase)) {
             throw new \InvalidArgumentException(
-                "UserIDs and passphrase are required for key generation.",
+                "Passphrase is required for key generation.",
             );
         }
         $subkeyCurve = $curve;
@@ -145,6 +147,17 @@ class PrivateKey extends AbstractKey implements PrivateKeyInterface
                 $keyAlgorithm = KeyAlgorithm::RsaEncryptSign;
                 $subkeyAlgorithm = KeyAlgorithm::RsaEncryptSign;
                 break;
+        }
+        // RFC 9580, section 10.1.1: a version 6 key may have no User ID,
+        // its Direct Key signature carries the key metadata.
+        // A version 4 key needs a User ID self-signature for that.
+        if (
+            empty($userIDs) &&
+            $keyAlgorithm->keyVersion() !== KeyVersion::V6->value
+        ) {
+            throw new \InvalidArgumentException(
+                "UserIDs are required for version 4 key generation.",
+            );
         }
 
         $secretKey = SecretKey::generate(
