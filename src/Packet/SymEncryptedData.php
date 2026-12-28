@@ -119,6 +119,7 @@ class SymEncryptedData extends AbstractPacket implements
         if ($this->packetList instanceof PacketListInterface) {
             return $this;
         } else {
+            Helper::assertSymmetric($symmetric);
             self::assertKeyLength($key, $symmetric);
             $blockSize = $symmetric->blockSize();
             $cipher = $symmetric->cipherEngine(Config::CIPHER_MODE);
