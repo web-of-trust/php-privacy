@@ -65,11 +65,10 @@ class SymEncryptedIntegrityProtectedData extends AbstractPacket implements
                 "Version $version of the SEIPD packet is unsupported.",
             );
         }
-        $isV2 = $version === self::VERSION_2;
-        if ($symmetric instanceof SymmetricAlgorithm && $isV2) {
+        if ($symmetric instanceof SymmetricAlgorithm) {
             Helper::assertSymmetric($symmetric);
         }
-        if ($aead instanceof AeadAlgorithm && !$isV2) {
+        if ($aead instanceof AeadAlgorithm && !($version === self::VERSION_2)) {
             throw new \InvalidArgumentException(
                 "Using AEAD with v{$version} SEIPD packet is not allowed.",
             );
