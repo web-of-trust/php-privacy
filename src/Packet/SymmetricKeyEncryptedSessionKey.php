@@ -34,7 +34,6 @@ class SymmetricKeyEncryptedSessionKeyInterface extends AbstractPacket implements
     EncryptedSessionKeyInterface
 {
     private const int VERSION_4 = 4;
-    private const int VERSION_5 = 5;
     private const int VERSION_6 = 6;
 
     /**
@@ -61,17 +60,14 @@ class SymmetricKeyEncryptedSessionKeyInterface extends AbstractPacket implements
         parent::__construct(PacketTag::SymmetricKeyEncryptedSessionKeyInterface);
         if (
             $version != self::VERSION_4 &&
-            $version != self::VERSION_5 &&
             $version != self::VERSION_6
         ) {
             throw new \InvalidArgumentException(
                 "Version $version of the SKESK packet is unsupported.",
             );
         }
-        if ($version === self::VERSION_6) {
-            Helper::assertSymmetric($symmetric);
-        }
-        if ($aead instanceof AeadAlgorithm && $version < self::VERSION_5) {
+        Helper::assertSymmetric($symmetric);
+        if ($aead instanceof AeadAlgorithm && $version < self::VERSION_6) {
             throw new \InvalidArgumentException(
                 "Using AEAD with v{$version} SKESK packet is not allowed.",
             );
@@ -99,14 +95,12 @@ class SymmetricKeyEncryptedSessionKeyInterface extends AbstractPacket implements
 
         $aead = null;
         $ivLength = 0;
-        if ($version >= self::VERSION_5) {
+        if ($isV6) {
             // A one-octet AEAD algorithm identifier.
             $aead = AeadAlgorithm::from($bytes[$offset++]);
             $ivLength = $aead->ivLength();
-            if ($isV6) {
-                // A one-octet scalar octet count of the following field.
-                $offset++;
-            }
+            // A one-octet scalar octet count of the following field.
+            $offset++;
         }
 
         // A string-to-key (S2k) specifier, length as defined above.
@@ -366,14 +360,6 @@ class SymmetricKeyEncryptedSessionKeyInterface extends AbstractPacket implements
                 $this->symmetric->value,
                 $this->aead->value,
                 chr($this->s2k->getLength()),
-                $this->s2k->toBytes(),
-                $this->iv,
-                $this->encrypted,
-            ]),
-            self::VERSION_5 => implode([
-                chr($this->version),
-                $this->symmetric->value,
-                $this->aead->value,
                 $this->s2k->toBytes(),
                 $this->iv,
                 $this->encrypted,
