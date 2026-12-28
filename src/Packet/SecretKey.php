@@ -363,6 +363,7 @@ class SecretKey extends AbstractPacket implements SecretKeyPacketInterface
                     );
                 }
             }
+            Helper::assertSymmetric($this->symmetric);
             return new self(
                 $this->getPublicKey(),
                 $this->getKeyData(),
